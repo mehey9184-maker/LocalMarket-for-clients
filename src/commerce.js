@@ -320,6 +320,7 @@ function finish(k, a, check = false) {
   const done = conclude(k, a, check)
   if (done && !lost && page !== 'checkout') delete S.receiptCheck
   persist()
+  refreshActivity(true)
   if (page === 'checkout' && S.user) {
     if (done && !lost) go('confirmation/' + k)
     else render()

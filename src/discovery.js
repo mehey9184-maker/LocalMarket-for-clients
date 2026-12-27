@@ -246,8 +246,8 @@ function product() {
   const v = Math.max(0, p.options.indexOf(q.get('variant'))),
     s = stock(p, v),
     m = seller(p.m)
-  return `<div class="row title">${B('back:home', ic('back'), 'icon', 'aria-label="Back"')}${A('category/' + p.c, cats[p.c], 'link')}</div><div class="detail"><div style="position:relative">${galleryMarkup(p)}${saveBtn(p)}</div>
- <div class="stack"><div>${pill(condition(p))}</div><h1>${esc(p.name)}</h1><strong class="money mob">${price(unit(p, v))}</strong>${A('shop/' + p.m, ic('store') + m.name + ' · ' + areas[m.area], 'link')}<p>${p.desc}</p><b>Packed size and weight</b><p>${p.size}</p>
+  return `<div class="row title">${B('back:home', ic('back'), 'icon', 'aria-label="Back"')}${A('category/' + p.c, cats[p.c], 'link')}</div><div class="detail"><div class="product-heading"><h1>${esc(p.name)}</h1><strong class="money">${price(unit(p,v))}</strong><div>${pill(condition(p))}</div></div><div style="position:relative">${galleryMarkup(p)}${saveBtn(p)}</div>
+ <div class="stack product-info">${A('shop/' + p.m, ic('store') + m.name + ' · ' + areas[m.area], 'link')}<p>${p.desc}</p><b>Packed size and weight</b><p>${p.size}</p>
  <details><summary>Condition, returns & reviews</summary><p>${p.used ? 'Second-hand scope checked in the demo. See wear above. ' : ''}No additional warranty listed. Ask the shop for details. Request a return from your order for review.</p><p>No verified reviews yet.</p></details>
  <div class="row">${soft('chat:' + p.m + ':product/' + p.id, ic('messages') + ' Ask the shop')}${B('share:'+p.id,'Share product','btn soft')}</div>${trustSummary(p)}</div>
  ${box(`<strong class="money dt">${price(unit(p, v))}</strong><span>${s ? s + ' in stock' : 'Sold out'}</span>${sizeChoices(p, v)}

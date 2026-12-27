@@ -1287,6 +1287,52 @@ body.lm-blocking { overflow:hidden; }
  html:has(.checkout-pay-action){scroll-padding-bottom:150px}
  body:has(.checkout-pay-action) #toast:not(:empty){bottom:148px}
 }
+
+/* Non-blocking activity and chat, above mobile navigation and commerce controls. */
+#activity-dock[hidden]{display:none!important}
+#activity-dock{position:fixed;right:20px;bottom:20px;z-index:25;width:max-content;max-width:calc(100vw - 24px);color:var(--ink)}
+.dock-chip{display:flex;gap:9px;align-items:center;max-width:min(340px,calc(100vw - 24px));min-height:48px;background:#174c37;color:#fff;padding:9px 14px;border:1px solid #d5e8dc;border-radius:16px;box-shadow:0 5px 20px #1235;text-align:left}
+.dock-chip span:not(.dock-unread){display:grid;min-width:0;gap:1px}
+.dock-chip small{font-size:11px;color:#eaf4eb;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:160px}
+.dock-chip b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dock-chip .time{color:#ffdf91;white-space:nowrap}
+.dock-unread{background:#ffd66b;color:#173b29;border-radius:20px;padding:3px 7px;font-weight:700}
+.dock-panel{width:min(360px,calc(100vw - 24px));max-height:min(620px,calc(100dvh - 48px));background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 35px #142d2240;display:flex;flex-direction:column;gap:9px;padding:12px;overflow:auto}
+.dock-heading{display:flex;justify-content:space-between;align-items:center;gap:7px}
+.dock-heading>div{display:grid;gap:3px}
+.dock-heading small{font-size:10px;letter-spacing:.07em;color:#477359}
+.dock-heading strong{font-size:16px}
+.dock-panel label{font-size:12px;gap:4px}
+.dock-panel select,.dock-panel input{min-height:42px;font-size:16px;min-width:0}
+.dock-status{background:#edf5ef;padding:8px 10px;border-radius:10px;font-size:13px;display:grid;gap:5px}
+.dock-log{min-height:60px;flex:1 1 160px;overflow:auto;overscroll-behavior:contain;padding:4px}
+.dock-log .bubble{max-width:95%;font-size:13px}
+#dock-send{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:6px;flex:none}
+#dock-send button{min-height:44px}
+.dock-panel>.link{font-size:13px}
+body:has(#activity-dock:not([hidden])) footer{padding-bottom:86px}
+body.lm-blocking #activity-dock{display:none}
+.product-heading{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:0}
+.product-heading h1{margin:0}
+.product-heading .money{font-size:22px}
+.thread-layout #send{background:#fff;padding:12px;border:1px solid var(--line);border-radius:14px}
+@media(max-width:730px){
+ #activity-dock{right:12px;bottom:calc(72px + env(safe-area-inset-bottom))}
+ .dock-panel{max-height:calc(100dvh - 95px - env(safe-area-inset-bottom));width:min(400px,calc(100vw - 24px))}
+ body:has(.buybar,.mobile-commerce-bar,.checkout-pay-action) #activity-dock{bottom:calc(154px + env(safe-area-inset-bottom))}
+ body:has(.buybar,.mobile-commerce-bar,.checkout-pay-action) .dock-panel{max-height:calc(100dvh - 177px - env(safe-area-inset-bottom))}
+ body:has(.thread-layout) #activity-dock{bottom:calc(156px + env(safe-area-inset-bottom))}
+ .thread-layout #send{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));z-index:8;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:6px;box-shadow:0 -3px 12px #142d2214}
+ .thread-layout #send input{min-width:0;font-size:16px}
+ .thread-layout #send button{min-height:44px;padding:8px 11px}
+ .product-heading{display:flex;margin:0 0 12px;gap:6px 12px}
+ .product-heading h1{width:100%;font-size:21px;line-height:1.2}
+ .product-heading .money{font-size:21px}
+ nav .nav{font-size:11px;min-width:0}
+ nav .nav svg{width:21px;height:21px}
+}
+
+#dock-send button,.thread-layout #send button{align-self:end}
 </style></head><body class="lm-blocking"><section id="lm-loader" data-mode="startup" aria-label="LocalMarket loading screen">
 <div class="lm-loader-inner">
 <svg class="lm-loader-mark" width="144" height="144" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M21.5 24V16a10.5 10.5 0 0 1 21 0V24" fill="none" stroke="#00634E" stroke-width="5.4" stroke-linecap="round"/><path d="M15 20H49Q53 20 54 24L57 50Q58 57 51 58H13Q6 57 7 50L10 24Q11 20 15 20Z" fill="#00634E"/><g class="lm-loader-eyes" fill="#FFCE59"><path d="M0 -4.9 C1.05 -4.9 1.02 -3.12 2.35 -1.98 C3.43 -1.04 4.9 -1.04 4.9 0 C4.9 1.04 3.43 1.04 2.35 1.98 C1.02 3.12 1.05 4.9 0 4.9 C-1.05 4.9 -1.02 3.12 -2.35 1.98 C-3.43 1.04 -4.9 1.04 -4.9 0 C-4.9 -1.04 -3.43 -1.04 -2.35 -1.98 C-1.02 -3.12 -1.05 -4.9 0 -4.9Z" transform="translate(23.6 30.1)"/><path d="M0 -4.9 C1.05 -4.9 1.02 -3.12 2.35 -1.98 C3.43 -1.04 4.9 -1.04 4.9 0 C4.9 1.04 3.43 1.04 2.35 1.98 C1.02 3.12 1.05 4.9 0 4.9 C-1.05 4.9 -1.02 3.12 -2.35 1.98 C-3.43 1.04 -4.9 1.04 -4.9 0 C-4.9 -1.04 -3.43 -1.04 -2.35 -1.98 C-1.02 -3.12 -1.05 -4.9 0 -4.9Z" transform="translate(40.4 30.1)"/></g><path d="M20.5 39.7Q32 52.7 43.5 39.7" fill="none" stroke="#FFCE59" stroke-width="5.3" stroke-linecap="round"/></svg>
@@ -1296,7 +1342,7 @@ body.lm-blocking { overflow:hidden; }
 <button type="button" id="lm-loader-demo" class="btn soft" data-do="retry" hidden>Restore catalogue</button>
 <button type="button" id="lm-loader-reload" class="btn" hidden>Try again</button>
 </div></section>
-<a class="skip" href="#main" inert>Skip to content</a><div id="root" inert aria-busy="true"></div><dialog aria-labelledby="modalTitle"></dialog><div id="toast" role="status"></div><noscript><style>#lm-loader{display:none!important}body.lm-blocking{overflow:auto!important}</style>Open this file in a browser with JavaScript enabled to try the marketplace.</noscript>
+<a class="skip" href="#main" inert>Skip to content</a><div id="root" inert aria-busy="true"></div><aside id="activity-dock" hidden aria-label="Active shopping"></aside><dialog aria-labelledby="modalTitle"></dialog><div id="toast" role="status"></div><noscript><style>#lm-loader{display:none!important}body.lm-blocking{overflow:auto!important}</style>Open this file in a browser with JavaScript enabled to try the marketplace.</noscript>
 <script>
 /* A failed bootstrap must not leave a permanent branded overlay. */
 window.lmStartupWatchdog = setTimeout(function () {
@@ -1697,7 +1743,7 @@ function shell() {
   const search = `<form class="search" role="search" data-form="search"><input aria-label="Search products or shops" type="search" name="term" list="searchHints" maxlength="80" value="${esc(q.get('term'))}" placeholder="Search products or shops"><datalist id="searchHints">${searchHints(q.get("term"))}</datalist><button aria-label="Search">${ic('search', 21)}</button></form>`
   const toolsButton = B('lab', ic('settings', 18) + 'Preview', 'place lab')
   return `<header><div class="wrap top">${A('home', logo, 'brand')}${location}${search}<div class="actions">${nav('saved', 'Saved')}${nav('messages', 'Inbox', '', S.user ? S.threads.filter((t) => t.unread).length : 0)}${nav('cart', 'Cart', 'dt', count)}${nav('account', 'Account', 'dt')}${nav('notifications', 'Alerts', 'mob', S.user ? S.alerts.filter((a) => !a.read).length : 0)}</div></div>
- <div class="wrap second"><nav>${nav('home', 'Home')}${nav('categories', 'Categories')}${nav('bargain', 'Bargain')}${nav('orders', 'Orders', 'dt')}${nav('cart', 'Cart', 'mob', count)}${nav('account', 'Account', 'mob')}</nav><div class="row">${nav('notifications', 'Alerts', 'dt', S.user ? S.alerts.filter((a) => !a.read).length : 0)}${toolsButton}</div></div></header>
+ <div class="wrap second"><nav>${nav('home', 'Home')}${nav('categories', 'Categories')}${nav('bargain', 'Bargain')}${nav('orders', 'Orders')}${nav('cart', 'Cart', 'mob', count)}${nav('account', 'Account', 'mob')}</nav><div class="row">${nav('notifications', 'Alerts', 'dt', S.user ? S.alerts.filter((a) => !a.read).length : 0)}${toolsButton}</div></div></header>
  <main tabindex="-1" id="main" class="wrap" aria-label="Marketplace">${!online() ? note('Offline simulation · Cached catalogue only. ' + B('online', 'Reconnect', 'link'), true) : ''}${volatile ? note('Temporary session · Reloading will reset your preview.') : ''}${S.area && !['orders', 'order', 'confirmation'].includes(page) ? note('Browse only here. Ordering is available in the Aloe Park demo. ' + B('area', 'Change area', 'link')) : ''}<div id="view"></div></main>
  <footer class="wrap between"><span>LocalMarket preview · Fictional shops and prices</span>${A('support', 'Help & support', 'link')}</footer>`
 }
@@ -1928,6 +1974,7 @@ function render(fresh = false) {
       .find((e) => e.dataset.do === active)
       ?.focus({ preventScroll: true })
   syncLoader(cataloguePages.includes(page) && S.scenario === 'loading')
+  refreshActivity()
 }
 function lab() {
   modal(
@@ -2349,8 +2396,8 @@ function product() {
   const v = Math.max(0, p.options.indexOf(q.get('variant'))),
     s = stock(p, v),
     m = seller(p.m)
-  return `<div class="row title">${B('back:home', ic('back'), 'icon', 'aria-label="Back"')}${A('category/' + p.c, cats[p.c], 'link')}</div><div class="detail"><div style="position:relative">${galleryMarkup(p)}${saveBtn(p)}</div>
- <div class="stack"><div>${pill(condition(p))}</div><h1>${esc(p.name)}</h1><strong class="money mob">${price(unit(p, v))}</strong>${A('shop/' + p.m, ic('store') + m.name + ' · ' + areas[m.area], 'link')}<p>${p.desc}</p><b>Packed size and weight</b><p>${p.size}</p>
+  return `<div class="row title">${B('back:home', ic('back'), 'icon', 'aria-label="Back"')}${A('category/' + p.c, cats[p.c], 'link')}</div><div class="detail"><div class="product-heading"><h1>${esc(p.name)}</h1><strong class="money">${price(unit(p,v))}</strong><div>${pill(condition(p))}</div></div><div style="position:relative">${galleryMarkup(p)}${saveBtn(p)}</div>
+ <div class="stack product-info">${A('shop/' + p.m, ic('store') + m.name + ' · ' + areas[m.area], 'link')}<p>${p.desc}</p><b>Packed size and weight</b><p>${p.size}</p>
  <details><summary>Condition, returns & reviews</summary><p>${p.used ? 'Second-hand scope checked in the demo. See wear above. ' : ''}No additional warranty listed. Ask the shop for details. Request a return from your order for review.</p><p>No verified reviews yet.</p></details>
  <div class="row">${soft('chat:' + p.m + ':product/' + p.id, ic('messages') + ' Ask the shop')}${B('share:'+p.id,'Share product','btn soft')}</div>${trustSummary(p)}</div>
  ${box(`<strong class="money dt">${price(unit(p, v))}</strong><span>${s ? s + ' in stock' : 'Sold out'}</span>${sizeChoices(p, v)}
@@ -2829,6 +2876,7 @@ setInterval(() => {
     persist()
     if (['request', 'offer', 'checkout', 'bargain', 'cart', 'thread'].includes(page) && !dlg.open) render()
   }
+  refreshActivity()
   document.querySelectorAll('[data-until]').forEach((el) => (el.textContent = left(+el.dataset.until)))
 }, 1000)
 
@@ -3154,6 +3202,7 @@ function finish(k, a, check = false) {
   const done = conclude(k, a, check)
   if (done && !lost && page !== 'checkout') delete S.receiptCheck
   persist()
+  refreshActivity(true)
   if (page === 'checkout' && S.user) {
     if (done && !lost) go('confirmation/' + k)
     else render()
@@ -3244,6 +3293,8 @@ actions.chat = (m, context, offerId) => {
     t = { id: uid(), m, context, offerId, owner: 'naledi', messages: [] }
     S.threads.unshift(t)
   }
+  const activeEntry = activityEntries().find(e => e.t === t)
+  if (activeEntry) dockKey = activeEntry.key
   go('thread/' + t.id)
 }
 function messages() {
@@ -3278,11 +3329,12 @@ function thread() {
     o = quotedOffer(t)
   return (
     title(seller(t.m).name, 'messages') +
-    `<div class="narrow stack">${box(pair(A(t.context, esc(contextName(t.context)) + ' →', 'link'), B('block:' + id, blocked ? 'Unblock' : 'Block', 'link danger')) + `<small>Private demo chat. Use fictional messages only. No payment by chat. ${A('support?thread=' + id, 'Report conversation', 'link')}</small>`)}
+    `<div class="narrow stack thread-layout">${box(pair(A(t.context, esc(contextName(t.context)) + ' →', 'link'), B('block:' + id, blocked ? 'Unblock' : 'Block', 'link danger')) + `<small>Private demo chat. Use fictional messages only. No payment by chat. ${A('support?thread=' + id, 'Report conversation', 'link')}</small>`)}
  ${o ? box(pair('Offer #' + esc(o.id) + ' · ' + o.status, price(o.goods + o.fee)) +
-   pair('Goods', price(o.goods)) + pair(r.ride ? 'LocalRide' : 'Collection', price(o.fee)) +
+   '<details><summary>Price breakdown</summary>' + pair('Goods', price(o.goods)) + pair(r.ride ? 'LocalRide' : 'Collection', price(o.fee)) + '</details>' +
    (o.status === 'pending' ? '<small>Valid until ' + when(o.expires) + '</small>' : '') +
    A('offer/' + r.id + '/' + o.id, 'View terms', 'link')) : ''}
+ ${t.context.startsWith("order/")&&acceptedThread(byId(S.orders,t.context.split("/")[1]))?box(A("thread/"+acceptedThread(byId(S.orders,t.context.split("/")[1])).id,"Read accepted Bargain conversation","link")):""}
  <div class="stack" role="log">${t.messages.map((x) => `<div class="bubble ${x.mine ? 'mine' : ''}">${esc(x.text)}<small>${x.status} · ${when(x.at)}</small>${x.status === 'Failed' ? B('resend:' + id + ':' + x.id, 'Retry', 'link') : ''}</div>`).join('') || '<p>Ask about condition, stock or collection.</p>'}</div>
  ${blocked ? note('Shop blocked.') : field('send', 'send', txt('msg', 'Message', t.draft || '', 'autocomplete="off" maxlength="300" required placeholder="Ask about this item…"') + sub('Send message'))}</div>`
   )
@@ -3301,7 +3353,8 @@ function deliver(t, x) {
     return toast('Reconnect or unblock the shop before sending.')
   x.status = 'Sending'
   persist()
-  render()
+  if (route === 'thread/' + t.id) render()
+  else refreshActivity(true)
   setTimeout(() => {
     if (threadOf(t.id) !== t) return
     if (!canWrite() || !eligible(t.m) || S.blocked.includes(t.m) || S.scenario === 'chat') x.status = 'Failed'
@@ -3316,10 +3369,11 @@ function deliver(t, x) {
           ? 'Please check the linked terms. Changes need a new offer.'
           : 'Thanks for asking. Please check the listing for condition and checkout for current availability.',
       })
-      t.unread = route !== 'thread/' + t.id
+      t.unread = route !== 'thread/' + t.id && !(dockOpen && dockEntry()?.t === t && !$('#activity-dock').hidden)
       notify('New shop reply', 'thread/' + t.id, 'Message')
     }
     persist()
+    refreshActivity(true)
     if (route === 'thread/' + t.id) {
       let v = $('[name=msg]')?.value
       render()
@@ -3327,9 +3381,9 @@ function deliver(t, x) {
     }
   }, 420)
 }
-forms.send = (d) => {
-  const t = threadOf(id),
-    text = d.msg.trim()
+forms.send = (d) => sendThread(threadOf(id), d.msg)
+function sendThread(t, msg) {
+  const text = String(msg || '').trim()
   if (!online() || !t || !S.user) return toast('Reconnect to send.')
   if (!validMessage(text))
     return toast('Keep chat in the app. Omit contact and payment details.')
@@ -3337,6 +3391,7 @@ forms.send = (d) => {
   if (t.messages.some(x => x.mine && x.text === text && x.status === 'Sending'))
     return toast('This message is already sending.')
   delete t.draft
+  if (dockEntry()?.t === t && $('#dock-send input')) $('#dock-send input').value = ''
   let x = { id: uid(), text, status: 'Failed', mine: true, at: now() }
   t.messages.push(x)
   deliver(t, x)
@@ -3425,7 +3480,7 @@ function order() {
   if (!o) return missing()
   return (
     title('Order ' + o.id, 'orders') +
-    `<div class="split"><div class="stack">${box(`<h2>${seller(o.m).name}</h2>${pair('Simulated payment', o.payment)}${bill(o)}${A('confirmation/' + o.ref, 'Checkout receipt #' + o.ref, 'link')}${o.bargainId?A('request/'+o.bargainId,'View accepted Bargain #'+o.bargainId,'link'):''}${soft('chat:' + o.m + ':order/' + id, 'Message shop')}${btn('support?order=' + id, 'Get order help')}`)}
+    `<div class="split"><div class="stack">${box(`<h2>${seller(o.m).name}</h2>${pair('Simulated payment', o.payment)}${bill(o)}${A('confirmation/' + o.ref, 'Checkout receipt #' + o.ref, 'link')}${o.bargainId?A('request/'+o.bargainId,'View accepted Bargain #'+o.bargainId,'link'):''}${acceptedThread(o)?A('thread/'+acceptedThread(o).id,'Read accepted Bargain conversation','link'):''}${soft('chat:' + o.m + ':order/' + id, 'Message shop')}${btn('support?order=' + id, 'Get order help')}`)}
  ${cases('order', id)}</div><div class="stack">${box(`<h2>${o.ride ? 'LocalRide tracking' : 'Collection'}</h2>${trackingSummary(o)}${o.issue ? note('Review pending. Payment received, fulfilment unresolved. Contact support.', true) : o.ride ? `<p>${o.step >= 4 ? 'Tracking LR-' + o.id : 'Tracking not assigned'} · ${completed(o) ? 'Demo handover recorded' : 'Arrival time unconfirmed'}</p>` : `<p>${completed(o) ? 'Demo handover recorded' : o.step === 3 ? 'Collect at the Aloe Park shop counter with order ' + o.id + ' · '+esc(actualShopAddress(o.m))+' (fictional)' : 'Wait for the shop to mark the order ready.'}</p>`}
  ${B('map:'+o.m+':'+(o.ride?'delivery':'shop'),o.ride?'View route preview':'View collection map','btn soft wide')}<ol class="timeline">${o.events.map((e) => `<li>${e.title}<small>${when(e.date)}</small></li>`).join('')}</ol>
  ${!o.issue && !completed(o) ? `<div class="stack highlight"><b>Preview fulfilment</b>${!o.delay ? soft('advance:' + id + ':' + o.step, 'Simulate · ' + steps(o)[o.step + 1]) : ''}${o.ride ? soft('delay:' + id, o.delay ? 'Simulate recovery' : 'Simulate delay') : ''}</div>` : ''}`)}</div></div>`
@@ -3695,5 +3750,100 @@ function policies(){
  box('<h3>Returns, cancellation and warranty</h3><p>Use order-linked help to request a return, cancellation or refund. A submitted request is not a completed refund. Exact lawful policy, seller terms, support timelines and processor rules must be approved before launch.</p>'+btn('orders','Find an order')+A('support','Help & support','link'))+'</div>'
 }
 Object.assign(views, { order, orders, support, settings, account, notifications, addresses, policies })
+
+// Tab-private, simulated activity. Keep distinct merchants and accepted quote history separate.
+let dockOpen=false,dockKey='',dockSignature=''
+function acceptedThread(o){
+ const r=o?.bargainId&&req(o.bargainId)
+ return r?.accepted&&S.threads.find(t=>t.owner==='naledi'&&+t.m===+o.m&&t.context==='request/'+r.id&&t.offerId===r.accepted.id)
+}
+function activityEntries(){
+ if(!S.user)return []
+ const list=[]
+ const add=(e)=>{e.t=S.threads.find(t=>t.owner==='naledi'&&+t.m===+e.m&&t.context===e.context&&t.offerId===e.offerId);list.push(e)}
+ if((S.hold&&!S.hold.rid)||interruptedReceipt())add({key:'checkout',title:'Checkout',status:unresolved()||interruptedReceipt()?'Check original payment':'Reservation held',until:!unresolved()&&!interruptedReceipt()?S.hold?.until:null,target:'checkout'})
+ for(const o of S.orders.filter(o=>!completed(o)&&o.cancelled!==true))add({key:'order/'+o.id,title:seller(o.m).name,status:o.events.at(-1).title,target:'order/'+o.id,m:o.m,context:'order/'+o.id,ref:o.id,previous:acceptedThread(o)})
+ for(const r of S.requests){
+  if(r.status==='reserved'&&r.winner){const o=r.winner;add({key:'reserved/'+r.id,title:seller(o.m).name,status:bargainPaymentPending(r)?'Payment under review':'Bargain reserved',until:bargainPaymentPending(r)?null:r.until,target:'request/'+r.id,m:o.m,context:'request/'+r.id,offerId:o.id,ref:'Bargain '+r.id,resume:r.id})}
+  else if(r.status==='open'){
+   const offers=r.offers.filter(o=>o.status==='pending'&&o.expires>now())
+   if(!offers.length)add({key:'request/'+r.id,title:'Bargain '+r.id,status:'Waiting for responses',target:'request/'+r.id,until:r.expires})
+   for(const o of offers)add({key:'offer/'+o.id,title:seller(o.m).name,status:'Bargain offer available',target:'offer/'+r.id+'/'+o.id,until:o.expires,m:o.m,context:'request/'+r.id,offerId:o.id,ref:'Offer '+o.id})
+  }
+ }
+ return list
+}
+function refreshNavBadges(){
+ for(const [path,label,n] of [['messages','Inbox',S.user?S.threads.filter(t=>t.owner==='naledi'&&t.unread).length:0],['notifications','Alerts',S.user?S.alerts.filter(a=>!a.read).length:0]])
+ for(const a of root.querySelectorAll('header a[href="#'+path+'"]')){
+  a.setAttribute('aria-label',label+(n?' '+n:''))
+  let b=a.querySelector('.count')
+  if(n){if(!b){b=document.createElement('b');b.className='count';a.append(b)}b.textContent=n}else b?.remove()
+ }
+}
+const dockEntry=()=>activityEntries().find(e=>e.key===dockKey)
+function dockMessages(t,retry=true){
+ return t?.messages.map(x=>'<div class="bubble '+(x.mine?'mine':'')+'">'+esc(x.text)+'<small>'+esc(x.status)+' · '+when(x.at)+'</small>'+(retry&&x.status==='Failed'?B('dockRetry:'+t.id+':'+x.id,'Retry','link'):'')+'</div>').join('')||'<p>No messages yet.</p>'
+}
+function refreshActivity(force=false){
+ const el=$('#activity-dock');if(!el)return
+ refreshNavBadges()
+ const entries=activityEntries()
+ if(!entries.length||document.body.classList.contains('lm-blocking')){
+  if(!entries.length){dockOpen=false;dockKey=''}
+  el.hidden=true;el.replaceChildren();dockSignature='';return
+ }
+ if(!entries.some(e=>e.key===dockKey))dockKey=(entries.find(e=>e.resume)||entries[0]).key
+ const e=entries.find(x=>x.key===dockKey)
+ const unread=[...new Set(entries.flatMap(x=>[x.t,x.previous]).filter(Boolean))].filter(t=>t.unread).length
+ const sensitive=['checkout','fulfilment','auth','thread'].includes(page)
+ if(sensitive)dockOpen=false
+ const panel=dockOpen&&!sensitive
+ const signature=JSON.stringify([panel,dockKey,unread,entries.map(x=>[x.key,x.title,x.status,x.until,x.t?.id,x.t?.messages,x.previous?.messages]),online(),S.blocked])
+ el.hidden=false
+ if(!force&&signature===dockSignature)return
+ const focus=el.contains(document.activeElement)?document.activeElement:null
+ const focusName=focus?.name,focusAction=focus?.dataset.do
+ const log=el.querySelector('.dock-log'), scroll=log?.scrollTop,atEnd=log&&log.scrollHeight-log.scrollTop-log.clientHeight<28
+ dockSignature=signature
+ const time=e.until?timer(e.until):''
+ const canChat=e.m!=null&&eligible(e.m)&&!S.blocked.includes(String(e.m))
+ el.innerHTML=panel?'<section class="dock-panel" aria-label="Active shopping conversation"><div class="dock-heading"><div><small>ACTIVE SHOPPING · DEMO</small><strong>'+esc(e.title)+'</strong></div>'+B('dockToggle',ic('close'),'icon','aria-label="Minimize activity"')+'</div>'+
+ (entries.length>1?select('dockChoice','Switch activity',entries.map(x=>[x.key,x.title+' · '+(x.ref||x.status)]),dockKey):'')+
+ '<div class="dock-status"><strong>'+esc(e.status)+'</strong> '+time+'<div class="row">'+A(e.target,'View '+(e.context?.startsWith('order/')?'order':'details'),'link')+(e.resume?B('handoff:'+e.resume,'Resume checkout','link'):e.key==='checkout'?A('checkout','Resume checkout','link'):'')+'</div></div>'+
+ (canChat?'<div class="dock-log stack" role="log" aria-label="Conversation">'+(e.previous?'<details><summary>Accepted Bargain conversation</summary>'+dockMessages(e.previous,false)+'</details>':'')+dockMessages(e.t)+'</div>'+
+ (e.t?field('dock-send','dockSend','<label>Message<input name="dockMsg" autocomplete="off" maxlength="300" required placeholder="Ask the shop…" value="'+esc(e.t.draft||'')+'"></label>'+sub('Send')):B('dockStart','Start chat','btn'))+(e.t?A('thread/'+e.t.id,'Open full conversation','link'):''):'<small>'+(e.m!=null?'Messaging unavailable for this shop.':'No merchant conversation yet.')+'</small>')+'</section>':
+ '<button type="button" class="dock-chip" data-do="dockToggle" aria-label="'+(sensitive?'View active shopping details':'Open active shopping chat')+'" aria-expanded="false">'+ic('messages',22)+'<span><b>'+esc(entries.length>1?'Activity · '+entries.length:e.title)+'</b><small>'+esc(e.until?'Time remaining':e.status)+'</small></span>'+time+(unread?'<span class="dock-unread">'+unread+'</span>':'')+'</button>'
+ const next=el.querySelector('.dock-log')
+ if(next)next.scrollTop=log&&!atEnd?scroll:next.scrollHeight
+ if(focusName)el.querySelector('[name="'+focusName+'"]')?.focus({preventScroll:true})
+ else if(focusAction)Array.from(el.querySelectorAll('[data-do]')).find(n=>n.dataset.do===focusAction)?.focus({preventScroll:true})
+}
+actions.dockToggle=()=>{
+ if(!S.user)return
+ if(['checkout','fulfilment','auth','thread'].includes(page)){const e=dockEntry();if(e)go(e.target);return}
+ dockOpen=!dockOpen
+ const e=dockEntry();if(dockOpen&&e?.t)e.t.unread=false
+ refreshActivity(true);persist();$('#activity-dock [data-do="dockToggle"]')?.focus({preventScroll:true})
+}
+actions.dockStart=()=>{
+ const e=dockEntry()
+ if(!e||e.m==null||!canWrite()||!eligible(e.m)||S.blocked.includes(String(e.m)))return toast('Messaging unavailable.')
+ if(e.offerId&&!quotedOffer({m:e.m,context:e.context,offerId:e.offerId}))return
+ if(!e.t)S.threads.unshift({id:uid(),m:String(e.m),context:e.context,offerId:e.offerId,owner:'naledi',messages:[]})
+ refreshActivity(true);persist();$('#dock-send input')?.focus()
+}
+forms.dockSend=d=>{const e=dockEntry();if(e?.t&&dockOpen)sendThread(e.t,d.dockMsg)}
+actions.dockRetry=(i,k)=>{const e=dockEntry();if(dockOpen&&e?.t?.id===i)deliver(e.t,byId(e.t.messages,k))}
+document.addEventListener('change',({target})=>{
+ if(target.name!=='dockChoice'||!activityEntries().some(e=>e.key===target.value))return
+ dockKey=target.value;if(dockEntry()?.t)dockEntry().t.unread=false;refreshActivity(true);persist()
+})
+document.addEventListener('input',({target})=>{
+ if(target.name!=='dockMsg'||target.form?.id!=='dock-send')return
+ const t=dockEntry()?.t;if(!S.user||!t||S.blocked.includes(t.m))return
+ if(validMessage(target.value))t.draft=target.value;else delete t.draft;persist()
+})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dockOpen&&!dlg.open){dockOpen=false;refreshActivity(true);$('#activity-dock .dock-chip')?.focus()}})
 
 </script></body></html>

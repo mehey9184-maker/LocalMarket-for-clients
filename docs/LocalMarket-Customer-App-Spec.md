@@ -186,3 +186,9 @@ Founder asked to adopt recommended design defaults rather than ask every routine
 - Then select design direction and review LM-01 and LM-02 layout together.
 
 **No implementation started.** Next action: review page designs and brand/navigation. BR-19 fee bearer decided; provider, allocation, tax and merchant terms remain launch gates. All live payments/providers, actual first service area and operational readiness need separate verification. No build authorized.
+
+## Approved active shopping continuity (27 December 2026)
+- LM-01/10/11/12/13/16/18/19: persistent, minimized activity/chat dock across in-app navigation while a Bargain offer/reservation or order is active. On desktop bottom right; on phones above navigation/purchase controls. Expand without forcing the shopper out of their page. Switch among independent merchant activities, retain valid draft and unread badge, show relevant deadline or payment-under-review instead of a false countdown. Resume checkout and view terms/order are explicit links.
+- Preserve merchant and quote identity. Once paid, the order thread links to the accepted Bargain thread; competing quote histories are not merged. Confirmed cancelled/expired requests or collected/delivered orders leave active activity; historical chat remains available. A cancellation request is not a confirmed cancellation.
+- LM-05: name, condition and price precede the gallery; LM-18: Orders accessible directly from mobile bottom navigation; LM-13: compact offer breakdown and accessible sticky mobile composer.
+- The current prototype is deliberately tab-scoped and fictional. Actual cross-tab/device continuity, authentication, realtime messaging, server-authoritative cancellation/payment and FCM push require future integration. No floating overlay outside LocalMarket.

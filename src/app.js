@@ -83,6 +83,7 @@ function render(fresh = false) {
       .find((e) => e.dataset.do === active)
       ?.focus({ preventScroll: true })
   syncLoader(cataloguePages.includes(page) && S.scenario === 'loading')
+  refreshActivity()
 }
 function lab() {
   modal(

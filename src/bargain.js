@@ -369,5 +369,6 @@ setInterval(() => {
     persist()
     if (['request', 'offer', 'checkout', 'bargain', 'cart', 'thread'].includes(page) && !dlg.open) render()
   }
+  refreshActivity()
   document.querySelectorAll('[data-until]').forEach((el) => (el.textContent = left(+el.dataset.until)))
 }, 1000)

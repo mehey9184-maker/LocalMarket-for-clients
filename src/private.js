@@ -44,6 +44,8 @@ actions.chat = (m, context, offerId) => {
     t = { id: uid(), m, context, offerId, owner: 'naledi', messages: [] }
     S.threads.unshift(t)
   }
+  const activeEntry = activityEntries().find(e => e.t === t)
+  if (activeEntry) dockKey = activeEntry.key
   go('thread/' + t.id)
 }
 function messages() {
@@ -78,11 +80,12 @@ function thread() {
     o = quotedOffer(t)
   return (
     title(seller(t.m).name, 'messages') +
-    `<div class="narrow stack">${box(pair(A(t.context, esc(contextName(t.context)) + ' →', 'link'), B('block:' + id, blocked ? 'Unblock' : 'Block', 'link danger')) + `<small>Private demo chat. Use fictional messages only. No payment by chat. ${A('support?thread=' + id, 'Report conversation', 'link')}</small>`)}
+    `<div class="narrow stack thread-layout">${box(pair(A(t.context, esc(contextName(t.context)) + ' →', 'link'), B('block:' + id, blocked ? 'Unblock' : 'Block', 'link danger')) + `<small>Private demo chat. Use fictional messages only. No payment by chat. ${A('support?thread=' + id, 'Report conversation', 'link')}</small>`)}
  ${o ? box(pair('Offer #' + esc(o.id) + ' · ' + o.status, price(o.goods + o.fee)) +
-   pair('Goods', price(o.goods)) + pair(r.ride ? 'LocalRide' : 'Collection', price(o.fee)) +
+   '<details><summary>Price breakdown</summary>' + pair('Goods', price(o.goods)) + pair(r.ride ? 'LocalRide' : 'Collection', price(o.fee)) + '</details>' +
    (o.status === 'pending' ? '<small>Valid until ' + when(o.expires) + '</small>' : '') +
    A('offer/' + r.id + '/' + o.id, 'View terms', 'link')) : ''}
+ ${t.context.startsWith("order/")&&acceptedThread(byId(S.orders,t.context.split("/")[1]))?box(A("thread/"+acceptedThread(byId(S.orders,t.context.split("/")[1])).id,"Read accepted Bargain conversation","link")):""}
  <div class="stack" role="log">${t.messages.map((x) => `<div class="bubble ${x.mine ? 'mine' : ''}">${esc(x.text)}<small>${x.status} · ${when(x.at)}</small>${x.status === 'Failed' ? B('resend:' + id + ':' + x.id, 'Retry', 'link') : ''}</div>`).join('') || '<p>Ask about condition, stock or collection.</p>'}</div>
  ${blocked ? note('Shop blocked.') : field('send', 'send', txt('msg', 'Message', t.draft || '', 'autocomplete="off" maxlength="300" required placeholder="Ask about this item…"') + sub('Send message'))}</div>`
   )
@@ -101,7 +104,8 @@ function deliver(t, x) {
     return toast('Reconnect or unblock the shop before sending.')
   x.status = 'Sending'
   persist()
-  render()
+  if (route === 'thread/' + t.id) render()
+  else refreshActivity(true)
   setTimeout(() => {
     if (threadOf(t.id) !== t) return
     if (!canWrite() || !eligible(t.m) || S.blocked.includes(t.m) || S.scenario === 'chat') x.status = 'Failed'
@@ -116,10 +120,11 @@ function deliver(t, x) {
           ? 'Please check the linked terms. Changes need a new offer.'
           : 'Thanks for asking. Please check the listing for condition and checkout for current availability.',
       })
-      t.unread = route !== 'thread/' + t.id
+      t.unread = route !== 'thread/' + t.id && !(dockOpen && dockEntry()?.t === t && !$('#activity-dock').hidden)
       notify('New shop reply', 'thread/' + t.id, 'Message')
     }
     persist()
+    refreshActivity(true)
     if (route === 'thread/' + t.id) {
       let v = $('[name=msg]')?.value
       render()
@@ -127,9 +132,9 @@ function deliver(t, x) {
     }
   }, 420)
 }
-forms.send = (d) => {
-  const t = threadOf(id),
-    text = d.msg.trim()
+forms.send = (d) => sendThread(threadOf(id), d.msg)
+function sendThread(t, msg) {
+  const text = String(msg || '').trim()
   if (!online() || !t || !S.user) return toast('Reconnect to send.')
   if (!validMessage(text))
     return toast('Keep chat in the app. Omit contact and payment details.')
@@ -137,6 +142,7 @@ forms.send = (d) => {
   if (t.messages.some(x => x.mine && x.text === text && x.status === 'Sending'))
     return toast('This message is already sending.')
   delete t.draft
+  if (dockEntry()?.t === t && $('#dock-send input')) $('#dock-send input').value = ''
   let x = { id: uid(), text, status: 'Failed', mine: true, at: now() }
   t.messages.push(x)
   deliver(t, x)
@@ -225,7 +231,7 @@ function order() {
   if (!o) return missing()
   return (
     title('Order ' + o.id, 'orders') +
-    `<div class="split"><div class="stack">${box(`<h2>${seller(o.m).name}</h2>${pair('Simulated payment', o.payment)}${bill(o)}${A('confirmation/' + o.ref, 'Checkout receipt #' + o.ref, 'link')}${o.bargainId?A('request/'+o.bargainId,'View accepted Bargain #'+o.bargainId,'link'):''}${soft('chat:' + o.m + ':order/' + id, 'Message shop')}${btn('support?order=' + id, 'Get order help')}`)}
+    `<div class="split"><div class="stack">${box(`<h2>${seller(o.m).name}</h2>${pair('Simulated payment', o.payment)}${bill(o)}${A('confirmation/' + o.ref, 'Checkout receipt #' + o.ref, 'link')}${o.bargainId?A('request/'+o.bargainId,'View accepted Bargain #'+o.bargainId,'link'):''}${acceptedThread(o)?A('thread/'+acceptedThread(o).id,'Read accepted Bargain conversation','link'):''}${soft('chat:' + o.m + ':order/' + id, 'Message shop')}${btn('support?order=' + id, 'Get order help')}`)}
  ${cases('order', id)}</div><div class="stack">${box(`<h2>${o.ride ? 'LocalRide tracking' : 'Collection'}</h2>${trackingSummary(o)}${o.issue ? note('Review pending. Payment received, fulfilment unresolved. Contact support.', true) : o.ride ? `<p>${o.step >= 4 ? 'Tracking LR-' + o.id : 'Tracking not assigned'} · ${completed(o) ? 'Demo handover recorded' : 'Arrival time unconfirmed'}</p>` : `<p>${completed(o) ? 'Demo handover recorded' : o.step === 3 ? 'Collect at the Aloe Park shop counter with order ' + o.id + ' · '+esc(actualShopAddress(o.m))+' (fictional)' : 'Wait for the shop to mark the order ready.'}</p>`}
  ${B('map:'+o.m+':'+(o.ride?'delivery':'shop'),o.ride?'View route preview':'View collection map','btn soft wide')}<ol class="timeline">${o.events.map((e) => `<li>${e.title}<small>${when(e.date)}</small></li>`).join('')}</ol>
  ${!o.issue && !completed(o) ? `<div class="stack highlight"><b>Preview fulfilment</b>${!o.delay ? soft('advance:' + id + ':' + o.step, 'Simulate · ' + steps(o)[o.step + 1]) : ''}${o.ride ? soft('delay:' + id, o.delay ? 'Simulate recovery' : 'Simulate delay') : ''}</div>` : ''}`)}</div></div>`
