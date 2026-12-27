@@ -1,6 +1,6 @@
 # Local catalogue rehearsal
 
-Use LocalMarket-POS-Pawn-Manager branch feature/merchant-local-checkout.
+Use LocalMarket-POS-Pawn-Manager branch feature/merchant-local-cancellation.
 From the merchant repository run node local-catalogue/server.cjs ../LocalMarket
 with the path to this checkout. The merchant local-catalogue README describes
 the dedicated PostgreSQL instance, prerequisites, shutdown and isolated browser tests.
@@ -28,3 +28,18 @@ and use Check payment status. Hold retries reuse a random token saved in session
 Closing or resetting the tab can discard this reference. Separate new checkouts receive
 different tokens. Unpaid holds expire on the next database access after the deadline.
 Bargain handoffs, real payment processing and courier operations are outside this integration.
+
+## Request cancellation
+
+For a paid standard order open Get order help, choose Request cancellation,
+enter fictional details and submit. The request is scoped to this merchant order.
+It pauses fulfilment and keeps stock reserved until the shop reviews it.
+Approval or rejection of the order releases stock. Declining the cancellation
+resumes fulfilment. Closed orders appear under Past. Payment and refund status
+remain separate. No refund is processed.
+
+Cancellation requests close at collection or LocalRide handover. If the order
+changes while submitting, review its current status before retrying.
+The same tab can recover confirmed requests and decisions after a lost reply.
+Only the initial request goes to the local merchant. Follow-ups, other help
+cases and the sample evidence placeholder do not transfer any files.

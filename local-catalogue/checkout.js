@@ -96,30 +96,77 @@
     if(h.id===k&&h.payment==='unknown'&&canWrite())submit(h,'status')
   }
   const stepsByStatus={'Paid · demo':0,Accepted:1,Preparing:2,Ready:3,Collected:4,'Handed to LocalRide':5,Delivered:7}
+  const sending=new Set()
+  function updateOrders(token,result){
+    let changed=false,updated=false
+    for(const item of result.orders||[]){
+      const o=S.orders.find(o=>o.id===item.id&&o.token===token)
+      if(!o || (o.revision||0)>=item.revision)continue
+      updated=true
+      o.revision=item.revision
+      const step=stepsByStatus[item.status]
+      let title=''
+      if(step>o.step){
+        o.step=step
+        title=steps(o)[step]
+      }
+      const c=item.cancellation
+      if(c && c.state!==o.cancellation){
+        let t=S.tickets.find(t=>t.key==='order'&&t.ctx===o.id&&t.reason==='Request cancellation')
+        if(!t){
+          t={key:'order',ctx:o.id,id:uid(),reason:'Request cancellation',details:c.details,
+            file:c.file,at:c.at,stage:o.events.at(-1).title}
+          S.tickets.unshift(t)
+          if(o.helpDraft?.reason===t.reason)delete o.helpDraft
+        }
+        o.cancellation=t.decision=c.state
+        if(c.state!=='Declined'||!title)title=c.state==='Pending'?'Cancellation requested':'Cancellation '+c.state.toLowerCase()
+      }
+      if(['Rejected','Cancelled'].includes(item.status)){
+        o.closed=item.status
+        o.issue=false
+        title=item.status==='Rejected'?'Order rejected by shop':'Order cancelled'
+      }
+      if(title){
+        o.events.push({title,date:item.at})
+        notify(title+' · '+o.id,'order/'+o.id,'Order')
+        changed=true
+      }
+    }
+    if(updated)persist()
+    if(changed){
+      if(!dlg.open&&['order','orders','confirmation','support'].includes(page))render()
+      loadCatalogue()
+    }
+  }
+  window.requestCancellation=async(o,d)=>{
+    if(!navigator.onLine)return toast('Reconnect to submit. Your draft is saved.')
+    if(sending.has(o.id))return
+    sending.add(o.id)
+    try{
+      const from=Object.keys(stepsByStatus).find(k=>stepsByStatus[k]===o.step)
+      const result=await request({op:'cancel',token:o.token,id:o.id,from,details:d.details.trim(),file:!!d.file})
+      if(result.state!=='paid'){
+        await sync()
+        toast('Check the latest order status before resubmitting.')
+        return
+      }
+      updateOrders(o.token,result)
+      toast('Cancellation request received. Check order status for the decision.')
+    }catch{
+      toast('Connection interrupted. Check the order before retrying. Your draft is saved.')
+    }finally{sending.delete(o.id)}
+  }
   async function sync(){
     if(!online()||!navigator.onLine||tracking||saving)return
     if(S.hold?.sync)return submit(S.hold,S.hold.sync)
     if(!S.user)return
     tracking=true
     try{
-      const open=S.orders.filter(o=>o.token&&!o.issue&&!completed(o))
+      const open=S.orders.filter(o=>o.token&&!completed(o))
       for(const token of new Set(open.map(o=>o.token))){
         const result=await request({op:'status',token})
-        let changed=false
-        for(const item of result.orders||[]){
-          const o=S.orders.find(o=>o.id===item.id&&o.token===token)
-          const step=stepsByStatus[item.status]
-          if(!o||!(step>o.step))continue
-          o.step=step
-          const title=steps(o)[step]
-          o.events.push({title,date:now()})
-          notify(title+' · '+o.id,'order/'+o.id,'Order')
-          changed=true
-        }
-        if(changed){
-          persist()
-          if(!dlg.open&&['order','orders','confirmation'].includes(page))render()
-        }
+        updateOrders(token,result)
       }
     }catch{/* Read-only status polling retries on reconnect. */}
     finally{tracking=false}
