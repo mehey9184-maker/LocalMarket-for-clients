@@ -185,7 +185,7 @@ function stepOrder(o, expected) {
   if (
     !canWrite() ||
     !o ||
-    o.issue ||
+    o.token || o.issue ||
     o.payment !== 'Confirmed' ||
     completed(o) ||
     o.step !== +expected ||
@@ -203,7 +203,7 @@ actions.advance = (i, n) => {
 }
 actions.delay = (i) => {
   const o = byId(S.orders, i)
-  if (!canWrite() || !o?.ride || o.issue || completed(o)) return toast('Check connection and order.')
+  if (!canWrite() || !o?.ride || o.token || o.issue || completed(o)) return toast('Check connection and order.')
   o.delay = !o.delay
   o.events.push({
     title: o.delay ? 'Delivery delayed · vehicle unavailable' : 'Resumed · ' + steps(o)[o.step],
@@ -228,7 +228,7 @@ function order() {
     `<div class="split"><div class="stack">${box(`<h2>${seller(o.m).name}</h2>${pair('Simulated payment', o.payment)}${bill(o)}${A('confirmation/' + o.ref, 'Checkout receipt #' + o.ref, 'link')}${o.bargainId?A('request/'+o.bargainId,'View accepted Bargain #'+o.bargainId,'link'):''}${soft('chat:' + o.m + ':order/' + id, 'Message shop')}${btn('support?order=' + id, 'Get order help')}`)}
  ${cases('order', id)}</div><div class="stack">${box(`<h2>${o.ride ? 'LocalRide tracking' : 'Collection'}</h2>${trackingSummary(o)}${o.issue ? note('Review pending. Payment received, fulfilment unresolved. Contact support.', true) : o.ride ? `<p>${o.step >= 4 ? 'Tracking LR-' + o.id : 'Tracking not assigned'} · ${completed(o) ? 'Demo handover recorded' : 'Arrival time unconfirmed'}</p>` : `<p>${completed(o) ? 'Demo handover recorded' : o.step === 3 ? 'Collect at the Aloe Park shop counter with order ' + o.id + ' · '+esc(actualShopAddress(o.m))+' (fictional)' : 'Wait for the shop to mark the order ready.'}</p>`}
  ${B('map:'+o.m+':'+(o.ride?'delivery':'shop'),o.ride?'View route preview':'View collection map','btn soft wide')}<ol class="timeline">${o.events.map((e) => `<li>${e.title}<small>${when(e.date)}</small></li>`).join('')}</ol>
- ${!o.issue && !completed(o) ? `<div class="stack highlight"><b>Preview fulfilment</b>${!o.delay ? soft('advance:' + id + ':' + o.step, 'Simulate · ' + steps(o)[o.step + 1]) : ''}${o.ride ? soft('delay:' + id, o.delay ? 'Simulate recovery' : 'Simulate delay') : ''}</div>` : ''}`)}</div></div>`
+ ${!o.token && !o.issue && !completed(o) ? `<div class="stack highlight"><b>Preview fulfilment</b>${!o.delay ? soft('advance:' + id + ':' + o.step, 'Simulate · ' + steps(o)[o.step + 1]) : ''}${o.ride ? soft('delay:' + id, o.delay ? 'Simulate recovery' : 'Simulate delay') : ''}</div>` : ''}`)}</div></div>`
   )
 }
 const issues = [

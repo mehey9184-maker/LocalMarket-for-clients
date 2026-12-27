@@ -200,6 +200,9 @@ function blockedHold(h) {
   )
     return true
   if (h.rid) return req(h.rid)?.status !== 'reserved'
+  // The public stock count excludes the buyer's own database hold.
+  if (h.token) return !!h.sync || h.groups.some(g => g.lines.some(l =>
+    !visible(prod(l.id)) || !local(l.m) || unit(prod(l.id),l.v)!==l.amount)) || JSON.stringify(h.groups) !== JSON.stringify(groups())
   return problemCart() || JSON.stringify(h.groups) !== JSON.stringify(groups())
 }
 function checkout() {
@@ -271,13 +274,14 @@ function conclude(k, attempt, check = false) {
       ...structuredClone(g),
       ref: k,
       ...(h.rid ? {bargainId:h.rid} : {}),
-      id: 'LM' + uid(),
+      id: h.remote?.[j].id ?? ('LM' + uid()),
+      ...(h.token ? {token:h.token} : {}),
       date: now(),
       payment: 'Confirmed',
       events: [],
       step: 0,
       settlement: totals(g.goods, g.fee),
-      issue: h.result === 'partial' && j === h.groups.length - 1,
+      issue: h.remote?.[j].issue ?? (h.result === 'partial' && j === h.groups.length - 1),
     }
     order.events.push({
       title: order.issue ? 'Merchant issue · review pending' : 'Awaiting merchant acceptance',
