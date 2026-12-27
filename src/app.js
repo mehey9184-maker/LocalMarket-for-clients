@@ -120,6 +120,8 @@ ${field(
         ['success', 'Success'],
         ['fail', 'Declined'],
         ['unknown', 'Unknown result'],
+        ['slow', 'Slow response · 5 seconds'],
+        ['lost', 'Confirmation lost after order saved'],
         ['partial', 'Paid · last shop needs review'],
       ],
       S.payMode,
@@ -208,6 +210,7 @@ Object.assign(actions, {
 })
 forms.sim = (d) => {
   Object.assign(S, d)
+  if (!online() && S.hold?.payment === 'pending') S.hold.payment = 'unknown'
   dlg.close()
   render()
 }

@@ -1965,6 +1965,8 @@ ${field(
         ['success', 'Success'],
         ['fail', 'Declined'],
         ['unknown', 'Unknown result'],
+        ['slow', 'Slow response · 5 seconds'],
+        ['lost', 'Confirmation lost after order saved'],
         ['partial', 'Paid · last shop needs review'],
       ],
       S.payMode,
@@ -2053,6 +2055,7 @@ Object.assign(actions, {
 })
 forms.sim = (d) => {
   Object.assign(S, d)
+  if (!online() && S.hold?.payment === 'pending') S.hold.payment = 'unknown'
   dlg.close()
   render()
 }
@@ -2782,12 +2785,12 @@ const groups = () =>
       .filter((l) => l.m === m)
       .map((l) => ({
         ...l,
-        name: prod(l.id).name,
-        option: prod(l.id).options[l.v],
-        state: +prod(l.id).used,
+        name: prod(l.id)?.name,
+        option: prod(l.id)?.options[l.v],
+        state: Number(!!prod(l.id)?.used),
         total: l.amount * l.qty,
       }))
-    const large = lines.some((l) => prod(l.id).large),
+    const large = lines.some((l) => prod(l.id)?.large),
       ride = !!S.plans[m],
       goods = sum(lines, (l) => l.total)
     const fee = ride
@@ -2808,7 +2811,9 @@ const problem = (l) =>
         ? 'Price changed'
         : ''
 const problemCart = () => !S.cart.length || S.cart.some((l) => problem(l))
-const canHold = () => canWrite() && !problemCart() && !S.hold
+// A saved receipt with an interrupted confirmation must be checked, never submitted again.
+const interruptedReceipt = () => S.receiptCheck && byId(S.receipts, S.receiptCheck)
+const canHold = () => canWrite() && !problemCart() && !S.hold && !interruptedReceipt()
 const totalFor = (g) => g.goods + g.fee
 const totalBox = (arr) =>
   box(
@@ -2823,6 +2828,8 @@ function cartLine(l) {
   const p = prod(l.id),
     i = S.cart.findIndex((x) => x.id === l.id && x.v === l.v),
     why = problem(l)
+  if (!p || p.options[l.v] == null)
+    return note('This item or size is no longer listed. ' + B('remove:' + i, 'Remove', 'link danger'), true)
   return `<div class="stack line"><div class="item">${photo(p, 'thumb')}<div class="grow">${A('product/' + l.id, esc(p.name), 'link')}<small>${l.option} · ${condition(p)}</small><b>${price(l.total)}</b></div></div>
  ${why ? note(why + (why === 'Price changed' ? ' ' + B('approvePrice:' + i, 'Update to ' + price(unit(p, l.v)) + ' each', 'link') : ''), true) : ''}
  <div class="between"><div class="row">${B('qty:' + i + ':-1', '−', 'icon', `aria-label="Decrease ${p.name}" ${l.qty <= 1 ? 'disabled' : ''}`)}<b>${l.qty}</b>${B('qty:' + i + ':1', '+', 'icon', `aria-label="Increase ${p.name}" ${l.qty >= stock(p, l.v) ? 'disabled' : ''}`)}</div>${B('remove:' + i, 'Remove', 'link danger')}</div></div>`
@@ -2832,15 +2839,15 @@ function cart() {
   return (
     title('Your cart') +
     (a.length ? box(pair('Combined basket',price(sum(a,g=>g.goods)))+'<small>Delivery calculated for each shop. Collection is free.</small>','mobile-summary-head') : '') +
-    (a.length&&!problemCart()?mobileSummary('Goods total · delivery extra',price(sum(a,g=>g.goods)),S.hold?btn('checkout','Resume checkout'):btn('fulfilment','Choose fulfilment')):'')+
-    (S.hold ? note('You have an existing checkout. ' + A('checkout', 'Resume checkout', 'link')) : '') +
+    (a.length&&!problemCart()?mobileSummary('Goods total · delivery extra',price(sum(a,g=>g.goods)),S.hold || interruptedReceipt()?btn('checkout','Resume checkout'):btn('fulfilment','Choose fulfilment')):'')+
+    (S.hold || interruptedReceipt() ? note('You have an existing checkout. ' + A('checkout', 'Resume checkout', 'link')) : '') +
     (!a.length
       ? empty(
           'Your cart is empty',
           'Find something you like from a local shop.',
           btn('home', 'Start shopping'),
         )
-      : `<div class="split"><div class="stack">${a.map((g) => box(`<h2>${seller(g.m).name}</h2>${g.lines.map(cartLine).join('')}${pair('Goods subtotal', price(g.goods))}`)).join('')}</div><div class="stack">${totalBox(a)}<p>Collection is free. Choose collection or request a LocalRide quote for each shop. Your cart does not hold stock.</p>${problemCart() ? note('Review the highlighted items before checkout.', true) : '<div class="dt commerce-desktop-action">'+(S.hold ? btn('checkout', 'Resume checkout'):btn('fulfilment', 'Choose fulfilment'))+'</div>'}</div></div>`)
+      : `<div class="split"><div class="stack">${a.map((g) => box(`<h2>${seller(g.m).name}</h2>${g.lines.map(cartLine).join('')}${pair('Goods subtotal', price(g.goods))}`)).join('')}</div><div class="stack">${totalBox(a)}<p>Collection is free. Choose collection or request a LocalRide quote for each shop. Your cart does not hold stock.</p>${problemCart() ? note('Review the highlighted items before checkout.', true) : '<div class="dt commerce-desktop-action">'+(S.hold || interruptedReceipt() ? btn('checkout', 'Resume checkout'):btn('fulfilment', 'Choose fulfilment'))+'</div>'}</div></div>`)
   )
 }
 function editCart(i, fn) {
@@ -2859,7 +2866,7 @@ const methods = (g) =>
   select('plan' + g.m, 'Fulfilment', ['Collect at shop · Free', 'LocalRide delivery'], +g.ride)
 function fulfilment() {
   if (S.destination==null&&[1,2].includes(Number(S.preferredAddress))) S.destination=Number(S.preferredAddress)
-  if (S.hold) return empty('Checkout already in progress', '', btn('checkout', 'Resume checkout'))
+  if (S.hold || interruptedReceipt()) return empty('Checkout already in progress', '', btn('checkout', 'Resume checkout'))
   if (problemCart()) return empty('Your cart needs attention', '', btn('cart', 'Review cart'))
   const a = groups(),
     ride = a.some((g) => g.ride)
@@ -2903,6 +2910,7 @@ actions.begin = () => (begin() ? go('checkout') : toast('Recheck connection, del
 actions.handoff = (i) => {
   tick()
   let r = req(i)
+  if (interruptedReceipt()) return go('checkout')
   if (S.hold)
     return S.hold.rid === i
       ? go('checkout')
@@ -2976,6 +2984,11 @@ function blockedHold(h) {
 }
 function checkout() {
   const h = S.hold
+  const saved = interruptedReceipt()
+  if (!h && saved)
+    return title('Review checkout') + box(
+      note('Confirmation interrupted for checkout #' + esc(saved.id) + '. Check the original payment before trying again.', true) +
+      B('reconcile:' + saved.id, 'Check payment status'))
   if (!h)
     return empty(
       'No active checkout',
@@ -3022,6 +3035,7 @@ function conclude(k, attempt, check = false) {
   const h = S.hold
   if (!h || h.id !== k || h.attempt !== attempt || !unresolved() || S.receipts.some((e) => e.id === k))
     return false
+  if (h.payment === 'unknown' && !check) return false
   if (!online() || (!check && h.result === 'unknown')) {
     h.payment = 'unknown'
     return false
@@ -3074,31 +3088,42 @@ function conclude(k, attempt, check = false) {
     S.plans = {}
   }
   S.hold = null
+  // Store the receipt pointer in the same session snapshot as orders and stock.
+  // A reload between saving and navigating can then recover this exact checkout.
+  S.receiptCheck = k
   persist()
   return true
 }
 function finish(k, a, check = false) {
+  if (S.hold?.id !== k || S.hold.attempt !== a) return
+  const lost = !check && S.hold.result === 'lost'
   const done = conclude(k, a, check)
+  if (done && !lost && page !== 'checkout') delete S.receiptCheck
   persist()
   if (page === 'checkout' && S.user) {
-    if (done) go('confirmation/' + k)
+    if (done && !lost) go('confirmation/' + k)
     else render()
-  } else if (done && S.user) toast('Payment confirmed. See Orders.')
+  } else if (done && S.user) toast(lost ? 'Check payment status in Orders.' : 'Payment confirmed. See Orders.')
 }
 actions.pay = (k) => {
   if (!pay(k)) return render()
-  const a = S.hold.attempt
+  const hold = S.hold, attempt = hold.attempt
   render()
-  setTimeout(() => finish(k, a), 750)
+  setTimeout(() => {
+    // Resetting the preview can reuse numeric IDs. Check the original object too.
+    if (S.hold === hold && hold.payment === 'pending') finish(k, attempt)
+  }, hold.result === 'slow' ? 5000 : 750)
 }
 actions.reconcile = (k) => {
   if (!canWrite()) return toast('Reconnect to check your payment.')
+  if (interruptedReceipt()?.id === k) return go('confirmation/' + k)
   if (S.hold?.payment === 'unknown') finish(k, S.hold.attempt, true)
 }
 if (S.hold?.payment === 'pending') S.hold.payment = 'unknown'
 function confirmation() {
   let x = byId(S.receipts, id)
   if (!x) return missing()
+  if (S.receiptCheck === id) delete S.receiptCheck
   return (
     title('Payment confirmed', 'orders') +
     `<div class="narrow stack">${note('Simulation complete. No money moved. Each shop has a separate order.')}${box(
@@ -3275,7 +3300,7 @@ function orders() {
     list = S.orders.filter((o) => completed(o) === past)
   return (
     title('Orders') +
-    `<div class="narrow stack">${S.hold ? btn('checkout', 'Resume pending checkout') : ''}<div class="toolbar">${A('orders', 'Active', 'btn ' + (past ? 'soft' : ''))}${A('orders?tab=past', 'Past', 'btn ' + (!past ? 'soft' : ''))}</div>
+    `<div class="narrow stack">${S.hold || interruptedReceipt() ? btn('checkout', 'Resume pending checkout') : ''}<div class="toolbar">${A('orders', 'Active', 'btn ' + (past ? 'soft' : ''))}${A('orders?tab=past', 'Past', 'btn ' + (!past ? 'soft' : ''))}</div>
  ${list.map((o) => A('order/' + o.id, `<div class="between"><h3>${seller(o.m).name}</h3>${pill(o.id)}</div><small>${when(o.date)} · ${o.ride ? 'LocalRide' : 'Collection'} · Payment ${o.payment.toLowerCase()}</small><p>${esc(o.lines.map((l) => l.name).join(', '))}</p>${pair(o.events.at(-1).title, price(totalFor(o)))}<span class="link">Order details ${ic('arrow', 16)}</span>`, 'box stack')).join('') || empty(past ? 'No past orders' : 'No active orders', '', btn('home', 'Browse products'))}</div>`
   )
 }
