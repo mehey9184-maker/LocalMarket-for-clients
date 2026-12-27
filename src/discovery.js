@@ -8,6 +8,68 @@ const subgroups = [
   ['Monstera'],
 ]
 const opts = (list, label) => [['', label], ...list.map((x, i) => [i, x])]
+// Keep refinements only when searching within the marketplace results.
+function discoveryParams(term) {
+  const params = new URLSearchParams(page === 'search' ? q : '')
+  params.set('term', (term || '').trim())
+  params.set('type', params.get('type') || 'products')
+  return params
+}
+
+function searchHints(term) {
+  const params = discoveryParams(term)
+  const needle = normSearch(term)
+  const shopsFirst = params.get('type') === 'shops'
+  const choices = new Map()
+  function add(name, kind, score) {
+    const key = normSearch(name)
+    if (!key || name.length > 80) return
+    const rank = (key.startsWith(needle) ? 0 : key.includes(needle) ? 1 : 2 + score) * 3 +
+      (kind === 'Category' ? 2 : (kind === 'Shop') === shopsFirst ? 0 : 1)
+    if (!choices.has(key) || choices.get(key).rank > rank) choices.set(key, {name, kind, rank})
+  }
+  const scores = new Map()
+  for (const p of matchingProducts(params, scores)) {
+    const score = scores.get(p)
+    add(p.name, 'Product', score)
+    add(seller(p.m).name, 'Shop', score)
+    if (needle && normSearch(cats[p.c]).includes(needle)) add(cats[p.c], 'Category', score)
+  }
+  return [...choices.values()].sort((a,b) => a.rank - b.rank).slice(0,16)
+    .map(({name, kind}) => {
+      // Native datalists also filter labels. Retain the typed alias for related matches.
+      const related = needle && !name.toLowerCase().includes(term.trim().toLowerCase())
+      return '<option value="' + esc(name) + '" label="' + esc(related ? kind + ' · ' + term : kind) + '"></option>'
+    }).join('')
+}
+
+function filterParams(data) {
+  const params = new URLSearchParams(q)
+  for (const [k,v] of Object.entries(data)) v ? params.set(k,v) : params.delete(k)
+  return params
+}
+
+function resultCount(products, shops) {
+  return shops ? new Set(products.map(p => p.m)).size : products.length
+}
+
+document.addEventListener('input', ({target}) => {
+  const form = target.form
+  if (form?.dataset.form === 'search' && target.name === 'term') {
+    form.querySelector('datalist').innerHTML = searchHints(target.value)
+  }
+  if (form?.dataset.form === 'filters') {
+    const button = form.querySelector('button')
+    if (!form.matches(':valid')) {
+      button.textContent = 'Apply filters'
+      return
+    }
+    const params = filterParams(Object.fromEntries(new FormData(form)))
+    const count = resultCount(matchingProducts(params), params.get('type') === 'shops')
+    button.textContent = 'Apply filters (' + count + ')'
+  }
+})
+
 function filters() {
   return field(
     'filters',
@@ -27,19 +89,25 @@ function filters() {
       A('search', 'Clear all', 'link'),
   )
 }
-function matchingProducts(q) {
+function matchingProducts(q, scores) {
   const term = (q.get('term') || '').toLowerCase(),
     avail = q.get('availability')
   const matches = (k, v) => !q.get(k) || q.get(k) === String(v)
+  const matchesTerm = p => {
+    const score = term ? productSearchScore(p, term) : 0
+    if (!Number.isFinite(score)) return false
+    scores?.set(p, score)
+    return true
+  }
   return publicList().filter(
     (p) =>
-      Number.isFinite(productSearchScore(p,term)) &&
       matches('cat', p.c) &&
       matches('area', seller(p.m).area) &&
       matches('state', +p.used) &&
       (!q.get('max') || p.price <= cents(q.get('max'))) &&
       (!avail ||
-        (p.stock > 0 && (avail === '0' || (local(p.m) && (avail === '1' || S.scenario !== 'quote'))))),
+        (p.stock > 0 && (avail === '0' || (local(p.m) && (avail === '1' || S.scenario !== 'quote'))))) &&
+      matchesTerm(p),
   )
 }
 
@@ -52,7 +120,7 @@ function recoverSearch(params) {
     if (value) next.set(key, value)
     else next.delete(key)
     const products = matchingProducts(next)
-    const count = shops ? new Set(products.map(p => p.m)).size : products.length
+    const count = resultCount(products, shops)
     if (count) links.push(A('search?' + next, esc(label) + ' (' + count + ')', 'btn soft'))
   }
   const words = normSearch(params.get('term')).split(' ').filter(Boolean)
@@ -75,14 +143,15 @@ function recoverSearch(params) {
 function search() {
   const term = (q.get('term') || '').toLowerCase(),
     shopsOnly = q.get('type') === 'shops'
-  const products = matchingProducts(q)
+  const scores = new Map()
+  const products = matchingProducts(q, scores)
   const sort = q.get('sort')
   products.sort((a, b) =>
     sort === '1'
       ? a.price - b.price
       : sort === '2'
         ? b.price - a.price
-        : productSearchScore(a,term)-productSearchScore(b,term) || Number(b.name.toLowerCase().includes(term)) - Number(a.name.toLowerCase().includes(term)),
+        : scores.get(a) - scores.get(b) || Number(b.name.toLowerCase().includes(term)) - Number(a.name.toLowerCase().includes(term)),
   )
   const list = [...new Set(products.map((p) => seller(p.m)))]
   const tab = (k, t) => {
@@ -92,14 +161,10 @@ function search() {
   }
   return (
     title(term ? 'Results for “' + esc(q.get('term')) + '”' : 'Browse the marketplace') +
-    `<div class="rail"><aside class="box stack"><h3>Filters</h3>${filters()}</aside><div class="stack"><div class="toolbar">${tab('products', 'Products (' + products.length + ')')}${tab('shops', 'Shops (' + list.length + ')')}${B('filters', ic('settings', 17) + ' Filters', 'btn soft filters')}</div>${term && products.length && products.some(p=>productSearchScore(p,term)>0) ? note('Showing related search matches.') : ''}${!products.length ? recoverSearch(q) : shopsOnly ? shopsGrid(list) : cards(products)}</div></div>`
+    `<div class="rail"><aside class="box stack"><h3>Filters</h3>${filters()}</aside><div class="stack"><div class="toolbar">${tab('products', 'Products (' + products.length + ')')}${tab('shops', 'Shops (' + list.length + ')')}${B('filters', ic('settings', 17) + ' Filters', 'btn soft filters')}</div>${term && products.length && products.some(p => scores.get(p) > 0) ? note('Showing related search matches.') : ''}${!products.length ? recoverSearch(q) : shopsOnly ? shopsGrid(list) : cards(products)}</div></div>`
   )
 }
-forms.filters = (d) => {
-  const u = new URLSearchParams(q)
-  for (const [k, v] of Object.entries(d)) v ? u.set(k, v) : u.delete(k)
-  go('search?' + u)
-}
+forms.filters = (d) => go('search?' + filterParams(d))
 actions.filters = () => modal('Filters', filters().replace('id="filters"', 'id="dialogFilters"'))
 const missing = () =>
   empty(

@@ -211,8 +211,7 @@ forms.sim = (d) => {
   dlg.close()
   render()
 }
-forms.search = (d) =>
-  go('search?' + new URLSearchParams({ term: d.term.trim(), type: q.get('type') || 'products' }))
+forms.search = (d) => go('search?' + discoveryParams(d.term))
 document.addEventListener('click', (e) => {
   if (e.target === dlg) {
     const r = dlg.getBoundingClientRect()
