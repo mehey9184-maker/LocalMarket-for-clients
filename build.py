@@ -5,7 +5,7 @@ root=Path(__file__).resolve().parent
 assets={p.name:"data:"+("font/woff" if p.suffix==".woff" else "image/webp")+";base64,"+base64.b64encode(p.read_bytes()).decode() for p in sorted((root/"assets").iterdir()) if p.suffix in (".woff",".webp")}
 read=lambda f:(root/"src"/f).read_text()
 css=re.sub(r'FONT(400|700)',lambda m:assets.pop(m[1]+'.woff'),read("style.css"))
-js="\n".join(read(f+".js") for f in ["domain","shell","enhancements","app","discovery","bargain","commerce","private","activity"])
+js="\n".join(read(f+".js") for f in ["domain","shell","enhancements","app","discovery","bargain","commerce","private","activity","repeat"])
 # Use a single approved vector source for the inline mark and offline favicon.
 mark=(root/"assets"/"brand"/"localmarket-mark.svg").read_text().strip()
 inline_mark=re.sub(r"<svg[^>]*>",'<svg width="37" height="40" viewBox="0 0 64 64" aria-hidden="true" focusable="false" data-brand-mark="market-smile-sparkle">',mark,count=1)

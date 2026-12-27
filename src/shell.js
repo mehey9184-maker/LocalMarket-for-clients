@@ -110,7 +110,7 @@ function shell() {
   const toolsButton = B('lab', ic('settings', 18) + 'Preview', 'place lab')
   return `<header><div class="wrap top">${A('home', logo, 'brand')}${location}${search}<div class="actions">${nav('saved', 'Saved')}${nav('messages', 'Inbox', '', S.user ? S.threads.filter((t) => t.unread).length : 0)}${nav('cart', 'Cart', 'dt', count)}${nav('account', 'Account', 'dt')}${nav('notifications', 'Alerts', 'mob', S.user ? S.alerts.filter((a) => !a.read).length : 0)}</div></div>
  <div class="wrap second"><nav>${nav('home', 'Home')}${nav('categories', 'Categories')}${nav('bargain', 'Bargain')}${nav('orders', 'Orders')}${nav('cart', 'Cart', 'mob', count)}${nav('account', 'Account', 'mob')}</nav><div class="row">${nav('notifications', 'Alerts', 'dt', S.user ? S.alerts.filter((a) => !a.read).length : 0)}${toolsButton}</div></div></header>
- <main tabindex="-1" id="main" class="wrap" aria-label="Marketplace">${!online() ? note('Offline simulation · Cached catalogue only. ' + B('online', 'Reconnect', 'link'), true) : ''}${volatile ? note('Temporary session · Reloading will reset your preview.') : ''}${S.area && !['orders', 'order', 'confirmation'].includes(page) ? note('Browse only here. Ordering is available in the Aloe Park demo. ' + B('area', 'Change area', 'link')) : ''}<div id="view"></div></main>
+ <main tabindex="-1" id="main" class="wrap" aria-label="Marketplace">${!online() ? note('Offline simulation · Cached catalogue only. ' + B('online', 'Reconnect', 'link'), true) : ''}${duplicatePreview ? note('Separate preview tab · This copy started as a guest. Return to your original tab for its checkout. Real shared account syncing is not connected.',true) : ''}${volatile ? note('Temporary session · Reloading will reset your preview.') : ''}${S.area && !['orders', 'order', 'confirmation'].includes(page) ? note('Browse only here. Ordering is available in the Aloe Park demo. ' + B('area', 'Change area', 'link')) : ''}<div id="view"></div></main>
  <footer class="wrap between"><span>LocalMarket preview · Fictional shops and prices</span>${A('support', 'Help & support', 'link')}</footer>`
 }
 function saveBtn(p) {
@@ -141,6 +141,7 @@ function home() {
     `<div class="cats">${cats.map((c, i) => A('category/' + i, ic('c' + i, 23) + c)).join('')}${A('categories', ic('categories') + 'All categories')}</div>` +
     head(S.area ? 'Explore South Africa' : 'Finds near you', 'search' + (S.area ? '' : '?area=0')) +
     cards(list.filter((p) => S.area || local(p.m)).slice(0, 8)) +
+    recommendationSection() +
     head('Independent shops', 'search?type=shops') +
     shopsGrid(S.shops.filter((m) => m.active).slice(0, 4))
   )

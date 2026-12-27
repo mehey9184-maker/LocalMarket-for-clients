@@ -248,9 +248,9 @@ function product() {
     m = seller(p.m)
   return `<div class="row title">${B('back:home', ic('back'), 'icon', 'aria-label="Back"')}${A('category/' + p.c, cats[p.c], 'link')}</div><div class="detail"><div class="product-heading"><h1>${esc(p.name)}</h1><strong class="money">${price(unit(p,v))}</strong><div>${pill(condition(p))}</div></div><div style="position:relative">${galleryMarkup(p)}${saveBtn(p)}</div>
  <div class="stack product-info">${A('shop/' + p.m, ic('store') + m.name + ' · ' + areas[m.area], 'link')}<p>${p.desc}</p><b>Packed size and weight</b><p>${p.size}</p>
- <details><summary>Condition, returns & reviews</summary><p>${p.used ? 'Second-hand scope checked in the demo. See wear above. ' : ''}No additional warranty listed. Ask the shop for details. Request a return from your order for review.</p><p>No verified reviews yet.</p></details>
+ <details><summary>Condition, returns & reviews</summary><p>${p.used ? 'Second-hand scope checked in the demo. See wear above. ' : ''}No additional warranty listed. Ask the shop for details. Request a return from your order for review.</p>${reviewSummary(p.m,p.id)}</details>
  <div class="row">${soft('chat:' + p.m + ':product/' + p.id, ic('messages') + ' Ask the shop')}${B('share:'+p.id,'Share product','btn soft')}</div>${trustSummary(p)}</div>
- ${box(`<strong class="money dt">${price(unit(p, v))}</strong><span>${s ? s + ' in stock' : 'Sold out'}</span>${sizeChoices(p, v)}
+ ${box(`<strong class="money dt">${price(unit(p, v))}</strong><span>${s ? s + ' in stock' : 'Sold out'}</span>${sizeChoices(p, v)}${preferredSize(p)}${watchButton(p,v)}
  <p>${local(p.m) ? 'Collection or LocalRide · Delivery quoted at checkout. ' + (p.large ? 'Bulky item, vehicle check required.' : '') : 'Browse only in your area.'}</p><small>Preparation time to be confirmed</small>
  ${s && local(p.m) ? purchaseForm(p, v, s) : !local(p.m) ? soft('area', 'Choose area') : note(p.options.length > 1 ? 'This size is sold out. Choose another size or browse similar products.' : 'This item is sold out. Browse similar products.', true) + A('category/' + p.c, 'Browse similar products', 'btn soft wide')}${A('new?item=' + p.id + '&v=' + v, 'Start a Bargain', 'btn soft wide')}`)}</div>`
 }
@@ -312,8 +312,8 @@ function shop() {
   return (
     title(m.name) +
     box(
-      `<div class="between"><h2>${m.type}</h2>${pill(areas[m.area])}</div><p>Collection hours · Mon–Fri 09:00–17:00 SAST. Wait for a ready notice.</p><details><summary>Demo verification & shop policies</summary><p>Identity, trading and payout checks simulated for ${m.used ? 'new and second-hand' : 'new'} goods. Product authenticity is separate. Ask about warranty before buying. Use order help for returns.</p></details><div class="row">${B('chat:' + id + ':shop/' + id, 'Message shop')}${A('support?shop=' + id, 'Report shop', 'link')}</div>`,
-    ) + shopTrust(m) +
+      `<div class="between"><h2>${m.type}</h2>${pill(areas[m.area])}</div><p>Collection hours · Mon–Fri 09:00–17:00 SAST. Wait for a ready notice.</p><details><summary>Demo verification & shop policies</summary><p>Identity, trading and payout checks simulated for ${m.used ? 'new and second-hand' : 'new'} goods. Product authenticity is separate. Ask about warranty before buying. Use order help for returns.</p></details><div class="row">${B('chat:' + id + ':shop/' + id, 'Message shop')}${followButton(m)}${A('support?shop=' + id, 'Report shop', 'link')}</div>`,
+    ) + shopTrust(m) + box("<h3>Purchase-linked demo reviews</h3>"+reviewSummary(m.id)) +
     head('Shop products') + field('shopSearch','shopSearch',txt('shopterm','Search this shop',shopTerm,'type="search" maxlength="80"')+'<div class="row">'+sub('Search shop')+A('shop/'+m.id,'Clear search','link')+'</div>') + cards(list)
   )
 }
@@ -338,7 +338,7 @@ Object.assign(views, {
   saved: () => {
     const items = publicList().filter((p) => S.saved[p.id])
     return (
-      title('Saved items') +
+      title('Saved items') + watchList() +
       (Object.keys(S.saved).length > items.length ? note('Some saved products are no longer listed. They will reappear here if available again.') : '') +
       (items.length
         ? items

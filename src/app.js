@@ -3,7 +3,7 @@ const views = { home },
   forms = {}
 let scrolls = {}
 const privatePages =
-  'request offer messages thread checkout fulfilment confirmation orders order notifications settings addresses recent'.split(
+  'request offer messages thread checkout fulfilment confirmation orders order notifications settings addresses recent preferences'.split(
     ' ',
   )
 function go(r) {
@@ -37,6 +37,7 @@ function syncLoader(catalogueLoading) {
   }
 }
 function render(fresh = false) {
+  if(!previewReady)return
   const path = location.hash.slice(1) || 'home'
   if (path !== route) {
     previous = route
@@ -48,6 +49,7 @@ function render(fresh = false) {
   ;[page, id, extra] = route.split('?')[0].split('/')
   q = new URLSearchParams(route.split('?')[1])
   tick()
+  checkWatches()
   const active = document.activeElement?.dataset?.do
   root.innerHTML = shell()
   let view = Object.hasOwn(views, page)
@@ -129,6 +131,7 @@ ${field(
     ) +
     sub('Apply simulation'),
 )}
+${S.user&&Object.keys(S.watches||{}).length?soft("watchDemo:price","Simulate watched price drop")+soft("watchDemo:stock","Toggle watched stock"):""}
 <div class="row">${[16, 61, 1441].map((n) => soft('clock:' + n, n > 1000 ? '+24 hours 1 min' : '+' + n + ' min')).join('')}</div>
 ${S.cart.length ? soft('lose', 'Last cart item sells out') + soft('raise', 'Raise last item price by R 10') : ''}${B('reset', 'Reset all demo data', 'link danger')}</div>`,
   )
@@ -255,4 +258,4 @@ document.addEventListener('submit', (e) => {
 })
 window.addEventListener('hashchange', () => render(true))
 history.scrollRestoration = 'manual'
-window.addEventListener('load', () => render(true))
+window.addEventListener('load', startPreviewSession)
