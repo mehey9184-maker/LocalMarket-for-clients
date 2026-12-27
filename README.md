@@ -1,4 +1,4 @@
-# LocalMarket customer marketplace — review build 4
+# LocalMarket customer marketplace — review build 5
 
 Open **LocalMarket.html** directly in a modern browser. It contains the catalogue, scripts, font and photos. It runs offline without a server, network permissions, accounts or package installation. If your file viewer shows source or disables JavaScript, extract the ZIP and open the HTML from your files in Chrome or Edge. This repository is a standalone, mock-only review. Download the source ZIP or clone the repository and open LocalMarket.html; no server or installation required.
 
@@ -16,9 +16,9 @@ Open **LocalMarket.html** directly in a modern browser. It contains the catalogu
 - `src/template.html` supplies the page document. `src/style.css` contains layout tokens and responsive styles.
 - `src/domain.js` creates deterministic catalogue, merchants and session state. `src/shell.js` and `src/app.js` supply common UI, focus, routing and the scenario controls.
 - `src/discovery.js`, `src/bargain.js`, `src/commerce.js` and `src/private.js` implement the journeys. The mock rules run synchronously in one browser context. They are inspectable and editable.
-- `assets/` contains AI-generated illustrative product photography, the banner and subset DM Sans fonts with their OFL notice. Some products reuse catalogue images.
-- `docs/` has the two unchanged design inputs, the updated ledger, the adapter, the test report and design handoff. The current build brief supersedes earlier statements about awaiting prototype permission.
-- `evidence/index.html` is the offline screenshot viewer. The evidence directory also contains the latest logs. `tests/` holds reproducible test scripts.
+- `assets/` contains AI-generated illustrative product photography, the banner and subset DM Sans fonts with their OFL notice. Every demo product has two distinct illustrative views; none represents verified stock.
+- `docs/` has the two unchanged design inputs, the updated ledger and all-page verification report, the adapter, the test report and design handoff. The current build brief supersedes earlier statements about awaiting prototype permission.
+- `evidence/index.html` is the offline screenshot viewer. The evidence directory also contains historical logs and current build-5 logs. `tests/` holds reproducible test scripts.
 
 Run `python build.py` from this directory with Python 3.10+ after changing sources. Only the Python standard library is needed. Test instructions are in the test report. Independent review findings and reproducible checks are in docs/Independent-Review.md. Run CHROMIUM=/path/to/chromium node tests/independent.cjs to reproduce the additional browser checks.
 
@@ -31,3 +31,6 @@ One shopper and a single tab represent the entire simulation. Reloading in the s
 The founder approved the official sparkle-eyed logo. The assets are in [assets/brand](assets/brand/README.md); the header and offline favicon derive from the same SVG. The separate [Cloudflare review preview](https://review.localmarket-client-preview.pages.dev) is mock-only. No production or real services. Never connect payment, messaging or real customer data to this prototype.
 
 Animated loading design: [design and verification](docs/Loading-Experience.md), [actual browser-captured motion](evidence/LocalMarket-Loading-Motion.gif), and tests/loader.cjs.
+
+## Build 5 customer upgrade
+See [all-page verification](docs/Customer-Sprint-Verification.md) and [current test logs](evidence/build5-logs). All 23 original screens passed at four widths; new galleries, maps, saved addresses, checkout totals and the Bargain-to-order relation were tested at all four widths. The screenshot viewer remains historical; new complete screenshot evidence is distributed separately.

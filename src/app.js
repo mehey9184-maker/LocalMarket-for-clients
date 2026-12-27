@@ -3,7 +3,7 @@ const views = { home },
   forms = {}
 let scrolls = {}
 const privatePages =
-  'request offer messages thread checkout fulfilment confirmation orders order notifications settings'.split(
+  'request offer messages thread checkout fulfilment confirmation orders order notifications settings addresses'.split(
     ' ',
   )
 function go(r) {
@@ -134,15 +134,25 @@ Object.assign(actions, {
   area: () =>
     modal(
       'Choose your area',
-      `<div class="stack"><p>Browse across South Africa. Only Aloe Park has ordering in this fictional preview.</p>${areas.map((a, i) => B('loc:' + i, a + (S.area === i ? ' ' + ic('check') : ''), 'btn soft wide')).join('')}</div>`,
+      `<div class="stack"><p>Browse across South Africa. Only Aloe Park has ordering in this fictional preview.</p>${schematicMap()}${areas.map((a, i) => B('loc:' + i, a + (S.area === i ? ' ' + ic('check') : ''), 'btn soft wide')).join('')}</div>`,
     ),
   loc: (i) => {
     S.area = +i
+    S.areaConfirmed = true
     dlg.close()
     render()
     toast(areas[i])
   },
   lab,
+  galleryStep: (pid,step) => stepGallery(pid,step),
+  galleryPick: (pid,index) => paintGallery(pid,index),
+  map: (m,mode) => modal('Location preview', schematicMap(m === 'area' ? null : Number(m), mode || 'shop')),
+  share: (pid) => shareProduct(pid),
+  copyShare: async () => {
+    const el=dlg.querySelector('[name=shareLink]')
+    if(!el)return
+    try {await navigator.clipboard.writeText(el.value);toast('Preview link copied')} catch {el.focus();el.select();toast('Select and copy the link')}
+  },
   close: () => dlg.close(),
   back: (r) => (previous && history.length > 1 ? history.back() : go(r || 'home')),
   retry: () => {

@@ -162,7 +162,7 @@ function seed() {
     size,
     desc,
     used: !!u,
-    img: id < 12 ? id : [4, 3, 0, 1][id - 12],
+    img: id,
     price: r * 100,
     large: c === 0 || c === 2,
     options: [1, 15].includes(id)
@@ -175,6 +175,7 @@ function seed() {
     products,
     shops: structuredClone(shops),
     area: 0,
+    areaConfirmed: false,
     user: false,
     seq: 100,
     offset: 0,
@@ -202,7 +203,17 @@ const key = 'lm-customer-review-1'
 let volatile = false
 function restore() {
   try {
-    return JSON.parse(sessionStorage.getItem(key)) || seed()
+    const existing=JSON.parse(sessionStorage.getItem(key))
+    if(!existing)return seed()
+    // Backfill only from recorded accepted offers in the existing mock session.
+    for(const r of existing.requests||[]){
+      if(r.status!=='converted'||!r.ref)continue
+      const accepted=(r.offers||[]).filter(o=>o.status==='accepted')
+      if(!r.accepted&&accepted.length===1)r.accepted=structuredClone(accepted[0])
+      for(const o of existing.orders||[])if(o.ref===r.ref&&!o.bargainId)o.bargainId=r.id
+      for(const x of existing.receipts||[])if(x.id===r.ref&&!x.bargainId)x.bargainId=r.id
+    }
+    return existing
   } catch {
     volatile = true
     return seed()

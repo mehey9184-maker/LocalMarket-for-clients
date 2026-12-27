@@ -1,12 +1,12 @@
 # LocalMarket customer app | Implementation ledger
 
-**Version 0.13** | 27 December 2026 | Isolated review build 4
+**Version 0.16** | 27 December 2026 | Isolated review build 5
 
 The founder's build brief authorises this local prototype. All 23 interface IDs have implementation and scoped local interaction evidence. VERIFIED LOCAL applies only to the checks named below. Founder design review and the outstanding acceptance work remain open. The prototype has no production authority, integration or deployment. The founder authorised publication of the tested source in mehey9184-maker/LocalMarket-for-clients. Hosting is Cloudflare-only if separately authorised; no deployment is part of this review.
 
 ## Current evidence by page
 
-The table supersedes the v0.9 status snapshot retained below. Each row has four viewport checkpoints and the listed checks across the final suites. Paths refer to the extracted source archive. The common shell applies to every hash route. See the [report](LocalMarket-Test-Report.md), [gallery](../evidence/index.html) and [handoff](Design-and-Engineering.md).
+The following historic baseline table supersedes the v0.9 status snapshot retained below. Each row has four viewport checkpoints and the listed checks across the final suites. Paths refer to the extracted source archive. The common shell applies to every hash route. See the [report](LocalMarket-Test-Report.md), [gallery](../evidence/index.html) and [handoff](Design-and-Engineering.md).
 
 | ID and interface | Route and implemented scope | VERIFIED LOCAL evidence | Open gap | Screens at CSS widths |
 |---|---|---|---|---|
@@ -14,7 +14,7 @@ The table supersedes the v0.9 status snapshot retained below. Each row has four 
 | LM-02 Home | `#home` · Guest home, photo cards and Bargain CTA | Eight cards, keyboard CTA and catalogue retry | No data from real shops | [320](../evidence/LM-02-320.png) · [390](../evidence/LM-02-390.png) · [768](../evidence/LM-02-768.png) · [1440](../evidence/LM-02-1440.png) |
 | LM-03 Categories | `#categories` · Category directory, subgroup and counts | Open Fashion and reach search from category | Taxonomy is illustrative | [320](../evidence/LM-03-320.png) · [390](../evidence/LM-03-390.png) · [768](../evidence/LM-03-768.png) · [1440](../evidence/LM-03-1440.png) |
 | LM-04 Search/results | `#search` · Products or shops, filters, price sort, empty state | Sneakers, price cap, reset and 100 long titles | No ranking service or relevance research | [320](../evidence/LM-04-320.png) · [390](../evidence/LM-04-390.png) · [768](../evidence/LM-04-768.png) · [1440](../evidence/LM-04-1440.png) |
-| LM-05 Product detail | `#product/:id` · Photo, details, sizes, ask, add and save | Sold-out size, repriced size, missing product and add; corrected local sold-out recovery in independent test | One enlarged image per SKU and no live reviews | [320](../evidence/LM-05-320.png) · [390](../evidence/LM-05-390.png) · [768](../evidence/LM-05-768.png) · [1440](../evidence/LM-05-1440.png) |
+| LM-05 Product detail | `#product/:id` · Photo, details, sizes, ask, add and save | Sold-out size, repriced size, missing product and add; corrected local sold-out recovery in independent test | Historic one-photo limit superseded by two-image galleries; no live reviews | [320](../evidence/LM-05-320.png) · [390](../evidence/LM-05-390.png) · [768](../evidence/LM-05-768.png) · [1440](../evidence/LM-05-1440.png) |
 | LM-06 Shop storefront | `#shop/:id` · Seller scope, policies, centre hours and listings | Follow product seller to shop products | Merchant verification is a fixture | [320](../evidence/LM-06-320.png) · [390](../evidence/LM-06-390.png) · [768](../evidence/LM-06-768.png) · [1440](../evidence/LM-06-1440.png) |
 | LM-07 Saved items | `#saved` · Guest favourites and changed price or stock cues | Save, navigate, reload and reopen product | Tab scope only | [320](../evidence/LM-07-320.png) · [390](../evidence/LM-07-390.png) · [768](../evidence/LM-07-768.png) · [1440](../evidence/LM-07-1440.png) |
 | LM-08 Bargain hub | `#bargain` · Request hub, resume and sample bundle | Enter sample through hub as guest | No public outcomes or cross-device drafts | [320](../evidence/LM-08-320.png) · [390](../evidence/LM-08-390.png) · [768](../evidence/LM-08-768.png) · [1440](../evidence/LM-08-1440.png) |
@@ -176,3 +176,6 @@ Founder chose the sparkle-eyed Market Smile logo after examining the reference-d
 ## Branded loading experience (27 December 2026)
 
 LM-01 shared shell and LM-02–06 discovery loading states: founder requested a full-page loading logo with blinking eyes and alternating glances. Build now embeds the same approved SVG as a fixed, opaque startup overlay. The 2.8-second eye-only CSS loop closes, looks left, closes, looks right and returns to centre. No forced display duration, no external asset request. Native inert blocks the underlying shell while loading and clears when ready. Reduced-motion displays a static mark; failed bootstrap exposes a retry after 8 seconds. Existing catalogue-loading fixture now demonstrates the overlay explicitly and provides Restore catalogue; ordinary routes, checkout and unknown-payment recovery are not delayed. See docs/Loading-Experience.md and browser-captured evidence.
+
+## Customer improvements and complete page verification (build 5)
+All 23 original interface checkpoints passed at 320/390/768/1440 (92 total). Additional tested mock interfaces: image gallery/zoom and two unique views for each of 16 products; location schematic and shop/fulfilment/order maps; private saved-address preferences; buyer policy screen; search recovery; sticky mobile totals; budget clarity and immutable Bargain-to-order/receipt links. Full suite passed as documented in [current verification](Customer-Sprint-Verification.md). The original indexed screenshot set above is historical; build 5 screenshots are distributed in the separate evidence archive. Supabase, FCM, R2, actual merchant inbox, provider payments and real GPS/dispatch remain unimplemented.

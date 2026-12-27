@@ -38,7 +38,7 @@ function newRequest() {
   }
   let d = draft()
   return (
-    title('Start a Bargain', 'bargain') +
+    title('Start a Bargain', 'bargain') + (S.area!==0 ? note('Bargain posting is unavailable in your selected area. You may keep a private draft, then choose an eligible area before posting. '+B('area','Choose area','link'),true) : note('How it works: set a budget, wait for a shop response, and pay only after reviewing your reservation.')) +
     (visible(p) && d.item !== p.id
       ? note('Existing draft kept. ' + B('useProduct:' + p.id, 'Replace with ' + esc(p.name), 'link'))
       : '') +
@@ -188,12 +188,12 @@ function tick() {
 }
 function offerTerms(r, o) {
   const diff = o.goods + (r.all ? o.fee : 0) - r.limit
-  return `<h3>${seller(o.m).name} · Aloe Park</h3>${pill(o.exact ? 'Exact match' : 'Counteroffer')}${o.lines.map((l) => pair(esc(l.name) + ' × ' + l.qty + ' · ' + (l.state ? 'Second-hand' : 'New'), price(l.amount))).join('')}${pair('Goods', price(o.goods))}${pair(r.ride ? 'LocalRide · ground floor' : 'Collection', price(o.fee))}${pair('Total', price(o.goods + o.fee))}<small>${diff ? price(Math.abs(diff)) + (diff > 0 ? ' above ' : ' below ') + modeName(r).toLowerCase() : 'Within ' + modeName(r).toLowerCase()}${!r.all && r.ride ? ' · Delivery extra' : ''}</small>`
+  return `<h3>${seller(o.m).name} · Aloe Park</h3>${pill(o.exact ? 'Exact match' : 'Counteroffer')}<div class="offer-glance">${pair('Offer total',price(o.goods+o.fee))}<small class="${diff>0?'above-budget':''}">${diff?price(Math.abs(diff))+(diff>0?' above ':' below ')+modeName(r).toLowerCase():'Within '+modeName(r).toLowerCase()}</small></div>${o.lines.map((l) => pair(esc(l.name) + ' × ' + l.qty + ' · ' + (l.state ? 'Second-hand' : 'New'), price(l.amount))).join('')}${pair('Goods', price(o.goods))}${pair(r.ride ? 'LocalRide · ground floor' : 'Collection', price(o.fee))}${pair('Total', price(o.goods + o.fee))}<small>${diff ? price(Math.abs(diff)) + (diff > 0 ? ' above ' : ' below ') + modeName(r).toLowerCase() : 'Within ' + modeName(r).toLowerCase()}${!r.all && r.ride ? ' · Delivery extra' : ''}</small>`
 }
 function bargain() {
   return (
     title('Bargain') +
-    `<div class="narrow stack">${box(`<h2>What’s on your list?</h2><p>Set one budget for one or more items. The first shop to match every requirement reserves the bundle. You can also review and accept a counteroffer.</p>${btn('new', 'Start a Bargain ' + ic('arrow'))}${B('sample', 'Try a fridge, cupboard and bed for R 5,000', 'link')}`, 'highlight')}
+    `<div class="narrow stack">${box(`<h2>What’s on your list?</h2><p>Set one budget for one or more items. The first shop to match every requirement reserves the bundle. You can also review and accept a counteroffer.</p>${S.area===0 ? btn('new', 'Start a Bargain ' + ic('arrow'))+B('sample', 'Try a fridge, cupboard and bed for R 5,000', 'link') : note('Browse only here. '+B('area','Choose eligible area','link'))}`, 'highlight')}
  ${S.draft ? btn('new', 'Continue draft') : ''}<h2>My requests</h2>${!S.user ? btn('auth?next=bargain', 'Sign in to view requests') : S.requests.length ? S.requests.map((r) => A('request/' + r.id, pill(bargainStatus(r)) + `<h3>${esc(labelReq(r))}</h3>` + pair(modeName(r), price(r.limit)) + (r.winner ? bargainPaymentPending(r) ? '<small>Check the original payment before retrying.</small>' : timer(r.until) : r.status === 'open' ? r.offers.filter((o) => o.status === 'pending').length + ' available offers' : ''), 'box stack')).join('') : empty('No requests yet', 'Your private requests will appear here.')}</div>`
   )
 }
@@ -214,7 +214,7 @@ function request() {
              : note('Not yet paid. No order has been created.') + pair('Pay by ' + when(r.until), timer(r.until)) + B('handoff:' + id, 'Review checkout') + soft('cancelReq:' + id, 'Cancel reservation')),
        )
      : r.status === 'converted'
-       ? btn('confirmation/' + r.ref, 'View purchase')
+       ? (r.accepted ? box('<h2>Accepted Bargain</h2>'+offerTerms(r,r.accepted)+note('Paid order created. These are the accepted terms.')) : '') + btn('confirmation/' + r.ref, 'View purchase')
        : r.status === 'open'
          ? `<h2>Shop responses</h2><div class="row">${soft('exact:' + id, 'Simulate exact match')}${B('cancelReq:' + id, 'Cancel request', 'link danger')}</div>
  ${r.offers.some((o) => o.status === 'pending') ? '' : note('No current offers. Wait, request fresh offers or revise your list. ' + B('refreshOffers:' + id, 'Simulate offers', 'link'))}
@@ -229,7 +229,7 @@ function offer() {
     o = r && byId(r.offers, extra)
   if (!o) return missing()
   return (
-    title('Review offer', 'request/' + id) +
+    title('Review offer', 'request/' + id) + box(pair('Your '+modeName(r).toLowerCase(),price(r.limit))+pair('Offer total',price(o.goods+o.fee))+note((o.goods+(r.all?o.fee:0)-r.limit)>0 ? price(o.goods+(r.all?o.fee:0)-r.limit)+' above budget. Accept only if you agree.' : 'Within your selected budget.',(o.goods+(r.all?o.fee:0)-r.limit)>0),'offer-overview') +
     `<div class="split">${box('<h2>Your request</h2>' + terms(r))}${box(offerTerms(r, o) + (live(r, o) && online() ? `<small>Valid until ${when(o.expires)}. Acceptance reserves the full bundle for 60 minutes at this total.</small>${B('accept:' + id + ':' + o.id, 'Accept for ' + price(o.goods + o.fee))}${soft('decline:' + id + ':' + o.id, 'Decline offer')}${soft('chat:' + o.m + ':request/' + id, 'Ask shop')}` : note('Offer unavailable · ' + o.status + '. Check your area, quote and request status.', true)) + A('request/' + id, 'Back to request', 'link'))}</div>`
   )
 }

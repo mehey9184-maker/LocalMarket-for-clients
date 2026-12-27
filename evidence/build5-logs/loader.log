@@ -1,0 +1,6 @@
+320 PASS startup, full-screen blocking, keyboard recovery, gaze/blinks, reduced motion, no network/page errors
+390 PASS startup, full-screen blocking, keyboard recovery, gaze/blinks, reduced motion, no network/page errors
+768 PASS startup, full-screen blocking, keyboard recovery, gaze/blinks, reduced motion, no network/page errors
+1440 PASS startup, full-screen blocking, keyboard recovery, gaze/blinks, reduced motion, no network/page errors
+PASS failed startup watchdog presents reload recovery
+PASS disabled JavaScript displays instruction, not spinner

@@ -171,7 +171,7 @@ function stepOrder(o, expected) {
     return false
   o.step++
   o.events.push({ title: steps(o)[o.step], date: now() })
-  notify('Order update · ' + o.id, 'order/' + o.id, 'Order')
+  notify(steps(o)[o.step] + ' · ' + o.id, 'order/' + o.id, 'Order')
   return true
 }
 actions.advance = (i, n) => {
@@ -186,7 +186,7 @@ actions.delay = (i) => {
     title: o.delay ? 'Delivery delayed · vehicle unavailable' : 'Resumed · ' + steps(o)[o.step],
     date: now(),
   })
-  notify('Delivery update', 'order/' + i, 'Order')
+  notify((o.delay?'Delivery delayed':'Delivery resumed')+' · '+i, 'order/' + i, 'Order')
   render()
 }
 function order() {
@@ -194,9 +194,9 @@ function order() {
   if (!o) return missing()
   return (
     title('Order ' + o.id, 'orders') +
-    `<div class="split"><div class="stack">${box(`<h2>${seller(o.m).name}</h2>${pair('Simulated payment', o.payment)}${bill(o)}${A('confirmation/' + o.ref, 'Checkout receipt #' + o.ref, 'link')}${soft('chat:' + o.m + ':order/' + id, 'Message shop')}${btn('support?order=' + id, 'Get order help')}`)}
- ${cases('order', id)}</div><div class="stack">${box(`<h2>${o.ride ? 'LocalRide tracking' : 'Collection'}</h2>${o.issue ? note('Review pending. Payment received, fulfilment unresolved. Contact support.', true) : o.ride ? `<p>${o.step >= 4 ? 'Tracking LR-' + o.id : 'Tracking not assigned'} · ${completed(o) ? 'Demo handover recorded' : 'Arrival time unconfirmed'}</p>` : `<p>${completed(o) ? 'Demo handover recorded' : o.step === 3 ? 'Collect at the Aloe Park shop counter with order ' + o.id : 'Wait for the shop to mark the order ready.'}</p>`}
- <ol class="timeline">${o.events.map((e) => `<li>${e.title}<small>${when(e.date)}</small></li>`).join('')}</ol>
+    `<div class="split"><div class="stack">${box(`<h2>${seller(o.m).name}</h2>${pair('Simulated payment', o.payment)}${bill(o)}${A('confirmation/' + o.ref, 'Checkout receipt #' + o.ref, 'link')}${o.bargainId?A('request/'+o.bargainId,'View accepted Bargain #'+o.bargainId,'link'):''}${soft('chat:' + o.m + ':order/' + id, 'Message shop')}${btn('support?order=' + id, 'Get order help')}`)}
+ ${cases('order', id)}</div><div class="stack">${box(`<h2>${o.ride ? 'LocalRide tracking' : 'Collection'}</h2>${o.issue ? note('Review pending. Payment received, fulfilment unresolved. Contact support.', true) : o.ride ? `<p>${o.step >= 4 ? 'Tracking LR-' + o.id : 'Tracking not assigned'} · ${completed(o) ? 'Demo handover recorded' : 'Arrival time unconfirmed'}</p>` : `<p>${completed(o) ? 'Demo handover recorded' : o.step === 3 ? 'Collect at the Aloe Park shop counter with order ' + o.id + ' · '+esc(actualShopAddress(o.m))+' (fictional)' : 'Wait for the shop to mark the order ready.'}</p>`}
+ ${B('map:'+o.m+':'+(o.ride?'delivery':'shop'),o.ride?'View route preview':'View collection map','btn soft wide')}<ol class="timeline">${o.events.map((e) => `<li>${e.title}<small>${when(e.date)}</small></li>`).join('')}</ol>
  ${!o.issue && !completed(o) ? `<div class="stack highlight"><b>Preview fulfilment</b>${!o.delay ? soft('advance:' + id + ':' + o.step, 'Simulate · ' + steps(o)[o.step + 1]) : ''}${o.ride ? soft('delay:' + id, o.delay ? 'Simulate recovery' : 'Simulate delay') : ''}</div>` : ''}`)}</div></div>`
   )
 }
@@ -228,7 +228,7 @@ function support() {
   if (!k)
     return (
       title('Help & support') +
-      `<div class="narrow stack">${box(`<h2>Need help with a purchase?</h2><p>Choose your order to request a cancellation, return or refund, or report an issue.</p>${btn('orders', 'Find an order')}<details><summary>Delivery and collection</summary><p>Track LocalRide or wait for the shop’s collection notice in your order. Your shops may be at different stages.</p></details><details><summary>How do I report a seller?</summary><p>Use Report shop on their storefront or Report conversation in your inbox.</p></details>`)}${S.user ? S.tickets.map((t) => A(t.key === 'order' ? 'order/' + t.ctx : 'support?' + t.key + '=' + t.ctx, 'Case #' + t.id + ' · ' + t.reason + ' · Submitted', 'link')).join('') : ''}</div>`
+      `<div class="narrow stack">${box(`<h2>Need help with a purchase?</h2>${A("policies","Shopping and buyer help","link")}<p>Choose your order to request a cancellation, return or refund, or report an issue.</p>${btn('orders', 'Find an order')}<details><summary>Delivery and collection</summary><p>Track LocalRide or wait for the shop’s collection notice in your order. Your shops may be at different stages.</p></details><details><summary>How do I report a seller?</summary><p>Use Report shop on their storefront or Report conversation in your inbox.</p></details>`)}${S.user ? S.tickets.map((t) => A(t.key === 'order' ? 'order/' + t.ctx : 'support?' + t.key + '=' + t.ctx, 'Case #' + t.id + ' · ' + t.reason + ' · Submitted', 'link')).join('') : ''}</div>`
     )
   if (!S.user) return auth()
   const obj = k === 'order' ? byId(S.orders, ctx) : k === 'thread' ? threadOf(ctx) : seller(ctx)
@@ -289,6 +289,7 @@ function account() {
     ['bargain', 'My Bargains', 'bargain'],
     ['messages', 'Inbox', 'messages'],
     ['notifications', 'Notifications', 'notifications'],
+    ['addresses', 'Saved addresses', 'pin'],
     ['settings', 'Privacy & settings', 'settings'],
     ['support', 'Help & support', 'help'],
   ]
@@ -372,4 +373,18 @@ document.addEventListener('change', (e) => {
     toast('Demo preference saved')
   }
 })
-Object.assign(views, { order, orders, support, settings, account, notifications })
+function addresses(){
+  const preferred=Number(S.preferredAddress)||0
+  return title('Saved addresses','account')+'<div class="narrow stack">'+note('Use sample addresses only. No location permission or real address validation. Future Supabase address storage is not connected.')+
+    [mockAddress,'9 Rooibos Walk, Aloe Park, GP'].map((a,i)=>box('<h3>'+esc(a)+'</h3><small>Fictional address · ground-floor demo</small>'+pill(preferred===i+1?'Preferred address':'Sample address')+B('map:area:delivery','View map','btn soft')+B('preferAddress:'+(i+1),preferred===i+1?'Preferred':'Set preferred','btn',preferred===i+1?'disabled':''))).join('')+
+    box('<h3>Real address book</h3><p>Real address validation, delivery instructions, consent and secure synchronization will be enabled when the approved location and backend services are connected.</p>')+'</div>'
+}
+actions.preferAddress=(n)=>{if(!canWrite()||![1,2].includes(+n))return toast('Sign in and reconnect to update this sample preference');S.preferredAddress=+n;render();toast('Sample preference saved')}
+function policies(){
+ return title('Shopping and buyer help','support')+'<div class="narrow stack">'+note('Prototype only. No real payment, return, warranty or legal protection is established here.')+
+ box('<h3>How LocalMarket works</h3><p>Independent merchants own the products. Browse anywhere in South Africa; orders are enabled only in the verified pilot area. LocalRide delivery or customer collection only.</p>')+
+ box('<h3>Payments and prices</h3><p>Review merchandise and actual applicable delivery charges before confirming payment. The preview does not charge money. No customer card processing surcharge.</p>')+
+ box('<h3>Item condition and merchant verification</h3><p>Illustrative photos are not proof of condition, availability or authenticity. For actual second-hand goods, the seller must supply real photos, defects, model and required verification before sale.</p>')+
+ box('<h3>Returns, cancellation and warranty</h3><p>Use order-linked help to request a return, cancellation or refund. A submitted request is not a completed refund. Exact lawful policy, seller terms, support timelines and processor rules must be approved before launch.</p>'+btn('orders','Find an order')+A('support','Help & support','link'))+'</div>'
+}
+Object.assign(views, { order, orders, support, settings, account, notifications, addresses, policies })

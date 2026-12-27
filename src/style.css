@@ -1236,3 +1236,52 @@ body.lm-blocking { overflow:hidden; }
 @media (prefers-reduced-motion: reduce) {
   .lm-loader-eyes {animation:none !important; transform:none;}
 }
+
+/* Shopper review improvements. Keep mobile checkout and totals in reach, without changing business rules. */
+.product-gallery {position:relative;display:grid;gap:8px}
+.gallery-frame{position:relative;border-radius:14px;overflow:hidden;background:#f2f5f3}
+.gallery-stage{display:block;width:100%;border:0;background:transparent;padding:0;touch-action:pan-y}
+.gallery-photo{width:100%;max-height:min(430px,53vh);object-fit:contain;display:block;aspect-ratio:1/1}
+.gallery-controls{position:absolute;inset:auto 6px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
+.gallery-controls>*{pointer-events:auto}
+.gallery-controls button{background:#fff;box-shadow:0 2px 9px #0002;font-size:25px;line-height:1}
+.gallery-count{background:#fff;padding:6px 12px;border-radius:20px;color:var(--ink);font-size:13px}
+.gallery-thumbs{display:flex;gap:8px;padding:0 2px;overflow-x:auto}
+.gallery-thumb{min-width:62px;min-height:62px;width:62px;height:62px;padding:2px;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+.gallery-thumb[aria-pressed=true]{border:2px solid var(--green)}
+.gallery-thumb img{width:100%;height:100%;object-fit:cover;border-radius:7px;display:block}
+.gallery-disclaimer{display:block;color:var(--muted);line-height:1.35}
+.zoom-gallery .gallery-photo{max-height:55vh}
+.trust-lines p{margin:0;font-size:14px;line-height:1.48}
+.trust-lines p+p{margin-top:9px}
+.mock-map{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#f5f8f5}
+.mock-map svg{width:100%;height:auto;display:block}
+.map-caption{display:grid;gap:4px;padding:12px;color:var(--ink);background:#fff}
+.map-caption small{display:block;color:var(--muted)}
+.mobile-summary-head{margin:0 0 14px}
+.checkout-total-head{margin:0 0 14px;border-color:#c5dbd0;background:#f1f8f5}
+.offer-glance{background:#edf7f2;border-radius:12px;padding:12px;display:grid;gap:4px}
+.above-budget{color:#a62a2a;font-weight:700}
+.offer-overview{margin:0 0 14px}
+.mobile-commerce-bar{display:none}
+.commerce-desktop-action .btn{width:100%}
+@media(min-width:731px){.mobile-summary-head{display:none}}
+@media(max-width:730px){
+ .mobile-commerce-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:fixed;z-index:12;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));padding:10px 16px;border-top:1px solid var(--line);background:#fff;box-shadow:0 -4px 12px #0001}
+ .mobile-commerce-bar>div{display:grid;gap:2px;min-width:0}
+ .mobile-commerce-bar b{font-size:17px;white-space:nowrap}
+ .mobile-commerce-bar small{font-size:12px;color:var(--muted)}
+ .mobile-commerce-bar .btn{min-width:112px;max-width:58%;text-align:center;white-space:normal;line-height:1.2;min-height:44px}
+ .commerce-desktop-action{display:none!important}
+ body:has(.mobile-commerce-bar){padding-bottom:168px}
+ html:has(.mobile-commerce-bar){scroll-padding-bottom:170px}
+ body:has(.mobile-commerce-bar) #toast:not(:empty){bottom:165px}
+ .search button{min-height:44px}
+}
+@media(max-width:730px){
+ .checkout-pay-action{position:fixed;z-index:12;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));padding:10px 16px;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 12px #0001}
+ .checkout-pay-action .btn{min-height:44px;width:100%}
+ body:has(.checkout-pay-action){padding-bottom:148px}
+ html:has(.checkout-pay-action){scroll-padding-bottom:150px}
+ body:has(.checkout-pay-action) #toast:not(:empty){bottom:148px}
+}

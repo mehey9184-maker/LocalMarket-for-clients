@@ -34,13 +34,7 @@ function search() {
   const matches = (k, v) => !q.get(k) || q.get(k) === String(v)
   let products = publicList().filter(
     (p) =>
-      term
-        .split(/\s+/)
-        .every((word) =>
-          (p.name + ' ' + cats[p.c] + ' ' + p.desc + ' ' + seller(p.m).name)
-            .toLowerCase()
-            .includes(word),
-        ) &&
+      Number.isFinite(productSearchScore(p,term)) &&
       matches('cat', p.c) &&
       matches('area', seller(p.m).area) &&
       matches('state', +p.used) &&
@@ -54,7 +48,7 @@ function search() {
       ? a.price - b.price
       : sort === '2'
         ? b.price - a.price
-        : Number(b.name.toLowerCase().includes(term)) - Number(a.name.toLowerCase().includes(term)),
+        : productSearchScore(a,term)-productSearchScore(b,term) || Number(b.name.toLowerCase().includes(term)) - Number(a.name.toLowerCase().includes(term)),
   )
   const list = [...new Set(products.map((p) => seller(p.m)))]
   const tab = (k, t) => {
@@ -64,7 +58,7 @@ function search() {
   }
   return (
     title(term ? 'Results for “' + esc(q.get('term')) + '”' : 'Browse the marketplace') +
-    `<div class="rail"><aside class="box stack"><h3>Filters</h3>${filters()}</aside><div class="stack"><div class="toolbar">${tab('products', 'Products (' + products.length + ')')}${tab('shops', 'Shops (' + list.length + ')')}${B('filters', ic('settings', 17) + ' Filters', 'btn soft filters')}</div>${!products.length ? empty('Nothing matches yet', 'Try a broader search or clear your filters.', btn('search', 'Clear all')) : shopsOnly ? shopsGrid(list) : cards(products)}</div></div>`
+    `<div class="rail"><aside class="box stack"><h3>Filters</h3>${filters()}</aside><div class="stack"><div class="toolbar">${tab('products', 'Products (' + products.length + ')')}${tab('shops', 'Shops (' + list.length + ')')}${B('filters', ic('settings', 17) + ' Filters', 'btn soft filters')}</div>${term && products.length && products.some(p=>productSearchScore(p,term)>0) ? note('Showing related search matches.') : ''}${!products.length ? empty('Nothing matches yet', 'Try a broader search or clear your filters.', btn('search', 'Clear all') + A('categories','Browse categories','btn soft')) : shopsOnly ? shopsGrid(list) : cards(products)}</div></div>`
   )
 }
 forms.filters = (d) => {
@@ -85,10 +79,10 @@ function product() {
   const v = Math.max(0, p.options.indexOf(q.get('variant'))),
     s = stock(p, v),
     m = seller(p.m)
-  return `<div class="row title">${B('back:home', ic('back'), 'icon', 'aria-label="Back"')}${A('category/' + p.c, cats[p.c], 'link')}</div><div class="detail"><div style="position:relative">${B('zoom:' + id, photo(p, 'gallery'), 'wide', 'aria-label="Enlarge product photo"')}${saveBtn(p)}</div>
+  return `<div class="row title">${B('back:home', ic('back'), 'icon', 'aria-label="Back"')}${A('category/' + p.c, cats[p.c], 'link')}</div><div class="detail"><div style="position:relative">${galleryMarkup(p)}${saveBtn(p)}</div>
  <div class="stack"><div>${pill(condition(p))}</div><h1>${esc(p.name)}</h1><strong class="money mob">${price(unit(p, v))}</strong>${A('shop/' + p.m, ic('store') + m.name + ' · ' + areas[m.area], 'link')}<p>${p.desc}</p><b>Packed size and weight</b><p>${p.size}</p>
  <details><summary>Condition, returns & reviews</summary><p>${p.used ? 'Second-hand scope checked in the demo. See wear above. ' : ''}No additional warranty listed. Ask the shop for details. Request a return from your order for review.</p><p>No verified reviews yet.</p></details>
- ${soft('chat:' + p.m + ':product/' + p.id, ic('messages') + ' Ask the shop')}</div>
+ <div class="row">${soft('chat:' + p.m + ':product/' + p.id, ic('messages') + ' Ask the shop')}${B('share:'+p.id,'Share product','btn soft')}</div>${trustSummary(p)}</div>
  ${box(`<strong class="money dt">${price(unit(p, v))}</strong><span>${s ? s + ' in stock' : 'Sold out'}</span>${p.options.length > 1 ? select('variant', 'Size', p.options, v) : ''}
  <p>${local(p.m) ? 'Collection or LocalRide · Delivery quoted at checkout. ' + (p.large ? 'Bulky item, vehicle check required.' : '') : 'Browse only in your area.'}</p><small>Preparation time to be confirmed</small>
  ${s && local(p.m) ? field('add', 'add', txt('qty', 'Quantity', 1, `type="number" required min="1" max="${s}"`) + `<div class="buybar"><div class="mob stack"><b>${price(unit(p, v))}</b><small>${p.options.length > 1 ? p.options[v] + ' · ' : ''}Per item</small></div>${sub('Add to cart')}</div>`) : !local(p.m) ? soft('area', 'Choose area') : note(p.options.length > 1 ? 'This size is sold out. Choose another size or browse similar products.' : 'This item is sold out. Browse similar products.', true) + A('category/' + p.c, 'Browse similar products', 'btn soft wide')}${A('new?item=' + p.id + '&v=' + v, 'Start a Bargain', 'btn soft wide')}`)}</div>`
@@ -136,20 +130,21 @@ forms.add = (d, f) => {
     `<div class="stack">${pair(esc(prod(id).name), '× ' + d.qty)}${btn('cart', 'View cart')}${soft('close', 'Keep shopping')}</div>`,
   )
 }
-actions.zoom = (i) => modal('Product photo', photo(prod(i), 'gallery'))
+actions.zoom = (i) => {const p=prod(i);if(p)modal('Product photos',galleryMarkup(p,true))}
 function shop() {
   const m = seller(id)
   if (!m?.active) return missing()
-  const list = publicList().filter((p) => p.m === m.id)
+  const shopTerm=q.get('shopterm')||''
+  const list = publicList().filter((p) => p.m === m.id && Number.isFinite(productSearchScore(p,shopTerm)))
   return (
     title(m.name) +
     box(
       `<div class="between"><h2>${m.type}</h2>${pill(areas[m.area])}</div><p>Collection hours · Mon–Fri 09:00–17:00 SAST. Wait for a ready notice.</p><details><summary>Demo verification & shop policies</summary><p>Identity, trading and payout checks simulated for ${m.used ? 'new and second-hand' : 'new'} goods. Product authenticity is separate. Ask about warranty before buying. Use order help for returns.</p></details><div class="row">${B('chat:' + id + ':shop/' + id, 'Message shop')}${A('support?shop=' + id, 'Report shop', 'link')}</div>`,
-    ) +
-    head('Shop products') +
-    cards(list)
+    ) + shopTrust(m) +
+    head('Shop products') + field('shopSearch','shopSearch',txt('shopterm','Search this shop',shopTerm,'type="search" maxlength="80"')+'<div class="row">'+sub('Search shop')+A('shop/'+m.id,'Clear search','link')+'</div>') + cards(list)
   )
 }
+forms.shopSearch = d=>go('shop/'+id+'?'+new URLSearchParams({shopterm:d.shopterm.trim()}))
 Object.assign(views, {
   product,
   shop,

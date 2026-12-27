@@ -61,8 +61,8 @@ const title = (t, r = 'home') =>
 const head = (t, r, label = 'View all') =>
   `<div class="between section"><h2>${t}</h2>${r ? A(r, label + ic('arrow', 18), 'link') : ''}</div>`
 const photo = (p, c = '', lazy = false) =>
-  media['p' + p.img + '.webp']
-    ? `<img class="${c}" src="${media['p' + p.img + '.webp']}" alt="${esc(p.name)}" ${lazy ? 'loading="lazy"' : ''}>`
+  media['p' + (p.id < 16 ? p.id : p.img) + '.webp']
+    ? `<img class="${c}" src="${media['p' + (p.id < 16 ? p.id : p.img) + '.webp']}" alt="${esc(p.name)}" ${lazy ? 'loading="lazy"' : ''}>`
     : '<span>Photo unavailable</span>'
 function modal(t, body) {
   dlg.innerHTML = `<div class="between"><h2 id="modalTitle">${t}</h2>${B('close', ic('close'), 'icon', 'aria-label="Close"')}</div>${body}`
@@ -106,7 +106,7 @@ function shell() {
       (activeTab === r ? 'aria-current="page" ' : '') + `aria-label="${t}${num ? ' ' + num : ''}"`,
     )
   const location = B('area', ic('pin', 19) + areas[S.area] + ic('down', 15), 'place')
-  const search = `<form class="search" role="search" data-form="search"><input aria-label="Search products or shops" type="search" name="term" maxlength="80" value="${esc(q.get('term'))}" placeholder="Search products or shops"><button aria-label="Search">${ic('search', 21)}</button></form>`
+  const search = `<form class="search" role="search" data-form="search"><input aria-label="Search products or shops" type="search" name="term" list="searchHints" maxlength="80" value="${esc(q.get('term'))}" placeholder="Search products or shops"><datalist id="searchHints">${S.products.filter(visible).slice(0,16).map(p=>`<option value="${esc(p.name)}"></option>`).join('')}</datalist><button aria-label="Search">${ic('search', 21)}</button></form>`
   const toolsButton = B('lab', ic('settings', 18) + 'Preview', 'place lab')
   return `<header><div class="wrap top">${A('home', logo, 'brand')}${location}${search}<div class="actions">${nav('saved', 'Saved')}${nav('messages', 'Inbox', '', S.user ? S.threads.filter((t) => t.unread).length : 0)}${nav('cart', 'Cart', 'dt', count)}${nav('account', 'Account', 'dt')}${nav('notifications', 'Alerts', 'mob', S.user ? S.alerts.filter((a) => !a.read).length : 0)}</div></div>
  <div class="wrap second"><nav>${nav('home', 'Home')}${nav('categories', 'Categories')}${nav('bargain', 'Bargain')}${nav('orders', 'Orders', 'dt')}${nav('cart', 'Cart', 'mob', count)}${nav('account', 'Account', 'mob')}</nav><div class="row">${nav('notifications', 'Alerts', 'dt', S.user ? S.alerts.filter((a) => !a.read).length : 0)}${toolsButton}</div></div></header>
@@ -132,12 +132,12 @@ function cards(list) {
       )
 }
 function hero() {
-  return `<section class="hero"><img alt="" src="${media['hero.webp']}"><div><h1>Your list. <span>Your price.</span></h1><p>Tell local shops what you need and set your budget.</p>${btn('new', 'Start a Bargain ' + ic('arrow', 19))}</div></section>`
+  return `<section class="hero"><img alt="" src="${media['hero.webp']}"><div><h1>Your list. <span>Your price.</span></h1><p>Tell local shops what you need and set your budget.</p>${S.area===0 ? btn('new', 'Start a Bargain ' + ic('arrow', 19)) : B('area','Choose eligible area','btn')+ '<small> Browse nationwide; Bargain posting is unavailable here.</small>'}</div></section>`
 }
 function home() {
   const list = S.products.filter(visible)
   return (
-    hero() +
+    hero() + (S.area===0&&!S.areaConfirmed?firstUseNote():'') +
     `<div class="cats">${cats.map((c, i) => A('category/' + i, ic('c' + i, 23) + c)).join('')}${A('categories', ic('categories') + 'All categories')}</div>` +
     head(S.area ? 'Explore South Africa' : 'Finds near you', 'search' + (S.area ? '' : '?area=0')) +
     cards(list.filter((p) => S.area || local(p.m)).slice(0, 8)) +

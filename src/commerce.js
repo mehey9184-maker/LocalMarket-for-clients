@@ -54,6 +54,8 @@ function cart() {
   const a = groups()
   return (
     title('Your cart') +
+    (a.length ? box(pair('Combined basket',price(sum(a,g=>g.goods)))+'<small>Delivery calculated for each shop. Collection is free.</small>','mobile-summary-head') : '') +
+    (a.length&&!problemCart()?mobileSummary('Goods total · delivery extra',price(sum(a,g=>g.goods)),S.hold?btn('checkout','Resume checkout'):btn('fulfilment','Choose fulfilment')):'')+
     (S.hold ? note('You have an existing checkout. ' + A('checkout', 'Resume checkout', 'link')) : '') +
     (!a.length
       ? empty(
@@ -61,7 +63,7 @@ function cart() {
           'Find something you like from a local shop.',
           btn('home', 'Start shopping'),
         )
-      : `<div class="split"><div class="stack">${a.map((g) => box(`<h2>${seller(g.m).name}</h2>${g.lines.map(cartLine).join('')}${pair('Goods subtotal', price(g.goods))}`)).join('')}</div><div class="stack">${totalBox(a)}<p>Collection is free. Choose collection or request a LocalRide quote for each shop. Your cart does not hold stock.</p>${problemCart() ? note('Review the highlighted items before checkout.', true) : S.hold ? btn('checkout', 'Resume checkout') : btn('fulfilment', 'Choose fulfilment')}</div></div>`)
+      : `<div class="split"><div class="stack">${a.map((g) => box(`<h2>${seller(g.m).name}</h2>${g.lines.map(cartLine).join('')}${pair('Goods subtotal', price(g.goods))}`)).join('')}</div><div class="stack">${totalBox(a)}<p>Collection is free. Choose collection or request a LocalRide quote for each shop. Your cart does not hold stock.</p>${problemCart() ? note('Review the highlighted items before checkout.', true) : '<div class="dt commerce-desktop-action">'+(S.hold ? btn('checkout', 'Resume checkout'):btn('fulfilment', 'Choose fulfilment'))+'</div>'}</div></div>`)
   )
 }
 function editCart(i, fn) {
@@ -79,6 +81,7 @@ actions.approvePrice = (i) => editCart(i, (l) => (l.amount = unit(prod(l.id), l.
 const methods = (g) =>
   select('plan' + g.m, 'Fulfilment', ['Collect at shop · Free', 'LocalRide delivery'], +g.ride)
 function fulfilment() {
+  if (S.destination==null&&[1,2].includes(Number(S.preferredAddress))) S.destination=Number(S.preferredAddress)
   if (S.hold) return empty('Checkout already in progress', '', btn('checkout', 'Resume checkout'))
   if (problemCart()) return empty('Your cart needs attention', '', btn('cart', 'Review cart'))
   const a = groups(),
@@ -89,10 +92,10 @@ function fulfilment() {
  ${a
    .map((g) =>
      box(`<h2>${seller(g.m).name}</h2>${pair('Goods', price(g.goods))}${methods(g)}
- ${g.ride ? (g.large ? '<p>Bulky load · van and loading help required. This demo covers ground-floor access only.</p>' : '') + (g.fee === null ? note('No suitable quote. Choose collection or try again later.', true) : pair('LocalRide estimate', price(g.fee))) : '<p>Collect in Aloe Park after a ready notice.</p>'}`),
+ ${g.ride ? (g.large ? '<p>Bulky load · van and loading help required. This demo covers ground-floor access only.</p>' : '') + (g.fee === null ? note('No suitable quote. Choose collection or try again later.', true) : pair('LocalRide estimate', price(g.fee))) : '<p>Collect at '+esc(actualShopAddress(g.m))+' (fictional) after a ready notice. '+B('map:'+g.m+':shop','View map','link')+'</p>'}`),
    )
    .join('')}
- ${ride ? box(`<h3>Sample delivery address</h3>${select('destination', 'Aloe Park, GP', ['Choose a fictional address', mockAddress, '9 Rooibos Walk, Aloe Park, GP'], S.destination || 0)}${select('stairs', 'Access', ['Ground floor', 'Stairs'], +!!S.stairs)}<small>No real address or location access needed. Timing is unconfirmed.</small>`) : ''}</div>
+ ${ride ? box(`<h3>Sample delivery address</h3>${select('destination', 'Aloe Park, GP', ['Choose a fictional address', mockAddress, '9 Rooibos Walk, Aloe Park, GP'], S.destination ?? S.preferredAddress ?? 0)}${select('stairs', 'Access', ['Ground floor', 'Stairs'], +!!S.stairs)}<small>No real address or location access needed. Timing is unconfirmed.</small>${B('map:area:delivery','View LocalRide route preview','btn soft')}`) : ''}</div>
  <div class="stack">${totalBox(a)}<small>Demo quotes lock for 15 minutes at review. You can release this hold before payment.</small>${B('begin', 'Review checkout', 'btn wide', a.some((g) => g.fee == null) || !online() || (ride && !S.destination) ? 'disabled' : '')}${A('cart', 'Return to cart', 'link')}</div></div>`
   )
 }
@@ -203,9 +206,11 @@ function checkout() {
       btn('cart', 'Go to cart') + btn('bargain', 'My Bargains'),
     )
   const pending = unresolved()
+  const canPay=!pending&&!blockedHold(h)
+  const payLabel=(h.payment==='failed'?'Retry simulated payment · ':'Simulate payment · ')+price(sum(h.groups,totalFor))
   return (
-    title('Review checkout') +
-    `<div class="split"><div class="stack">${h.groups.map((g) => box(`<h2>${seller(g.m).name}</h2>${bill(g)}<p>${g.ride ? h.address + (h.stairs ? ' · Stairs' : ' · Ground floor') : 'Aloe Park · Collect after a ready notice'}</p>`)).join('')}</div>
+    title('Review checkout') + box(pair('Checkout total',price(sum(h.groups,totalFor)))+'<small>One checkout · '+h.groups.length+' merchant order'+(h.groups.length===1?'':'s')+' · all shown charges included.</small>','checkout-total-head') +
+    `<div class="split"><div class="stack">${h.groups.map((g) => box(`<h2>${seller(g.m).name}</h2>${bill(g)}<p>${g.ride ? h.address + (h.stairs ? ' · Stairs' : ' · Ground floor') : esc(actualShopAddress(g.m))+' (fictional) · Collect after a ready notice'}</p>`)).join('')}</div>
  <div class="stack">${totalBox(h.groups)}${box(`<h3>Simulated in-app payment</h3><small>No real money or payment details.</small>
  ${
    pending
@@ -221,12 +226,7 @@ function checkout() {
          : '') +
        (blockedHold(h)
          ? note('Stock, price, area, connection or delivery changed. Review before paying.', true)
-         : B(
-             'pay:' + h.id,
-             (h.payment === 'failed' ? 'Retry simulated payment · ' : 'Simulate payment · ') +
-               price(sum(h.groups, totalFor)),
-             'btn wide',
-           )) +
+         : '<div class="checkout-pay-action">'+B('pay:'+h.id,payLabel,'btn wide')+'</div>') +
        soft('release', h.rid ? 'Back to reservation' : 'Release hold & edit cart')
  }`)}${B('lab', 'Payment test options', 'link')}</div></div>`
   )
@@ -259,6 +259,7 @@ function conclude(k, attempt, check = false) {
     const order = {
       ...structuredClone(g),
       ref: k,
+      ...(h.rid ? {bargainId:h.rid} : {}),
       id: 'LM' + uid(),
       date: now(),
       payment: 'Confirmed',
@@ -284,11 +285,12 @@ function conclude(k, attempt, check = false) {
     ids.push(order.id)
     notify('Payment confirmed · ' + order.id, 'order/' + order.id, 'Order')
   }
-  S.receipts.push({ id: k, ids, total: sum(h.groups, totalFor), at: now() })
+  S.receipts.push({ id: k, ids, total: sum(h.groups, totalFor), at: now(), ...(h.rid ? {bargainId:h.rid} : {}) })
   if (h.rid) {
     const r = req(h.rid)
     r.status = 'converted'
     r.ref = k
+    r.accepted = structuredClone(r.winner)
     r.winner = null
   } else {
     S.cart = []
@@ -335,7 +337,7 @@ function confirmation() {
             )
           })
           .join(''),
-    )}${btn('orders', 'Track orders')}${A('home', 'Keep shopping', 'link')}</div>`
+    )}${x.bargainId?A('request/'+x.bargainId,'View accepted Bargain #'+x.bargainId,'link'):''}${btn('orders', 'Track orders')}${A('home', 'Keep shopping', 'link')}</div>`
   )
 }
 Object.assign(views, { cart, fulfilment, checkout, confirmation })
