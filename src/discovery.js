@@ -172,6 +172,37 @@ const missing = () =>
     'It may be private, expired or no longer listed.',
     btn('home', 'Back to home'),
   )
+function sizeChoices(p, selected) {
+  if (p.options.length === 1) return ''
+  return select('variant', 'Size', p.options.map((size, v) => {
+    const left = stock(p, v)
+    return size + ' · ' + (left ? price(unit(p, v)) + ' · ' + left + ' left' : 'Sold out')
+  }), selected)
+}
+
+function quantitySummary(p, v, qty, limit) {
+  if (!Number.isInteger(qty) || qty < 1 || qty > limit) return 'Enter a whole quantity from 1 to ' + limit + '.'
+  return qty + ' × ' + price(unit(p, v)) + ' = ' + price(qty * unit(p, v))
+}
+
+function purchaseForm(p, v, available) {
+  const inCart = S.cart.find(line => line.id === p.id && line.v === v)?.qty || 0
+  const limit = available - inCart
+  if (limit <= 0) return note('Your cart already contains all available stock for this selection.') + btn('cart', 'View cart')
+  const size = p.options.length > 1 ? esc(p.options[v]) + ' · ' : ''
+  return field('add', 'add',
+    txt('qty', 'Quantity', 1, `type="number" required min="1" max="${limit}" step="1"`) +
+    (inCart ? '<small>' + inCart + ' in cart · ' + limit + ' more available</small>' : '') +
+    `<output aria-live="polite" aria-label="Item subtotal">${quantitySummary(p, v, 1, limit)}</output>
+     <div class="buybar"><div class="mob stack"><b>${price(unit(p, v))}</b><small>${size}Per item</small></div>${sub('Add to cart')}</div>`)
+}
+
+document.addEventListener('input', ({target}) => {
+  if (target.form?.id !== 'add' || target.name !== 'qty') return
+  const v = Number($('[name=variant]')?.value || 0)
+  target.form.querySelector('output').textContent = quantitySummary(prod(id), v, target.valueAsNumber, +target.max)
+})
+
 function product() {
   const p = prod(id)
   if (!visible(p)) return missing()
@@ -182,19 +213,25 @@ function product() {
  <div class="stack"><div>${pill(condition(p))}</div><h1>${esc(p.name)}</h1><strong class="money mob">${price(unit(p, v))}</strong>${A('shop/' + p.m, ic('store') + m.name + ' · ' + areas[m.area], 'link')}<p>${p.desc}</p><b>Packed size and weight</b><p>${p.size}</p>
  <details><summary>Condition, returns & reviews</summary><p>${p.used ? 'Second-hand scope checked in the demo. See wear above. ' : ''}No additional warranty listed. Ask the shop for details. Request a return from your order for review.</p><p>No verified reviews yet.</p></details>
  <div class="row">${soft('chat:' + p.m + ':product/' + p.id, ic('messages') + ' Ask the shop')}${B('share:'+p.id,'Share product','btn soft')}</div>${trustSummary(p)}</div>
- ${box(`<strong class="money dt">${price(unit(p, v))}</strong><span>${s ? s + ' in stock' : 'Sold out'}</span>${p.options.length > 1 ? select('variant', 'Size', p.options, v) : ''}
+ ${box(`<strong class="money dt">${price(unit(p, v))}</strong><span>${s ? s + ' in stock' : 'Sold out'}</span>${sizeChoices(p, v)}
  <p>${local(p.m) ? 'Collection or LocalRide · Delivery quoted at checkout. ' + (p.large ? 'Bulky item, vehicle check required.' : '') : 'Browse only in your area.'}</p><small>Preparation time to be confirmed</small>
- ${s && local(p.m) ? field('add', 'add', txt('qty', 'Quantity', 1, `type="number" required min="1" max="${s}"`) + `<div class="buybar"><div class="mob stack"><b>${price(unit(p, v))}</b><small>${p.options.length > 1 ? p.options[v] + ' · ' : ''}Per item</small></div>${sub('Add to cart')}</div>`) : !local(p.m) ? soft('area', 'Choose area') : note(p.options.length > 1 ? 'This size is sold out. Choose another size or browse similar products.' : 'This item is sold out. Browse similar products.', true) + A('category/' + p.c, 'Browse similar products', 'btn soft wide')}${A('new?item=' + p.id + '&v=' + v, 'Start a Bargain', 'btn soft wide')}`)}</div>`
+ ${s && local(p.m) ? purchaseForm(p, v, s) : !local(p.m) ? soft('area', 'Choose area') : note(p.options.length > 1 ? 'This size is sold out. Choose another size or browse similar products.' : 'This item is sold out. Browse similar products.', true) + A('category/' + p.c, 'Browse similar products', 'btn soft wide')}${A('new?item=' + p.id + '&v=' + v, 'Start a Bargain', 'btn soft wide')}`)}</div>`
 }
 document.addEventListener('change', (e) => {
   if (e.target.name !== 'variant') return
   const top = scrollY
+  const qty = $('#add [name=qty]')?.value
   const r = 'product/' + id + '?variant=' + encodeURIComponent(prod(id).options[e.target.value])
   history.replaceState(null, '', '#' + r)
   scrolls[r] = top
   const oldPrevious = previous
   render()
   previous = oldPrevious
+  const next = $('#add [name=qty]')
+  if (next && qty != null) {
+    next.value = qty
+    next.dispatchEvent(new Event('input', { bubbles: true }))
+  }
   $('[name=variant]').focus({ preventScroll: true })
 })
 function addLine(i, v, qty) {

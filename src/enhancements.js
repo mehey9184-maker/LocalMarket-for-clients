@@ -25,9 +25,10 @@ function productSearchScore(p,term) {
   return score
 }
 const galleryIndex = new Map()
+const failedPhotos = new Set()
 function galleryKeys(p) {
   const idx=Number.isInteger(+p.id)&&+p.id>=0&&+p.id<16?+p.id:p.img
-  return ['p'+idx+'.webp','g'+idx+'.webp'].filter(k=>media[k])
+  return ['p'+idx+'.webp','g'+idx+'.webp'].filter(k=>media[k] && !failedPhotos.has(k))
 }
 const galleryLabel=(p,i)=>esc(p.name)+' · illustrative view '+(i+1)
 function galleryMarkup(p,zoom=false) {
@@ -49,6 +50,20 @@ function paintGallery(pid,index) {
     g.querySelectorAll('.gallery-thumb').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===next)))
   }
 }
+// If an embedded image fails, keep both the detail and enlarged views usable.
+document.addEventListener('error', ({target}) => {
+  if (!target.matches?.('.gallery-photo, .gallery-thumb img')) return
+  const gallery = target.closest('[data-gallery]')
+  if (!gallery || !gallery.isConnected) return
+  const p = prod(gallery.dataset.gallery)
+  const key = galleryKeys(p).find(k => media[k] === target.getAttribute('src'))
+  if (!key) return
+  failedPhotos.add(key)
+  galleryIndex.set(+p.id, 0)
+  for (const view of document.querySelectorAll('[data-gallery="' + p.id + '"]')) {
+    view.outerHTML = galleryMarkup(p, view.classList.contains('zoom-gallery'))
+  }
+}, true)
 function stepGallery(pid,step) {paintGallery(pid,(galleryIndex.get(+pid)||0)+ +step)}
 let gesture,ignoreGalleryClickUntil=0
 document.addEventListener('pointerdown',e=>{const g=e.target.closest('.gallery-stage');if(g)gesture={id:g.closest('[data-gallery]').dataset.gallery,x:e.clientX,y:e.clientY,pointer:e.pointerId}})
@@ -72,9 +87,12 @@ function firstUseNote() {
  return note('Demo area: '+areas[S.area]+'. '+B('area','Confirm or change area','link')+' before ordering.')
 }
 function trustSummary(p) {
- const used=p.used
+ const used=p.used, shop=seller(p.m)
  return box('<h3>Before you buy</h3><div class="trust-lines">'+
- '<p><b>Seller:</b> '+esc(seller(p.m).name)+' · independent demo shop</p>'+
+ '<p><b>Seller:</b> '+esc(shop.name)+' · independent demo shop</p>'+
+ '<details><summary>Shop information</summary><p>'+esc(shop.type)+' · '+esc(areas[shop.area])+'</p>'+
+ '<p>Collection hours · Mon–Fri 09:00–17:00 SAST. Wait for a ready notice.</p>'+
+ A('shop/'+shop.id,'View shop and policies','link')+'</details>'+
  '<p><b>Condition:</b> '+(used?'Pre-owned · seller needs actual defect photos and working-condition evidence.':'New · details and inclusions should be verified with the seller.')+'</p>'+
  '<p><b>Collection:</b> '+(local(p.m)?'Free · readiness to be confirmed.':'Browse-only for your selected area.')+'</p>'+
  '<p><b>LocalRide:</b> '+(local(p.m)?(p.large?'Estimated demo fee R 350.00 for ground-floor bulky load; quote at checkout.':'Estimated demo fee R 69.00; quote at checkout.'):'Not available in this area.')+'</p>'+
