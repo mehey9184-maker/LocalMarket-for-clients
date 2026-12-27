@@ -1,0 +1,30 @@
+PASS cents and rounding inputs
+PASS merchant fee only and refund-adjusted commission
+PASS guest cannot pay or reserve
+PASS unsupported shop and customer area
+PASS inactive seller and second-hand scope
+PASS expiry of seller before pay
+PASS variant limits
+PASS stock lost on second group prevents entire checkout
+PASS price change after hold
+PASS blocked stairs and unknown LocalRide quote
+PASS ordinary hold expires without emptying cart
+PASS ordinary checkout duplicate submit and callback
+PASS failed payment and stale callback
+PASS unknown payment survives expiry and reconciles once
+PASS offline changes no orders
+PASS one child issue after payment preserves ledger
+PASS all-in exact known 4650 + 350
+PASS goods-only budget excludes delivery
+PASS all-in over ceiling or missing quote rejected
+PASS partial bundle and quantity changes rejected
+PASS two exact events same turn
+PASS exact beats late buyer
+PASS buyer first, immutable snapshot and duplicate
+PASS offer expires separately
+PASS expired request during valid hold
+PASS unknown Bargain payment prevents reopening
+PASS same order event replay and unpaid handover denied
+PASS LocalRide assignment and collection differ, terminal cannot regress
+PASS conversation ownership excludes other fixtures
+29 mock rules passed

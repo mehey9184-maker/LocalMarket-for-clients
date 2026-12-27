@@ -1,0 +1,25 @@
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict'), fs=require('node:fs');
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--no-sandbox']});
+try {for(const width of [320,390,768,1440]){
+ const p=await b.newPage({viewport:{width,height:844}});
+ const errors=[], requests=[];
+ p.on('pageerror',e=>errors.push(e.message));
+ await p.route(/^https?:/,r=>{requests.push(r.request().url());return r.abort()});
+ await p.goto('file://'+process.cwd()+'/LocalMarket.html');
+ const a=p.locator('a.brand');
+ await a.waitFor(); await p.evaluate(()=>document.fonts.ready);
+ const mark=a.locator('svg[data-brand-mark="market-smile-sparkle"]');
+ assert.equal(await mark.count(),1);
+ assert.equal(await mark.locator('g[fill="#FFCE59"] path').count(),2);
+ assert.equal(await mark.getAttribute('aria-hidden'),'true');
+ assert.match(await a.innerText(),/LocalMarket/);
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
+ const f=await p.locator('link[rel=icon]').getAttribute('href');
+ assert.equal(Buffer.from(f.split(',')[1],'base64').toString(),fs.readFileSync('assets/brand/localmarket-mark.svg','utf8').trim());
+ await p.screenshot({path:'evidence/brand-'+width+'.png'});
+ await a.click();assert.equal(await p.locator('article').count(),8);
+ assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);
+ console.log(width,'PASS brand, sparkle geometry, accessible name, offline favicon, homepage and fit');
+ await p.close();
+}}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

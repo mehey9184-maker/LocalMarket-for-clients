@@ -6,6 +6,12 @@ assets={p.name:"data:"+("font/woff" if p.suffix==".woff" else "image/webp")+";ba
 read=lambda f:(root/"src"/f).read_text()
 css=re.sub(r'FONT(400|700)',lambda m:assets.pop(m[1]+'.woff'),read("style.css"))
 js="\n".join(read(f+".js") for f in ["domain","shell","app","discovery","bargain","commerce","private"])
-html=read("template.html").replace("STYLE_HERE",css).replace("JS_HERE","const media="+json.dumps(assets)+";\n"+js)
+# Use a single approved vector source for the inline mark and offline favicon.
+mark=(root/"assets"/"brand"/"localmarket-mark.svg").read_text().strip()
+inline_mark=re.sub(r"<svg[^>]*>",'<svg width="37" height="40" viewBox="0 0 64 64" aria-hidden="true" focusable="false" data-brand-mark="market-smile-sparkle">',mark,count=1)
+inline_mark=re.sub(r"<title>.*?</title>","",inline_mark,count=1)
+favicon="data:image/svg+xml;base64,"+base64.b64encode(mark.encode()).decode()
+js=js.replace("BRAND_MARK_HERE",inline_mark)
+html=read("template.html").replace("BRAND_FAVICON_HERE",favicon).replace("STYLE_HERE",css).replace("JS_HERE","const media="+json.dumps(assets)+";\n"+js)
 (root/"LocalMarket.html").write_text(html)
 

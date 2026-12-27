@@ -1,6 +1,6 @@
 # LocalMarket customer app | Implementation ledger
 
-**Version 0.11** | 27 December 2026 | Isolated review build 2
+**Version 0.12** | 27 December 2026 | Isolated review build 3
 
 The founder's build brief authorises this local prototype. All 23 interface IDs have implementation and scoped local interaction evidence. VERIFIED LOCAL applies only to the checks named below. Founder design review and the outstanding acceptance work remain open. The prototype has no production authority, integration or deployment. The founder authorised publication of the tested source in mehey9184-maker/LocalMarket-for-clients. Hosting is Cloudflare-only if separately authorised; no deployment is part of this review.
 
@@ -168,3 +168,7 @@ src/commerce.js and domain.js. First node tests/run.cjs 4 run passed on phones t
 src/private.js and shell.js. Ran node tests/run.cjs 6. First complete run passed 4/4 viewport journeys with 23 screen checkpoints each. Exercised paid order details, simulated carrier events, delay and recovery, order help, unread changes, preferences, deletion simulation, guest denial, offline and catalogue recovery and reset. No actual returns decision, account recovery or provider calls. First full-length mobile captures showed the fixed bar mid-document during stitching. Use viewport captures for final mobile evidence.
 
 - v0.10 · Added milestone records, named local checks, known gaps, responsive screenshots and the final review handoff.
+
+## Founder-approved brand update (27 December 2026)
+
+Founder chose the sparkle-eyed Market Smile logo after examining the reference-driven four-point gold eyes. The primary SVG and horizontal, monochrome, reverse and transparent PNG exports are in assets/brand/. The application header and favicon share a single vector source during build. The visible LocalMarket wordmark, colours and functional marketplace flows stay unchanged. The 4 new device-width brand checks and screenshots are in tests/brand.cjs and evidence/brand-*.png. Prior screenshot gallery documents earlier reviewed build 2; it has not been relabelled as the new logo. No changes to commerce, identity, delivery or real providers.

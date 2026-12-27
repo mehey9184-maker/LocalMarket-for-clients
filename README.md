@@ -1,4 +1,4 @@
-# LocalMarket customer marketplace — review build 2
+# LocalMarket customer marketplace — review build 3
 
 Open **LocalMarket.html** directly in a modern browser. It contains the catalogue, scripts, font and photos. It runs offline without a server, network permissions, accounts or package installation. If your file viewer shows source or disables JavaScript, extract the ZIP and open the HTML from your files in Chrome or Edge. This repository is a standalone, mock-only review. Download the source ZIP or clone the repository and open LocalMarket.html; no server or installation required.
 
@@ -27,4 +27,4 @@ One shopper and a single tab represent the entire simulation. Reloading in the s
 
 ## Hosting and release
 
-GitHub source only; no deployment or real services. Cloudflare-only preview hosting if separately authorised. Never connect payment, messaging or real customer data to this prototype.
+The founder approved the official sparkle-eyed logo. The assets are in [assets/brand](assets/brand/README.md); the header and offline favicon derive from the same SVG. The separate [Cloudflare review preview](https://review.localmarket-client-preview.pages.dev) is mock-only. No production or real services. Never connect payment, messaging or real customer data to this prototype.

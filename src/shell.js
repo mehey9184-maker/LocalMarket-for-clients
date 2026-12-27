@@ -74,7 +74,7 @@ function toast(t) {
   $('#toast').textContent = t
   tid = setTimeout(() => ($('#toast').textContent = ''), 3800)
 }
-const logo = `<svg width="37" height="40" viewBox="0 0 38 40" aria-hidden="true"><path d="M11 14V10a8 8 0 0 1 16 0v4" fill="none" stroke="#00634e" stroke-width="3.4"/><path d="M4 12Q4 9 8 9h22q4 0 4 4l2 20q0 5-5 5H7q-6 0-5-6Z" fill="#00634e"/><path d="M11 21q8 13 16 0" fill="none" stroke="#ffce59" stroke-width="3.6" stroke-linecap="round"/></svg>LocalMarket`
+const logo = `BRAND_MARK_HERE LocalMarket`
 let route = '',
   page = '',
   id = '',
