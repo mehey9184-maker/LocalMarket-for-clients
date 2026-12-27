@@ -2110,12 +2110,11 @@ function filters() {
       A('search', 'Clear all', 'link'),
   )
 }
-function search() {
+function matchingProducts(q) {
   const term = (q.get('term') || '').toLowerCase(),
-    shopsOnly = q.get('type') === 'shops',
     avail = q.get('availability')
   const matches = (k, v) => !q.get(k) || q.get(k) === String(v)
-  let products = publicList().filter(
+  return publicList().filter(
     (p) =>
       Number.isFinite(productSearchScore(p,term)) &&
       matches('cat', p.c) &&
@@ -2125,6 +2124,41 @@ function search() {
       (!avail ||
         (p.stock > 0 && (avail === '0' || (local(p.m) && (avail === '1' || S.scenario !== 'quote'))))),
   )
+}
+
+// Offer only changes that produce visible results. Never relax a filter silently.
+function recoverSearch(params) {
+  const shops = params.get('type') === 'shops'
+  const links = []
+  const offer = (key, value, label) => {
+    const next = new URLSearchParams(params)
+    if (value) next.set(key, value)
+    else next.delete(key)
+    const products = matchingProducts(next)
+    const count = shops ? new Set(products.map(p => p.m)).size : products.length
+    if (count) links.push(A('search?' + next, esc(label) + ' (' + count + ')', 'btn soft'))
+  }
+  const words = normSearch(params.get('term')).split(' ').filter(Boolean)
+  if (words.length > 1 && words.length <= 6) {
+    for (const word of new Set(words)) {
+      const shorter = words.filter(w => w !== word).join(' ')
+      if (shorter && shorter.length <= 24) offer('term', shorter, 'Try “' + shorter + '”')
+    }
+  }
+  const labels = { max: 'Remove price limit', cat: 'All categories', area: 'All areas',
+    state: 'Any condition', availability: 'All listings' }
+  for (const [key, label] of Object.entries(labels)) {
+    if (params.get(key)) offer(key, '', label)
+  }
+  return empty('Nothing matches yet',
+    links.length ? 'Change one thing and keep the rest of your search.' : 'Try a broader search or clear your filters.',
+    links.slice(0, 3).join('') + btn('search', 'Clear all') + A('categories', 'Browse categories', 'btn soft'))
+}
+
+function search() {
+  const term = (q.get('term') || '').toLowerCase(),
+    shopsOnly = q.get('type') === 'shops'
+  const products = matchingProducts(q)
   const sort = q.get('sort')
   products.sort((a, b) =>
     sort === '1'
@@ -2141,7 +2175,7 @@ function search() {
   }
   return (
     title(term ? 'Results for “' + esc(q.get('term')) + '”' : 'Browse the marketplace') +
-    `<div class="rail"><aside class="box stack"><h3>Filters</h3>${filters()}</aside><div class="stack"><div class="toolbar">${tab('products', 'Products (' + products.length + ')')}${tab('shops', 'Shops (' + list.length + ')')}${B('filters', ic('settings', 17) + ' Filters', 'btn soft filters')}</div>${term && products.length && products.some(p=>productSearchScore(p,term)>0) ? note('Showing related search matches.') : ''}${!products.length ? empty('Nothing matches yet', 'Try a broader search or clear your filters.', btn('search', 'Clear all') + A('categories','Browse categories','btn soft')) : shopsOnly ? shopsGrid(list) : cards(products)}</div></div>`
+    `<div class="rail"><aside class="box stack"><h3>Filters</h3>${filters()}</aside><div class="stack"><div class="toolbar">${tab('products', 'Products (' + products.length + ')')}${tab('shops', 'Shops (' + list.length + ')')}${B('filters', ic('settings', 17) + ' Filters', 'btn soft filters')}</div>${term && products.length && products.some(p=>productSearchScore(p,term)>0) ? note('Showing related search matches.') : ''}${!products.length ? recoverSearch(q) : shopsOnly ? shopsGrid(list) : cards(products)}</div></div>`
   )
 }
 forms.filters = (d) => {
