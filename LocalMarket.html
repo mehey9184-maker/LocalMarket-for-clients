@@ -1730,7 +1730,7 @@ function home() {
     head(S.area ? 'Explore South Africa' : 'Finds near you', 'search' + (S.area ? '' : '?area=0')) +
     cards(list.filter((p) => S.area || local(p.m)).slice(0, 8)) +
     head('Independent shops', 'search?type=shops') +
-    shopsGrid(S.shops.filter((m) => m.active).slice(0, 4))
+    shopsGrid(S.shops.filter((m) => m.active && (!S.sharedCatalogue || list.some(p => p.m === m.id))).slice(0, 4))
   )
 }
 function shopsGrid(list) {
@@ -1752,7 +1752,7 @@ function editDistance(a,b) {
   return prev[b.length]
 }
 function productSearchScore(p,term) {
-  const q=normSearch(term).split(' ').filter(Boolean), text=normSearch([p.name,cats[p.c],p.desc,seller(p.m).name].join(' ')), ws=text.split(' ')
+  const q=normSearch(term).split(' ').filter(Boolean), text=normSearch([p.name,cats[p.c],p.desc,seller(p.m).name,p.sku||''].join(' ')), ws=text.split(' ')
   let score=0
   for(const word of q){
     if(text.includes(word))continue
@@ -2276,6 +2276,7 @@ const missing = () =>
     btn('home', 'Back to home'),
   )
 function sizeChoices(p, selected) {
+  if (p.sku && typeof relatedSkus === 'function') return relatedSkus(p)
   if (p.options.length === 1) return ''
   return select('variant', 'Size', p.options.map((size, v) => {
     const left = stock(p, v)
@@ -2350,7 +2351,7 @@ function product() {
     s = stock(p, v),
     m = seller(p.m)
   return `<div class="row title">${B('back:home', ic('back'), 'icon', 'aria-label="Back"')}${A('category/' + p.c, cats[p.c], 'link')}</div><div class="detail"><div style="position:relative">${galleryMarkup(p)}${saveBtn(p)}</div>
- <div class="stack"><div>${pill(condition(p))}</div><h1>${esc(p.name)}</h1><strong class="money mob">${price(unit(p, v))}</strong>${A('shop/' + p.m, ic('store') + m.name + ' · ' + areas[m.area], 'link')}<p>${p.desc}</p><b>Packed size and weight</b><p>${p.size}</p>
+ <div class="stack"><div>${pill(condition(p))}</div><h1>${esc(p.name)}</h1><strong class="money mob">${price(unit(p, v))}</strong>${A('shop/' + p.m, ic('store') + m.name + ' · ' + areas[m.area], 'link')}<p>${esc(p.desc)}</p><b>Packed size and weight</b><p>${esc(p.size)}</p>
  <details><summary>Condition, returns & reviews</summary><p>${p.used ? 'Second-hand scope checked in the demo. See wear above. ' : ''}No additional warranty listed. Ask the shop for details. Request a return from your order for review.</p><p>No verified reviews yet.</p></details>
  <div class="row">${soft('chat:' + p.m + ':product/' + p.id, ic('messages') + ' Ask the shop')}${B('share:'+p.id,'Share product','btn soft')}</div>${trustSummary(p)}</div>
  ${box(`<strong class="money dt">${price(unit(p, v))}</strong><span>${s ? s + ' in stock' : 'Sold out'}</span>${sizeChoices(p, v)}
@@ -2884,9 +2885,9 @@ function cartLine(l) {
     why = problem(l)
   if (!p || p.options[l.v] == null)
     return note('This item or size is no longer listed. ' + B('remove:' + i, 'Remove', 'link danger'), true)
-  return `<div class="stack line"><div class="item">${photo(p, 'thumb')}<div class="grow">${A('product/' + l.id, esc(p.name), 'link')}<small>${l.option} · ${condition(p)}</small><b>${price(l.total)}</b></div></div>
+  return `<div class="stack line"><div class="item">${photo(p, 'thumb')}<div class="grow">${A('product/' + l.id, esc(p.name), 'link')}<small>${esc(l.option)} · ${condition(p)}</small><b>${price(l.total)}</b></div></div>
  ${why ? note(why + (why === 'Price changed' ? ' ' + B('approvePrice:' + i, 'Update to ' + price(unit(p, l.v)) + ' each', 'link') : ''), true) : ''}
- <div class="between"><div class="row">${B('qty:' + i + ':-1', '−', 'icon', `aria-label="Decrease ${p.name}" ${l.qty <= 1 ? 'disabled' : ''}`)}<b>${l.qty}</b>${B('qty:' + i + ':1', '+', 'icon', `aria-label="Increase ${p.name}" ${l.qty >= stock(p, l.v) ? 'disabled' : ''}`)}</div>${B('remove:' + i, 'Remove', 'link danger')}</div></div>`
+ <div class="between"><div class="row">${B('qty:' + i + ':-1', '−', 'icon', `aria-label="Decrease ${esc(p.name)}" ${l.qty <= 1 ? 'disabled' : ''}`)}<b>${l.qty}</b>${B('qty:' + i + ':1', '+', 'icon', `aria-label="Increase ${esc(p.name)}" ${l.qty >= stock(p, l.v) ? 'disabled' : ''}`)}</div>${B('remove:' + i, 'Remove', 'link danger')}</div></div>`
 }
 function cart() {
   const a = groups()
@@ -3007,7 +3008,7 @@ const bill = (g) =>
         esc(l.name) +
           ' × ' +
           l.qty +
-          (l.option && l.option !== 'Standard' ? ' · ' + l.option : '') +
+          (l.option && l.option !== 'Standard' ? ' · ' + esc(l.option) : '') +
           ' · ' +
           (l.state ? 'Second-hand' : 'New'),
         price(l.total),
@@ -3117,7 +3118,8 @@ function conclude(k, attempt, check = false) {
       title: order.issue ? 'Merchant issue · review pending' : 'Awaiting merchant acceptance',
       date: now(),
     })
-    if (!h.rid)
+    // Simulated checkout cannot mutate stock owned by the local merchant API.
+    if (!h.rid && !S.sharedCatalogue)
       for (const l of g.lines) {
         const p = prod(l.id)
         if (p.options.length === 1) p.stock = Math.max(0, p.stock - l.qty)

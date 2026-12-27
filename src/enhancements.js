@@ -13,7 +13,7 @@ function editDistance(a,b) {
   return prev[b.length]
 }
 function productSearchScore(p,term) {
-  const q=normSearch(term).split(' ').filter(Boolean), text=normSearch([p.name,cats[p.c],p.desc,seller(p.m).name].join(' ')), ws=text.split(' ')
+  const q=normSearch(term).split(' ').filter(Boolean), text=normSearch([p.name,cats[p.c],p.desc,seller(p.m).name,p.sku||''].join(' ')), ws=text.split(' ')
   let score=0
   for(const word of q){
     if(text.includes(word))continue

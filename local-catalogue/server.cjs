@@ -1,0 +1,19 @@
+const path=require('node:path')
+const fs=require('node:fs')
+const crypto=require('node:crypto')
+module.exports=function customer(readPublic){
+  const original=fs.readFileSync(path.resolve(__dirname,'../LocalMarket.html'),'utf8')
+  // Only the loopback copy allows requests to its own origin.
+  const html=original.replace("connect-src 'none'","connect-src 'self'")
+    .replace('</body>',()=>'<script>'+fs.readFileSync(path.join(__dirname,'customer.js'),'utf8')+'</script></body>')
+  return async(req,send,res)=>{
+    if(req.method!=='GET')return send(405,{})
+    if(req.url==='/'||req.url.startsWith('/?'))return send(200,html,'text/html; charset=utf-8')
+    if(req.url!=='/api/catalogue')return send(404,{})
+    const data=await readPublic()
+    const etag='"'+crypto.createHash('sha256').update(JSON.stringify(data)).digest('hex')+'"'
+    res.setHeader('ETag',etag)
+    if(req.headers['if-none-match']===etag)return send(304,'','text/plain')
+    send(200,data)
+  }
+}

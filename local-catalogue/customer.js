@@ -1,0 +1,76 @@
+'use strict'
+// Only used by the local paired rehearsal. One customer product ID per merchant SKU.
+const localTypes={
+  furniture:[0,0], electronics:[3,3], fashion:[1,1], general:[6,5], hardware:[4,4]
+}
+let tag='',reading=false
+function installCatalogue(rows){
+  const products=[]
+  const categories=[0,1,2,3,0,4,0,1,0,3,1,5,0,3,0,1]
+  for(const {kind,name,products:items} of rows){
+    const [m,fallback]=localTypes[kind]
+    seller(m).name=name
+    for(const x of items){
+      const c=kind==='fashion'?1:kind==='electronics'?3:kind==='furniture'&&x.image!==2?0:
+        kind==='hardware'?4:categories[x.image]??fallback
+      products[x.id]={id:x.id,sku:x.sku,name:x.name,m,c,img:x.image,price:x.cents,
+        options:[x.variant],stock:x.available,used:false,size:'Ask the shop for packing details.',desc:x.variant+' · '+x.sku,
+        large:c===0||c===2}
+    }
+  }
+  S.products=products
+  S.sharedCatalogue=true
+}
+function relatedSkus(p){
+  const normalize=name=>name.trim().replace(/\s+/g,' ').toLowerCase()
+  const list=publicList().filter(x=>x.m===p.m && normalize(x.name)===normalize(p.name))
+  if(list.length<2)return ''
+  return select('sharedSku','Variant',list.map(x=>[x.id,x.options[0]+' · '+price(x.price)+
+    (x.stock?' · '+x.stock+' left':' · Sold out')]),p.id)
+}
+document.addEventListener('change',e=>{
+  if(e.target.name!=='sharedSku')return
+  const p=prod(e.target.value)
+  if(!visible(p))return
+  const qty=$('#add [name=qty]')?.value
+  history.replaceState(null,'','#product/'+p.id)
+  render()
+  const input=$('#add [name=qty]')
+  if(input && qty){input.value=qty;input.dispatchEvent(new Event('input',{bubbles:true}))}
+  $('[name=sharedSku]')?.focus({preventScroll:true})
+})
+if(!S.sharedCatalogue)S.products=[]
+function refreshCustomer(){
+  if(dlg.open || !['home','search','shop','category','product','saved','recent','cart','fulfilment','checkout'].includes(page))return
+  const qty=$('#add [name=qty]')?.value
+  const focused=document.activeElement
+  const field=focused?.name
+  const value=focused?.value
+  render()
+  const next=$('#add [name=qty]')
+  if(next && qty!=null){next.value=qty;next.dispatchEvent(new Event('input',{bubbles:true}))}
+  if(field && ['term','shopterm','qty'].includes(field)){
+    const input=document.querySelector('[name='+field+']')
+    if(input){input.value=value;input.focus({preventScroll:true})}
+  }
+}
+async function loadCatalogue(){
+  if(dlg.open || reading || !online() || !navigator.onLine)return
+  reading=true
+  try{
+    const res=await fetch('/api/catalogue',{headers:tag?{'If-None-Match':tag}:{},signal:AbortSignal.timeout(5000)})
+    if(res.status===304)return
+    if(!res.ok)throw Error()
+    const rows=await res.json()
+    if(dlg.open)return
+    installCatalogue(rows)
+    tag=res.headers.get('ETag')
+    persist()
+    refreshCustomer()
+  }catch{if(!tag)toast('Local catalogue unavailable. Retrying…')}
+  finally{reading=false}
+}
+window.addEventListener('online',loadCatalogue)
+window.addEventListener('focus',loadCatalogue)
+window.addEventListener('load',loadCatalogue)
+setInterval(loadCatalogue,2000)

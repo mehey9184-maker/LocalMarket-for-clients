@@ -50,9 +50,9 @@ function cartLine(l) {
     why = problem(l)
   if (!p || p.options[l.v] == null)
     return note('This item or size is no longer listed. ' + B('remove:' + i, 'Remove', 'link danger'), true)
-  return `<div class="stack line"><div class="item">${photo(p, 'thumb')}<div class="grow">${A('product/' + l.id, esc(p.name), 'link')}<small>${l.option} · ${condition(p)}</small><b>${price(l.total)}</b></div></div>
+  return `<div class="stack line"><div class="item">${photo(p, 'thumb')}<div class="grow">${A('product/' + l.id, esc(p.name), 'link')}<small>${esc(l.option)} · ${condition(p)}</small><b>${price(l.total)}</b></div></div>
  ${why ? note(why + (why === 'Price changed' ? ' ' + B('approvePrice:' + i, 'Update to ' + price(unit(p, l.v)) + ' each', 'link') : ''), true) : ''}
- <div class="between"><div class="row">${B('qty:' + i + ':-1', '−', 'icon', `aria-label="Decrease ${p.name}" ${l.qty <= 1 ? 'disabled' : ''}`)}<b>${l.qty}</b>${B('qty:' + i + ':1', '+', 'icon', `aria-label="Increase ${p.name}" ${l.qty >= stock(p, l.v) ? 'disabled' : ''}`)}</div>${B('remove:' + i, 'Remove', 'link danger')}</div></div>`
+ <div class="between"><div class="row">${B('qty:' + i + ':-1', '−', 'icon', `aria-label="Decrease ${esc(p.name)}" ${l.qty <= 1 ? 'disabled' : ''}`)}<b>${l.qty}</b>${B('qty:' + i + ':1', '+', 'icon', `aria-label="Increase ${esc(p.name)}" ${l.qty >= stock(p, l.v) ? 'disabled' : ''}`)}</div>${B('remove:' + i, 'Remove', 'link danger')}</div></div>`
 }
 function cart() {
   const a = groups()
@@ -173,7 +173,7 @@ const bill = (g) =>
         esc(l.name) +
           ' × ' +
           l.qty +
-          (l.option && l.option !== 'Standard' ? ' · ' + l.option : '') +
+          (l.option && l.option !== 'Standard' ? ' · ' + esc(l.option) : '') +
           ' · ' +
           (l.state ? 'Second-hand' : 'New'),
         price(l.total),
@@ -283,7 +283,8 @@ function conclude(k, attempt, check = false) {
       title: order.issue ? 'Merchant issue · review pending' : 'Awaiting merchant acceptance',
       date: now(),
     })
-    if (!h.rid)
+    // Simulated checkout cannot mutate stock owned by the local merchant API.
+    if (!h.rid && !S.sharedCatalogue)
       for (const l of g.lines) {
         const p = prod(l.id)
         if (p.options.length === 1) p.stock = Math.max(0, p.stock - l.qty)

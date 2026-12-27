@@ -142,7 +142,7 @@ function home() {
     head(S.area ? 'Explore South Africa' : 'Finds near you', 'search' + (S.area ? '' : '?area=0')) +
     cards(list.filter((p) => S.area || local(p.m)).slice(0, 8)) +
     head('Independent shops', 'search?type=shops') +
-    shopsGrid(S.shops.filter((m) => m.active).slice(0, 4))
+    shopsGrid(S.shops.filter((m) => m.active && (!S.sharedCatalogue || list.some(p => p.m === m.id))).slice(0, 4))
   )
 }
 function shopsGrid(list) {
