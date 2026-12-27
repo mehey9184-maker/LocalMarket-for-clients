@@ -28,13 +28,20 @@ function contextName(ctx) {
         ? 'Order #' + i
         : 'Storefront'
 }
-actions.chat = (m, context) => {
+// Older conversations have no quote ID. Keep them request-level rather than guessing.
+function quotedOffer(t) {
+  if (!t.offerId || !t.context.startsWith('request/')) return
+  const r = req(t.context.split('/')[1])
+  return r?.offers.find(o => o.id === t.offerId && o.m === +t.m)
+}
+actions.chat = (m, context, offerId) => {
   if (!S.user) return go(nextAuth('talk/' + m + '/' + context))
   if (!online() || !eligible(m) || S.blocked.includes(m))
     return toast('Messaging unavailable. Check connection or blocked shops.')
-  let t = S.threads.find((t) => t.m === m && t.context === context && t.owner === 'naledi')
+  if (offerId && !quotedOffer({m, context, offerId})) return toast('Offer unavailable.')
+  let t = S.threads.find(t => t.m === m && t.context === context && t.offerId === offerId && t.owner === 'naledi')
   if (!t) {
-    t = { id: uid(), m, context, owner: 'naledi', messages: [] }
+    t = { id: uid(), m, context, offerId, owner: 'naledi', messages: [] }
     S.threads.unshift(t)
   }
   go('thread/' + t.id)
@@ -49,7 +56,7 @@ function messages() {
           A(
             'thread/' + t.id,
             pair(seller(t.m).name, t.unread ? 'Unread' : '') +
-              `<p>${esc(contextName(t.context))}</p><small>${esc(t.messages.at(-1)?.text || 'Start a conversation')}</small>`,
+              `<p>${esc(contextName(t.context))}</p><small>${(quotedOffer(t) ? 'Offer #' + esc(t.offerId) + ' · ' : '') + (t.draft ? 'Draft' : esc(t.messages.at(-1)?.text || 'Start a conversation'))}</small>`,
             'box stack',
           ),
         )
@@ -68,24 +75,36 @@ function thread() {
   t.unread = false
   const blocked = S.blocked.includes(t.m),
     r = t.context.startsWith('request/') && req(t.context.split('/')[1]),
-    o = r && r.offers.filter((x) => x.m === +t.m).at(-1)
+    o = quotedOffer(t)
   return (
     title(seller(t.m).name, 'messages') +
     `<div class="narrow stack">${box(pair(A(t.context, esc(contextName(t.context)) + ' →', 'link'), B('block:' + id, blocked ? 'Unblock' : 'Block', 'link danger')) + `<small>Private demo chat. Use fictional messages only. No payment by chat. ${A('support?thread=' + id, 'Report conversation', 'link')}</small>`)}
- ${o ? box(pair('Counteroffer · ' + o.status, price(o.goods + o.fee)) + A('offer/' + r.id + '/' + o.id, 'View terms', 'link')) : ''}
+ ${o ? box(pair('Offer #' + esc(o.id) + ' · ' + o.status, price(o.goods + o.fee)) +
+   pair('Goods', price(o.goods)) + pair(r.ride ? 'LocalRide' : 'Collection', price(o.fee)) +
+   (o.status === 'pending' ? '<small>Valid until ' + when(o.expires) + '</small>' : '') +
+   A('offer/' + r.id + '/' + o.id, 'View terms', 'link')) : ''}
  <div class="stack" role="log">${t.messages.map((x) => `<div class="bubble ${x.mine ? 'mine' : ''}">${esc(x.text)}<small>${x.status} · ${when(x.at)}</small>${x.status === 'Failed' ? B('resend:' + id + ':' + x.id, 'Retry', 'link') : ''}</div>`).join('') || '<p>Ask about condition, stock or collection.</p>'}</div>
- ${blocked ? note('Shop blocked.') : field('send', 'send', txt('msg', 'Message', '', 'autocomplete="off" maxlength="300" required placeholder="Ask about this item…"') + sub('Send message'))}</div>`
+ ${blocked ? note('Shop blocked.') : field('send', 'send', txt('msg', 'Message', t.draft || '', 'autocomplete="off" maxlength="300" required placeholder="Ask about this item…"') + sub('Send message'))}</div>`
   )
 }
+const validMessage = text => text.trim() && text.length <= 300 && !/https?:|www\.|@|\d(?:[\s-]*\d){6}|whats\s*app|pay me/i.test(text)
+document.addEventListener('input', ({target}) => {
+  if (page !== 'thread' || target.form?.id !== 'send' || target.name !== 'msg') return
+  const t = threadOf(id)
+  if (!t || !S.user || S.blocked.includes(t.m)) return
+  if (validMessage(target.value)) t.draft = target.value
+  else delete t.draft
+  persist()
+})
 function deliver(t, x) {
-  if (!x || x.status !== 'Failed' || !canWrite() || S.blocked.includes(t.m))
+  if (!t || !x?.mine || x.status !== 'Failed' || !eligible(t.m) || !canWrite() || S.blocked.includes(t.m))
     return toast('Reconnect or unblock the shop before sending.')
   x.status = 'Sending'
   persist()
   render()
   setTimeout(() => {
     if (threadOf(t.id) !== t) return
-    if (!canWrite() || S.blocked.includes(t.m) || S.scenario === 'chat') x.status = 'Failed'
+    if (!canWrite() || !eligible(t.m) || S.blocked.includes(t.m) || S.scenario === 'chat') x.status = 'Failed'
     else {
       x.status = 'Sent'
       t.messages.push({
@@ -93,8 +112,8 @@ function deliver(t, x) {
         mine: false,
         status: 'Simulated reply',
         at: now(),
-        text: t.context.startsWith('request/')
-          ? 'Please review the full offer above. Changes need a new offer.'
+        text: quotedOffer(t)
+          ? 'Please check the linked terms. Changes need a new offer.'
           : 'Thanks for asking. Please check the listing for condition and checkout for current availability.',
       })
       t.unread = route !== 'thread/' + t.id
@@ -112,15 +131,19 @@ forms.send = (d) => {
   const t = threadOf(id),
     text = d.msg.trim()
   if (!online() || !t || !S.user) return toast('Reconnect to send.')
-  if (!text || /https?:|www\.|@|\d(?:[\s-]*\d){6}|whats\s*app|pay me/i.test(text))
+  if (!validMessage(text))
     return toast('Keep chat in the app. Omit contact and payment details.')
+  if (S.blocked.includes(t.m) || !eligible(t.m)) return toast('Messaging unavailable.')
+  if (t.messages.some(x => x.mine && x.text === text && x.status === 'Sending'))
+    return toast('This message is already sending.')
+  delete t.draft
   let x = { id: uid(), text, status: 'Failed', mine: true, at: now() }
   t.messages.push(x)
   deliver(t, x)
 }
 actions.resend = (i, k) => {
   const t = threadOf(i)
-  deliver(t, byId(t.messages, k))
+  if (t && i === id && page === 'thread') deliver(t, byId(t.messages, k))
 }
 actions.block = (i) => {
   const m = threadOf(i).m
