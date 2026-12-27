@@ -3,7 +3,7 @@ const views = { home },
   forms = {}
 let scrolls = {}
 const privatePages =
-  'request offer messages thread checkout fulfilment confirmation orders order notifications settings addresses'.split(
+  'request offer messages thread checkout fulfilment confirmation orders order notifications settings addresses recent'.split(
     ' ',
   )
 function go(r) {

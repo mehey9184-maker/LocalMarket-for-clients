@@ -378,9 +378,11 @@ function account() {
   const links = [
     ['orders', 'My orders', 'orders'],
     ['saved', 'Saved items', 'saved'],
+    ...(S.user ? [['recent', 'Recently viewed', 'search']] : []),
     ['bargain', 'My Bargains', 'bargain'],
     ['messages', 'Inbox', 'messages'],
-    ['notifications', 'Notifications', 'notifications'],
+    ['notifications', S.user && S.alerts.some(a => !a.read) ?
+      'Notifications (' + S.alerts.filter(a => !a.read).length + ' unread)' : 'Notifications', 'notifications'],
     ['addresses', 'Saved addresses', 'pin'],
     ['settings', 'Privacy & settings', 'settings'],
     ['support', 'Help & support', 'help'],
@@ -396,12 +398,18 @@ actions.signout = () => {
   S.destination = 0
   render()
 }
+const alertGroups = ['Order', 'Message', 'Bargain', 'Support']
+const alertGroup = () => alertGroups.includes(q.get('group')) ? q.get('group') : ''
 function notifications() {
-  const list = S.alerts.filter((a) => !q.get('group') || a.group === q.get('group'))
+  const group = alertGroup()
+  const list = S.alerts.filter(a => !group || a.group === group)
   return (
     title('Notifications', 'account') +
-    `<div class="narrow stack"><div class="between">${A('settings', 'Preferences', 'link')}${B('readAll', 'Mark all read', 'link')}</div>
- ${select('alertFilter', 'Show', [['', 'All updates'], ...['Order', 'Message', 'Bargain', 'Support'].map((k) => [k, k])], q.get('group'))}
+    `<div class="narrow stack"><div class="between">${A('settings', 'Preferences', 'link')}${B('readAll', group ? 'Mark ' + group.toLowerCase() + ' updates read' : 'Mark all read', 'link')}</div>
+ ${select('alertFilter', 'Show', [['', 'All updates'], ...alertGroups.map(k => {
+    const unread = S.alerts.filter(a => a.group === k && !a.read).length
+    return [k, unread ? k + ' (' + unread + ' unread)' : k]
+  })], group)}
  ${list.map((a) => B('alert:' + a.id, pair(esc(a.title), a.read ? 'Read' : 'Unread') + '<small>' + a.group + ' · ' + when(a.date) + '</small>', 'box stack wide')).join('') || empty('No updates yet', 'Activity from your demo orders, messages and Bargains will appear here.')}</div>`
   )
 }
@@ -413,7 +421,9 @@ actions.alert = (i) => {
   }
 }
 actions.readAll = () => {
-  S.alerts.forEach((a) => (a.read = true))
+  if (!S.user || page !== 'notifications') return
+  const group = alertGroup()
+  for (const a of S.alerts) if (!group || a.group === group) a.read = true
   render()
 }
 function settings() {
@@ -432,7 +442,7 @@ function settings() {
         )
         .join('')}`,
     )}
- ${box(`<h2>Privacy</h2><p>Location is set manually. Contacts and GPS are never accessed.</p>${soft('area', 'Change area')}<p>Demo activity stays in this browser tab. Use only fictional details. Reset the preview to clear it. No real moderation, data requests or account changes.</p>${soft('data:access', 'Request a copy of my data')}${soft('data:deletion', 'Request account deletion')}${S.prefs.request ? note('Simulated ' + S.prefs.request + ' request recorded. No changes made.') : ''}${S.blocked.map((m) => soft('unblock:' + m, 'Unblock ' + seller(m).name)).join('')}`)}</div>`
+ ${box(`<h2>Privacy</h2>${historyControl()}<p>Location is set manually. Contacts and GPS are never accessed.</p>${soft('area', 'Change area')}<p>Demo activity stays in this browser tab. Use only fictional details. Reset the preview to clear it. No real moderation, data requests or account changes.</p>${soft('data:access', 'Request a copy of my data')}${soft('data:deletion', 'Request account deletion')}${S.prefs.request ? note('Simulated ' + S.prefs.request + ' request recorded. No changes made.') : ''}${S.blocked.map((m) => soft('unblock:' + m, 'Unblock ' + seller(m).name)).join('')}`)}</div>`
   )
 }
 actions.unblock = (m) => {
@@ -461,6 +471,11 @@ document.addEventListener('change', (e) => {
   if (n === 'alertFilter') go('notifications?group=' + e.target.value)
   if (n?.startsWith('pref-') && S.user) {
     S.prefs[n.slice(5)] = e.target.checked
+    if (n === 'pref-history') {
+      if (!e.target.checked) delete S.recent
+      render()
+      $('[name=pref-history]')?.focus({preventScroll:true})
+    }
     persist()
     toast('Demo preference saved')
   }

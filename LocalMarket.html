@@ -1848,7 +1848,7 @@ const views = { home },
   forms = {}
 let scrolls = {}
 const privatePages =
-  'request offer messages thread checkout fulfilment confirmation orders order notifications settings addresses'.split(
+  'request offer messages thread checkout fulfilment confirmation orders order notifications settings addresses recent'.split(
     ' ',
   )
 function go(r) {
@@ -2306,9 +2306,46 @@ document.addEventListener('input', ({target}) => {
   target.form.querySelector('output').textContent = quantitySummary(prod(id), v, target.valueAsNumber, +target.max)
 })
 
+function hasStock(p) {
+  return p.options.some((_, v) => stock(p, v) > 0)
+}
+function relatedItems(items, label) {
+  const categories = new Set(items.map(p => p.c))
+  const excluded = new Set([...items, ...S.cart].map(p => p.id))
+  const matches = publicList().filter(p =>
+    categories.has(p.c) && !excluded.has(p.id) && !S.saved[p.id] && hasStock(p) &&
+    !S.blocked.includes(String(p.m)) && (S.area !== 0 || local(p.m)))
+  return matches.length ? head(label) + cards(matches.slice(0, 4)) : ''
+}
+
+function historyControl() {
+  return '<label class="row"><input type="checkbox" name="pref-history" ' +
+    (S.prefs.history ? 'checked' : '') + '> Remember recently viewed products in this tab</label>' +
+    '<small>Turning this off clears your viewing history. Saved items stay in your list.</small>'
+}
+function recent() {
+  const items = S.prefs.history ? (S.recent || []).map(prod).filter(visible) : []
+  return title('Recently viewed', 'account') +
+    box(historyControl() + (S.recent?.length ? soft('clearRecent', 'Clear history') : '')) +
+    (items.length ? cards(items) + relatedItems(items, 'More from recently viewed categories') :
+      empty('No recent products', 'Only available listings appear here.', btn('search', 'Browse products')))
+}
+actions.clearRecent = () => {
+  if (S.user) modal('Clear viewing history?', box('Your saved items will stay in place.' +
+    B('confirmClearRecent', 'Clear history') + soft('close', 'Go back')))
+}
+actions.confirmClearRecent = () => {
+  if (!S.user) return
+  delete S.recent
+  dlg.close()
+  render()
+}
+
 function product() {
   const p = prod(id)
   if (!visible(p)) return missing()
+  if (S.user && S.prefs.history && S.recent?.[0] !== p.id)
+    S.recent = [p.id, ...(S.recent || []).filter(i => i !== p.id)].slice(0, 12)
   const v = Math.max(0, p.options.indexOf(q.get('variant'))),
     s = stock(p, v),
     m = seller(p.m)
@@ -2400,16 +2437,19 @@ Object.assign(views, {
         `<div class="toolbar">${A('categories', 'All categories', 'link')}${subgroups[id].map((t) => A('search?cat=' + id + '&term=' + t, t, 'btn soft')).join('')}</div>` +
         head('Products', 'search?cat=' + id, 'Filter') +
         cards(publicList().filter((p) => p.c === +id)),
+  recent,
   saved: () => {
     const items = publicList().filter((p) => S.saved[p.id])
     return (
       title('Saved items') +
+      (Object.keys(S.saved).length > items.length ? note('Some saved products are no longer listed. They will reappear here if available again.') : '') +
       (items.length
         ? items
-            .filter((p) => !p.stock || p.price !== S.saved[p.id])
-            .map((p) => note(p.name + (!p.stock ? ' is sold out.' : ' has changed price.')))
-            .join('') + cards(items)
-        : empty(
+            .filter(p => !hasStock(p) || p.price !== S.saved[p.id])
+            .map(p => note(esc(p.name) + (!hasStock(p) ? ' is sold out.' :
+              ' · Saved at ' + price(S.saved[p.id]) + ' · Now ' + price(p.price))))
+            .join('') + cards(items) + relatedItems(items, 'More from saved categories')
+        : Object.keys(S.saved).length ? btn('search', 'Browse products') : empty(
             'Your saved list is empty',
             'Tap the heart on any product to find it here later.',
             btn('search', 'Explore products'),
@@ -3538,9 +3578,11 @@ function account() {
   const links = [
     ['orders', 'My orders', 'orders'],
     ['saved', 'Saved items', 'saved'],
+    ...(S.user ? [['recent', 'Recently viewed', 'search']] : []),
     ['bargain', 'My Bargains', 'bargain'],
     ['messages', 'Inbox', 'messages'],
-    ['notifications', 'Notifications', 'notifications'],
+    ['notifications', S.user && S.alerts.some(a => !a.read) ?
+      'Notifications (' + S.alerts.filter(a => !a.read).length + ' unread)' : 'Notifications', 'notifications'],
     ['addresses', 'Saved addresses', 'pin'],
     ['settings', 'Privacy & settings', 'settings'],
     ['support', 'Help & support', 'help'],
@@ -3556,12 +3598,18 @@ actions.signout = () => {
   S.destination = 0
   render()
 }
+const alertGroups = ['Order', 'Message', 'Bargain', 'Support']
+const alertGroup = () => alertGroups.includes(q.get('group')) ? q.get('group') : ''
 function notifications() {
-  const list = S.alerts.filter((a) => !q.get('group') || a.group === q.get('group'))
+  const group = alertGroup()
+  const list = S.alerts.filter(a => !group || a.group === group)
   return (
     title('Notifications', 'account') +
-    `<div class="narrow stack"><div class="between">${A('settings', 'Preferences', 'link')}${B('readAll', 'Mark all read', 'link')}</div>
- ${select('alertFilter', 'Show', [['', 'All updates'], ...['Order', 'Message', 'Bargain', 'Support'].map((k) => [k, k])], q.get('group'))}
+    `<div class="narrow stack"><div class="between">${A('settings', 'Preferences', 'link')}${B('readAll', group ? 'Mark ' + group.toLowerCase() + ' updates read' : 'Mark all read', 'link')}</div>
+ ${select('alertFilter', 'Show', [['', 'All updates'], ...alertGroups.map(k => {
+    const unread = S.alerts.filter(a => a.group === k && !a.read).length
+    return [k, unread ? k + ' (' + unread + ' unread)' : k]
+  })], group)}
  ${list.map((a) => B('alert:' + a.id, pair(esc(a.title), a.read ? 'Read' : 'Unread') + '<small>' + a.group + ' · ' + when(a.date) + '</small>', 'box stack wide')).join('') || empty('No updates yet', 'Activity from your demo orders, messages and Bargains will appear here.')}</div>`
   )
 }
@@ -3573,7 +3621,9 @@ actions.alert = (i) => {
   }
 }
 actions.readAll = () => {
-  S.alerts.forEach((a) => (a.read = true))
+  if (!S.user || page !== 'notifications') return
+  const group = alertGroup()
+  for (const a of S.alerts) if (!group || a.group === group) a.read = true
   render()
 }
 function settings() {
@@ -3592,7 +3642,7 @@ function settings() {
         )
         .join('')}`,
     )}
- ${box(`<h2>Privacy</h2><p>Location is set manually. Contacts and GPS are never accessed.</p>${soft('area', 'Change area')}<p>Demo activity stays in this browser tab. Use only fictional details. Reset the preview to clear it. No real moderation, data requests or account changes.</p>${soft('data:access', 'Request a copy of my data')}${soft('data:deletion', 'Request account deletion')}${S.prefs.request ? note('Simulated ' + S.prefs.request + ' request recorded. No changes made.') : ''}${S.blocked.map((m) => soft('unblock:' + m, 'Unblock ' + seller(m).name)).join('')}`)}</div>`
+ ${box(`<h2>Privacy</h2>${historyControl()}<p>Location is set manually. Contacts and GPS are never accessed.</p>${soft('area', 'Change area')}<p>Demo activity stays in this browser tab. Use only fictional details. Reset the preview to clear it. No real moderation, data requests or account changes.</p>${soft('data:access', 'Request a copy of my data')}${soft('data:deletion', 'Request account deletion')}${S.prefs.request ? note('Simulated ' + S.prefs.request + ' request recorded. No changes made.') : ''}${S.blocked.map((m) => soft('unblock:' + m, 'Unblock ' + seller(m).name)).join('')}`)}</div>`
   )
 }
 actions.unblock = (m) => {
@@ -3621,6 +3671,11 @@ document.addEventListener('change', (e) => {
   if (n === 'alertFilter') go('notifications?group=' + e.target.value)
   if (n?.startsWith('pref-') && S.user) {
     S.prefs[n.slice(5)] = e.target.checked
+    if (n === 'pref-history') {
+      if (!e.target.checked) delete S.recent
+      render()
+      $('[name=pref-history]')?.focus({preventScroll:true})
+    }
     persist()
     toast('Demo preference saved')
   }

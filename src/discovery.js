@@ -203,9 +203,46 @@ document.addEventListener('input', ({target}) => {
   target.form.querySelector('output').textContent = quantitySummary(prod(id), v, target.valueAsNumber, +target.max)
 })
 
+function hasStock(p) {
+  return p.options.some((_, v) => stock(p, v) > 0)
+}
+function relatedItems(items, label) {
+  const categories = new Set(items.map(p => p.c))
+  const excluded = new Set([...items, ...S.cart].map(p => p.id))
+  const matches = publicList().filter(p =>
+    categories.has(p.c) && !excluded.has(p.id) && !S.saved[p.id] && hasStock(p) &&
+    !S.blocked.includes(String(p.m)) && (S.area !== 0 || local(p.m)))
+  return matches.length ? head(label) + cards(matches.slice(0, 4)) : ''
+}
+
+function historyControl() {
+  return '<label class="row"><input type="checkbox" name="pref-history" ' +
+    (S.prefs.history ? 'checked' : '') + '> Remember recently viewed products in this tab</label>' +
+    '<small>Turning this off clears your viewing history. Saved items stay in your list.</small>'
+}
+function recent() {
+  const items = S.prefs.history ? (S.recent || []).map(prod).filter(visible) : []
+  return title('Recently viewed', 'account') +
+    box(historyControl() + (S.recent?.length ? soft('clearRecent', 'Clear history') : '')) +
+    (items.length ? cards(items) + relatedItems(items, 'More from recently viewed categories') :
+      empty('No recent products', 'Only available listings appear here.', btn('search', 'Browse products')))
+}
+actions.clearRecent = () => {
+  if (S.user) modal('Clear viewing history?', box('Your saved items will stay in place.' +
+    B('confirmClearRecent', 'Clear history') + soft('close', 'Go back')))
+}
+actions.confirmClearRecent = () => {
+  if (!S.user) return
+  delete S.recent
+  dlg.close()
+  render()
+}
+
 function product() {
   const p = prod(id)
   if (!visible(p)) return missing()
+  if (S.user && S.prefs.history && S.recent?.[0] !== p.id)
+    S.recent = [p.id, ...(S.recent || []).filter(i => i !== p.id)].slice(0, 12)
   const v = Math.max(0, p.options.indexOf(q.get('variant'))),
     s = stock(p, v),
     m = seller(p.m)
@@ -297,16 +334,19 @@ Object.assign(views, {
         `<div class="toolbar">${A('categories', 'All categories', 'link')}${subgroups[id].map((t) => A('search?cat=' + id + '&term=' + t, t, 'btn soft')).join('')}</div>` +
         head('Products', 'search?cat=' + id, 'Filter') +
         cards(publicList().filter((p) => p.c === +id)),
+  recent,
   saved: () => {
     const items = publicList().filter((p) => S.saved[p.id])
     return (
       title('Saved items') +
+      (Object.keys(S.saved).length > items.length ? note('Some saved products are no longer listed. They will reappear here if available again.') : '') +
       (items.length
         ? items
-            .filter((p) => !p.stock || p.price !== S.saved[p.id])
-            .map((p) => note(p.name + (!p.stock ? ' is sold out.' : ' has changed price.')))
-            .join('') + cards(items)
-        : empty(
+            .filter(p => !hasStock(p) || p.price !== S.saved[p.id])
+            .map(p => note(esc(p.name) + (!hasStock(p) ? ' is sold out.' :
+              ' · Saved at ' + price(S.saved[p.id]) + ' · Now ' + price(p.price))))
+            .join('') + cards(items) + relatedItems(items, 'More from saved categories')
+        : Object.keys(S.saved).length ? btn('search', 'Browse products') : empty(
             'Your saved list is empty',
             'Tap the heart on any product to find it here later.',
             btn('search', 'Explore products'),
