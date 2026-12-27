@@ -1,0 +1,30 @@
+# LocalMarket customer marketplace — review build 2
+
+Open **LocalMarket.html** directly in a modern browser. It contains the catalogue, scripts, font and photos. It runs offline without a server, network permissions, accounts or package installation. If your file viewer shows source or disables JavaScript, extract the ZIP and open the HTML from your files in Chrome or Edge. This repository is a standalone, mock-only review. Download the source ZIP or clone the repository and open LocalMarket.html; no server or installation required.
+
+## Start here
+
+1. Stay in the fictional Aloe Park area for ordering. Try another area to experience nationwide browse-only mode.
+2. Choose **Start a Bargain** and **Use R 5,000 example**. Choose **All-in** and **LocalRide**. Select **Review request**, continue as the demo shopper and review again. Post it. Two simulated shops propose different totals. Message a shop, accept its stated total or choose **Simulate exact match**. The first winning action starts a 60-minute reservation. Open checkout and simulate payment.
+3. For ordinary shopping, add the leather sofa and sneakers. Select LocalRide for the sofa, choose a sample ground-floor address and collect the shoes. Review both shops together. Prices and stock are checked again. One receipt links to two separate orders. Open one order and use **Preview fulfilment** to step through the merchant and carrier events.
+4. Use **Preview** in the header to trigger stock or price changes, unknown delivery, loading, errors, failed chat, declined or uncertain payments, and time jumps. After a chat failure, switch back to Normal before retrying. An unknown result needs a status check. A decline can be retried. The last-shop issue option preserves the payment and marks that order for review.
+5. Use **Preview → Reset all demo data** to start over. The default client uses session storage for fictional activity only. A browser blocking it gets an in-memory preview that resets on reload. Never type real personal, banking or contact details.
+
+## Files and rebuild
+
+- `src/template.html` supplies the page document. `src/style.css` contains layout tokens and responsive styles.
+- `src/domain.js` creates deterministic catalogue, merchants and session state. `src/shell.js` and `src/app.js` supply common UI, focus, routing and the scenario controls.
+- `src/discovery.js`, `src/bargain.js`, `src/commerce.js` and `src/private.js` implement the journeys. The mock rules run synchronously in one browser context. They are inspectable and editable.
+- `assets/` contains AI-generated illustrative product photography, the banner and subset DM Sans fonts with their OFL notice. Some products reuse catalogue images.
+- `docs/` has the two unchanged design inputs, the updated ledger, the adapter, the test report and design handoff. The current build brief supersedes earlier statements about awaiting prototype permission.
+- `evidence/index.html` is the offline screenshot viewer. The evidence directory also contains the latest logs. `tests/` holds reproducible test scripts.
+
+Run `python build.py` from this directory with Python 3.10+ after changing sources. Only the Python standard library is needed. Test instructions are in the test report. Independent review findings and reproducible checks are in docs/Independent-Review.md. Run CHROMIUM=/path/to/chromium node tests/independent.cjs to reproduce the additional browser checks.
+
+## Operational limits
+
+One shopper and a single tab represent the entire simulation. Reloading in the same tab normally preserves the state. No real identity control, merchant verification, transaction processing, dispatch, communication, location lookup, media upload, data deletion, hosting or background jobs occur. The provider and policy decisions in the blueprint still need separate validation. No existing project files are required.
+
+## Hosting and release
+
+GitHub source only; no deployment or real services. Cloudflare-only preview hosting if separately authorised. Never connect payment, messaging or real customer data to this prototype.
