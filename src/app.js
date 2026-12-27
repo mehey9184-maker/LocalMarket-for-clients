@@ -11,6 +11,31 @@ function go(r) {
   if (location.hash === '#' + r) render(true)
   else location.hash = r
 }
+// Only active startup or the explicit catalogue-loading simulation gets a blocking overlay.
+const cataloguePages = ['home', 'search', 'categories', 'category', 'shop', 'product']
+function syncLoader(catalogueLoading) {
+  const overlay = $('#lm-loader')
+  const wasDemo = overlay.dataset.mode === 'demo' && !overlay.hidden
+  clearTimeout(window.lmStartupWatchdog)
+  root.inert = catalogueLoading
+  $('.skip').inert = catalogueLoading
+  root.setAttribute('aria-busy', String(catalogueLoading))
+  document.body.classList.toggle('lm-blocking', catalogueLoading)
+  if (catalogueLoading) {
+    overlay.dataset.mode = 'demo'
+    $('#lm-loader-status').textContent = 'Loading products…'
+    $('#lm-loader-hint').textContent = 'Preview simulation — restore the catalogue when ready.'
+    $('#lm-loader-hint').hidden = false
+    $('#lm-loader-demo').hidden = false
+    $('#lm-loader-reload').hidden = true
+    overlay.hidden = false
+    if (!wasDemo) $('#lm-loader-demo').focus({ preventScroll: true })
+  } else {
+    overlay.hidden = true
+    overlay.dataset.mode = 'ready'
+    if (wasDemo) $('#main')?.focus({ preventScroll: true })
+  }
+}
 function render(fresh = false) {
   const path = location.hash.slice(1) || 'home'
   if (path !== route) {
@@ -30,20 +55,16 @@ function render(fresh = false) {
     : () => empty('Page unavailable', '', btn('home', 'Back home'))
   if (privatePages.includes(page) && !S.user) view = () => auth()
   if (
-    ['home', 'search', 'categories', 'category', 'shop', 'product'].includes(page) &&
+    cataloguePages.includes(page) &&
     ['error', 'loading', 'empty'].includes(S.scenario)
   ) {
     const s = S.scenario
-    view = () =>
-      empty(
-        s === 'error'
-          ? 'Catalogue couldn’t load'
-          : s === 'loading'
-            ? 'Loading products…'
-            : 'No items in this sample',
-        'Preview scenario',
-        B('retry', s === 'error' ? 'Retry' : 'Restore catalogue'),
-      )
+    // During loading the actual status and recovery control are in the full-screen overlay.
+    view = () => s === 'loading' ? '' : empty(
+      s === 'error' ? 'Catalogue couldn’t load' : 'No items in this sample',
+      'Preview scenario',
+      B('retry', s === 'error' ? 'Retry' : 'Restore catalogue'),
+    )
   }
   $('#view').innerHTML = view()
   if (!$('#view h1') && $('#view h2')) {
@@ -61,6 +82,7 @@ function render(fresh = false) {
     [...root.querySelectorAll('[data-do]')]
       .find((e) => e.dataset.do === active)
       ?.focus({ preventScroll: true })
+  syncLoader(cataloguePages.includes(page) && S.scenario === 'loading')
 }
 function lab() {
   modal(
@@ -83,7 +105,7 @@ ${field(
       'Catalogue & service',
       [
         ['normal', 'Normal'],
-        ['loading', 'Loading'],
+        ['loading', 'Loading · animated logo'],
         ['error', 'Load error'],
         ['empty', 'Empty catalogue'],
         ['quote', 'LocalRide quote unavailable'],

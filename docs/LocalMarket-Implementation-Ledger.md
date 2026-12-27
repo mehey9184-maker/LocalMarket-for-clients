@@ -1,6 +1,6 @@
 # LocalMarket customer app | Implementation ledger
 
-**Version 0.12** | 27 December 2026 | Isolated review build 3
+**Version 0.13** | 27 December 2026 | Isolated review build 4
 
 The founder's build brief authorises this local prototype. All 23 interface IDs have implementation and scoped local interaction evidence. VERIFIED LOCAL applies only to the checks named below. Founder design review and the outstanding acceptance work remain open. The prototype has no production authority, integration or deployment. The founder authorised publication of the tested source in mehey9184-maker/LocalMarket-for-clients. Hosting is Cloudflare-only if separately authorised; no deployment is part of this review.
 
@@ -172,3 +172,7 @@ src/private.js and shell.js. Ran node tests/run.cjs 6. First complete run passed
 ## Founder-approved brand update (27 December 2026)
 
 Founder chose the sparkle-eyed Market Smile logo after examining the reference-driven four-point gold eyes. The primary SVG and horizontal, monochrome, reverse and transparent PNG exports are in assets/brand/. The application header and favicon share a single vector source during build. The visible LocalMarket wordmark, colours and functional marketplace flows stay unchanged. The 4 new device-width brand checks and screenshots are in tests/brand.cjs and evidence/brand-*.png. Prior screenshot gallery documents earlier reviewed build 2; it has not been relabelled as the new logo. No changes to commerce, identity, delivery or real providers.
+
+## Branded loading experience (27 December 2026)
+
+LM-01 shared shell and LM-02–06 discovery loading states: founder requested a full-page loading logo with blinking eyes and alternating glances. Build now embeds the same approved SVG as a fixed, opaque startup overlay. The 2.8-second eye-only CSS loop closes, looks left, closes, looks right and returns to centre. No forced display duration, no external asset request. Native inert blocks the underlying shell while loading and clears when ready. Reduced-motion displays a static mark; failed bootstrap exposes a retry after 8 seconds. Existing catalogue-loading fixture now demonstrates the overlay explicitly and provides Restore catalogue; ordinary routes, checkout and unknown-payment recovery are not delayed. See docs/Loading-Experience.md and browser-captured evidence.

@@ -12,6 +12,9 @@ inline_mark=re.sub(r"<svg[^>]*>",'<svg width="37" height="40" viewBox="0 0 64 64
 inline_mark=re.sub(r"<title>.*?</title>","",inline_mark,count=1)
 favicon="data:image/svg+xml;base64,"+base64.b64encode(mark.encode()).decode()
 js=js.replace("BRAND_MARK_HERE",inline_mark)
-html=read("template.html").replace("BRAND_FAVICON_HERE",favicon).replace("STYLE_HERE",css).replace("JS_HERE","const media="+json.dumps(assets)+";\n"+js)
+loader_mark=re.sub(r"<svg[^>]*>",'<svg class="lm-loader-mark" width="144" height="144" viewBox="0 0 64 64" aria-hidden="true" focusable="false">',mark,count=1)
+loader_mark=re.sub(r"<title>.*?</title>","",loader_mark,count=1)
+loader_mark=loader_mark.replace('<g fill="#FFCE59">','<g class="lm-loader-eyes" fill="#FFCE59">',1)
+html=read("template.html").replace("LOADER_MARK_HERE",loader_mark).replace("BRAND_FAVICON_HERE",favicon).replace("STYLE_HERE",css).replace("JS_HERE","const media="+json.dumps(assets)+";\n"+js)
 (root/"LocalMarket.html").write_text(html)
 

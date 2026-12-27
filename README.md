@@ -1,4 +1,4 @@
-# LocalMarket customer marketplace — review build 3
+# LocalMarket customer marketplace — review build 4
 
 Open **LocalMarket.html** directly in a modern browser. It contains the catalogue, scripts, font and photos. It runs offline without a server, network permissions, accounts or package installation. If your file viewer shows source or disables JavaScript, extract the ZIP and open the HTML from your files in Chrome or Edge. This repository is a standalone, mock-only review. Download the source ZIP or clone the repository and open LocalMarket.html; no server or installation required.
 
@@ -8,7 +8,8 @@ Open **LocalMarket.html** directly in a modern browser. It contains the catalogu
 2. Choose **Start a Bargain** and **Use R 5,000 example**. Choose **All-in** and **LocalRide**. Select **Review request**, continue as the demo shopper and review again. Post it. Two simulated shops propose different totals. Message a shop, accept its stated total or choose **Simulate exact match**. The first winning action starts a 60-minute reservation. Open checkout and simulate payment.
 3. For ordinary shopping, add the leather sofa and sneakers. Select LocalRide for the sofa, choose a sample ground-floor address and collect the shoes. Review both shops together. Prices and stock are checked again. One receipt links to two separate orders. Open one order and use **Preview fulfilment** to step through the merchant and carrier events.
 4. Use **Preview** in the header to trigger stock or price changes, unknown delivery, loading, errors, failed chat, declined or uncertain payments, and time jumps. After a chat failure, switch back to Normal before retrying. An unknown result needs a status check. A decline can be retried. The last-shop issue option preserves the payment and marks that order for review.
-5. Use **Preview → Reset all demo data** to start over. The default client uses session storage for fictional activity only. A browser blocking it gets an in-memory preview that resets on reload. Never type real personal, banking or contact details.
+5. Use **Preview → Loading · animated logo → Apply simulation** to review the full-page loader. Select Restore catalogue to return. Real startup never waits for the full animation; reduced motion uses a still logo.
+6. Use **Preview → Reset all demo data** to start over. The default client uses session storage for fictional activity only. A browser blocking it gets an in-memory preview that resets on reload. Never type real personal, banking or contact details.
 
 ## Files and rebuild
 
@@ -28,3 +29,5 @@ One shopper and a single tab represent the entire simulation. Reloading in the s
 ## Hosting and release
 
 The founder approved the official sparkle-eyed logo. The assets are in [assets/brand](assets/brand/README.md); the header and offline favicon derive from the same SVG. The separate [Cloudflare review preview](https://review.localmarket-client-preview.pages.dev) is mock-only. No production or real services. Never connect payment, messaging or real customer data to this prototype.
+
+Animated loading design: [design and verification](docs/Loading-Experience.md), [actual browser-captured motion](evidence/LocalMarket-Loading-Motion.gif), and tests/loader.cjs.

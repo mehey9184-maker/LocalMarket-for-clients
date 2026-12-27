@@ -1,5 +1,28 @@
 <!doctype html><html lang="en-ZA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#ffffff">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>LocalMarket</title><link rel="icon" type="image/svg+xml" href="BRAND_FAVICON_HERE"><style>STYLE_HERE</style></head><body><a class="skip" href="#main">Skip to content</a><div id="root"></div><dialog aria-labelledby="modalTitle"></dialog><div id="toast" role="status"></div><noscript>Open this file in a browser with JavaScript enabled to try the marketplace.</noscript><script>"use strict";
+<title>LocalMarket</title><link rel="icon" type="image/svg+xml" href="BRAND_FAVICON_HERE"><style>STYLE_HERE</style></head><body class="lm-blocking"><section id="lm-loader" data-mode="startup" aria-label="LocalMarket loading screen">
+<div class="lm-loader-inner">
+LOADER_MARK_HERE
+<div class="lm-loader-brand" aria-hidden="true">LocalMarket</div>
+<p id="lm-loader-status" role="status" aria-live="polite">Opening LocalMarket…</p>
+<p id="lm-loader-hint" hidden></p>
+<button type="button" id="lm-loader-demo" class="btn soft" data-do="retry" hidden>Restore catalogue</button>
+<button type="button" id="lm-loader-reload" class="btn" hidden>Try again</button>
+</div></section>
+<a class="skip" href="#main" inert>Skip to content</a><div id="root" inert aria-busy="true"></div><dialog aria-labelledby="modalTitle"></dialog><div id="toast" role="status"></div><noscript><style>#lm-loader{display:none!important}body.lm-blocking{overflow:auto!important}</style>Open this file in a browser with JavaScript enabled to try the marketplace.</noscript>
+<script>
+/* A failed bootstrap must not leave a permanent branded overlay. */
+window.lmStartupWatchdog = setTimeout(function () {
+  var overlay=document.getElementById('lm-loader');
+  if (overlay.hidden || overlay.dataset.mode !== 'startup') return;
+  overlay.dataset.mode='startup-error';
+  document.getElementById('lm-loader-status').textContent='LocalMarket couldn’t start.';
+  var hint=document.getElementById('lm-loader-hint');
+  hint.textContent='Try again to reopen the marketplace.'; hint.hidden=false;
+  document.getElementById('lm-loader-reload').hidden=false;
+  document.getElementById('lm-loader-reload').focus();
+}, 8000);
+document.getElementById('lm-loader-reload').addEventListener('click',function(){location.reload()});
+</script><script>"use strict";
 JS_HERE
 </script></body></html>

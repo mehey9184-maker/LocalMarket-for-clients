@@ -1199,3 +1199,40 @@ label input[type='checkbox'] {
     bottom: 153px;
   }
 }
+
+/* Branded loader. Animate only the sparkle eyes; the approved geometry stays intact. */
+body.lm-blocking { overflow:hidden; }
+#lm-loader {
+  position:fixed; inset:0; z-index:1000; display:grid; place-items:center;
+  background:#f7faf7; color:var(--ink); padding:24px; overflow:auto;
+  overscroll-behavior:contain;
+}
+#lm-loader[hidden], #lm-loader [hidden] { display:none !important; }
+.lm-loader-inner {
+  width:min(100%, 400px); min-height:min(280px, 100%);
+  display:flex; align-items:center; justify-content:center; flex-direction:column;
+  text-align:center; gap:12px;
+}
+.lm-loader-mark { width:144px; height:144px; max-width:60vw; max-height:38vh; }
+.lm-loader-brand { color:var(--green); font-size:32px; font-weight:700; letter-spacing:-1.3px; line-height:1.15; }
+#lm-loader-status { margin:8px 0 0; color:var(--ink); font-size:16px; font-weight:700; }
+#lm-loader-hint { color:var(--muted); font-size:14px; margin:0; max-width:270px; }
+#lm-loader-demo, #lm-loader-reload { margin-top:12px; min-height:44px; }
+.lm-loader-eyes {
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:lm-look-around 2800ms ease-in-out infinite;
+}
+@keyframes lm-look-around {
+  0%, 8% {transform:translateX(0) scaleY(1)}
+  12% {transform:translateX(0) scaleY(.12)}
+  18%, 34% {transform:translateX(-4px) scaleY(1)}
+  39% {transform:translateX(-4px) scaleY(.12)}
+  46%, 64% {transform:translateX(4px) scaleY(1)}
+  70% {transform:translateX(4px) scaleY(.12)}
+  77%, 100% {transform:translateX(0) scaleY(1)}
+}
+#lm-loader[data-mode="startup-error"] .lm-loader-eyes { animation:none; }
+@media (prefers-reduced-motion: reduce) {
+  .lm-loader-eyes {animation:none !important; transform:none;}
+}
