@@ -1,0 +1,185 @@
+const publicList = () => S.products.filter(visible)
+const subgroups = [
+  ['Sofa', 'Cupboard', 'Bed', 'Chair'],
+  ['Sneakers', 'Jacket', 'Tote'],
+  ['Fridge'],
+  ['Headphones', 'Phone'],
+  ['Drill'],
+  ['Monstera'],
+]
+const opts = (list, label) => [['', label], ...list.map((x, i) => [i, x])]
+function filters() {
+  return field(
+    'filters',
+    'filters',
+    select('cat', 'Category', opts(cats, 'All categories'), q.get('cat')) +
+      select('area', 'Shop area', opts(areas.slice(0, 3), 'Nationwide'), q.get('area')) +
+      select('state', 'Condition', opts(['New', 'Second-hand'], 'Any condition'), q.get('state')) +
+      select(
+        'availability',
+        'Availability',
+        opts(['In stock', 'Collection here', 'LocalRide here'], 'All listings'),
+        q.get('availability'),
+      ) +
+      txt('max', 'Max price (R)', q.get('max'), 'type="number" min="0" step=".01" max="9999999"') +
+      select('sort', 'Sort by', ['Relevance', 'Lowest price', 'Highest price'], q.get('sort')) +
+      sub('Apply filters') +
+      A('search', 'Clear all', 'link'),
+  )
+}
+function search() {
+  const term = (q.get('term') || '').toLowerCase(),
+    shopsOnly = q.get('type') === 'shops',
+    avail = q.get('availability')
+  const matches = (k, v) => !q.get(k) || q.get(k) === String(v)
+  let products = publicList().filter(
+    (p) =>
+      term
+        .split(/\s+/)
+        .every((word) =>
+          (p.name + ' ' + cats[p.c] + ' ' + p.desc + ' ' + seller(p.m).name)
+            .toLowerCase()
+            .includes(word),
+        ) &&
+      matches('cat', p.c) &&
+      matches('area', seller(p.m).area) &&
+      matches('state', +p.used) &&
+      (!q.get('max') || p.price <= cents(q.get('max'))) &&
+      (!avail ||
+        (p.stock > 0 && (avail === '0' || (local(p.m) && (avail === '1' || S.scenario !== 'quote'))))),
+  )
+  const sort = q.get('sort')
+  products.sort((a, b) =>
+    sort === '1'
+      ? a.price - b.price
+      : sort === '2'
+        ? b.price - a.price
+        : Number(b.name.toLowerCase().includes(term)) - Number(a.name.toLowerCase().includes(term)),
+  )
+  const list = [...new Set(products.map((p) => seller(p.m)))]
+  const tab = (k, t) => {
+    const u = new URLSearchParams(q)
+    u.set('type', k)
+    return A('search?' + u, t, 'btn ' + (shopsOnly === (k === 'shops') ? '' : 'soft'))
+  }
+  return (
+    title(term ? 'Results for “' + esc(q.get('term')) + '”' : 'Browse the marketplace') +
+    `<div class="rail"><aside class="box stack"><h3>Filters</h3>${filters()}</aside><div class="stack"><div class="toolbar">${tab('products', 'Products (' + products.length + ')')}${tab('shops', 'Shops (' + list.length + ')')}${B('filters', ic('settings', 17) + ' Filters', 'btn soft filters')}</div>${!products.length ? empty('Nothing matches yet', 'Try a broader search or clear your filters.', btn('search', 'Clear all')) : shopsOnly ? shopsGrid(list) : cards(products)}</div></div>`
+  )
+}
+forms.filters = (d) => {
+  const u = new URLSearchParams(q)
+  for (const [k, v] of Object.entries(d)) v ? u.set(k, v) : u.delete(k)
+  go('search?' + u)
+}
+actions.filters = () => modal('Filters', filters().replace('id="filters"', 'id="dialogFilters"'))
+const missing = () =>
+  empty(
+    'This item is unavailable',
+    'It may be private, expired or no longer listed.',
+    btn('home', 'Back to home'),
+  )
+function product() {
+  const p = prod(id)
+  if (!visible(p)) return missing()
+  const v = Math.max(0, p.options.indexOf(q.get('variant'))),
+    s = stock(p, v),
+    m = seller(p.m)
+  return `<div class="row title">${B('back:home', ic('back'), 'icon', 'aria-label="Back"')}${A('category/' + p.c, cats[p.c], 'link')}</div><div class="detail"><div style="position:relative">${B('zoom:' + id, photo(p, 'gallery'), 'wide', 'aria-label="Enlarge product photo"')}${saveBtn(p)}</div>
+ <div class="stack"><div>${pill(condition(p))}</div><h1>${esc(p.name)}</h1><strong class="money mob">${price(unit(p, v))}</strong>${A('shop/' + p.m, ic('store') + m.name + ' · ' + areas[m.area], 'link')}<p>${p.desc}</p><b>Packed size and weight</b><p>${p.size}</p>
+ <details><summary>Condition, returns & reviews</summary><p>${p.used ? 'Second-hand scope checked in the demo. See wear above. ' : ''}No additional warranty listed. Ask the shop for details. Request a return from your order for review.</p><p>No verified reviews yet.</p></details>
+ ${soft('chat:' + p.m + ':product/' + p.id, ic('messages') + ' Ask the shop')}</div>
+ ${box(`<strong class="money dt">${price(unit(p, v))}</strong><span>${s ? s + ' in stock' : 'Sold out'}</span>${p.options.length > 1 ? select('variant', 'Size', p.options, v) : ''}
+ <p>${local(p.m) ? 'Collection or LocalRide · Delivery quoted at checkout. ' + (p.large ? 'Bulky item, vehicle check required.' : '') : 'Browse only in your area.'}</p><small>Preparation time to be confirmed</small>
+ ${s && local(p.m) ? field('add', 'add', txt('qty', 'Quantity', 1, `type="number" required min="1" max="${s}"`) + `<div class="buybar"><div class="mob stack"><b>${price(unit(p, v))}</b><small>${p.options.length > 1 ? p.options[v] + ' · ' : ''}Per item</small></div>${sub('Add to cart')}</div>`) : !local(p.m) ? soft('area', 'Choose area') : note(p.options.length > 1 ? 'This size is sold out. Choose another size or browse similar products.' : 'This item is sold out. Browse similar products.', true) + A('category/' + p.c, 'Browse similar products', 'btn soft wide')}${A('new?item=' + p.id + '&v=' + v, 'Start a Bargain', 'btn soft wide')}`)}</div>`
+}
+document.addEventListener('change', (e) => {
+  if (e.target.name !== 'variant') return
+  const top = scrollY
+  const r = 'product/' + id + '?variant=' + encodeURIComponent(prod(id).options[e.target.value])
+  history.replaceState(null, '', '#' + r)
+  scrolls[r] = top
+  const oldPrevious = previous
+  render()
+  previous = oldPrevious
+  $('[name=variant]').focus({ preventScroll: true })
+})
+function addLine(i, v, qty) {
+  const p = prod(i),
+    line = S.cart.find((x) => x.id === i && x.v === v)
+  if (
+    (S.hold && !S.hold.rid) ||
+    !visible(p) ||
+    !local(p.m) ||
+    !Number.isInteger(qty) ||
+    qty < 1 ||
+    qty + (line?.qty || 0) > stock(p, v)
+  )
+    return false
+  if (line) {
+    if (line.amount !== unit(p, v)) return false
+    line.qty += qty
+  } else S.cart.push({ id: i, v, qty, amount: unit(p, v), m: p.m })
+  return true
+}
+forms.add = (d, f) => {
+  if (S.hold && !S.hold.rid)
+    return modal(
+      'Checkout in progress',
+      box('Release your existing checkout hold to add items.' + btn('checkout', 'View checkout')),
+    )
+  if (!addLine(+id, Number($('[name=variant]')?.value || 0), +d.qty))
+    return toast('Check current stock and price in your cart.')
+  render()
+  modal(
+    'Added to cart',
+    `<div class="stack">${pair(esc(prod(id).name), '× ' + d.qty)}${btn('cart', 'View cart')}${soft('close', 'Keep shopping')}</div>`,
+  )
+}
+actions.zoom = (i) => modal('Product photo', photo(prod(i), 'gallery'))
+function shop() {
+  const m = seller(id)
+  if (!m?.active) return missing()
+  const list = publicList().filter((p) => p.m === m.id)
+  return (
+    title(m.name) +
+    box(
+      `<div class="between"><h2>${m.type}</h2>${pill(areas[m.area])}</div><p>Collection hours · Mon–Fri 09:00–17:00 SAST. Wait for a ready notice.</p><details><summary>Demo verification & shop policies</summary><p>Identity, trading and payout checks simulated for ${m.used ? 'new and second-hand' : 'new'} goods. Product authenticity is separate. Ask about warranty before buying. Use order help for returns.</p></details><div class="row">${B('chat:' + id + ':shop/' + id, 'Message shop')}${A('support?shop=' + id, 'Report shop', 'link')}</div>`,
+    ) +
+    head('Shop products') +
+    cards(list)
+  )
+}
+Object.assign(views, {
+  product,
+  shop,
+  search,
+  categories: () =>
+    title('Categories') +
+    `<div class="pairgrid">${cats.map((c, i) => A('category/' + i, ic('c' + i, 32) + `<h2>${c}</h2><small>${publicList().filter((p) => p.c === i).length} products</small>`, 'box stack')).join('')}</div>` +
+    head('Explore the catalogue', 'search') +
+    cards(publicList().slice(0, 4)),
+  category: () =>
+    !Array.isArray(subgroups[id])
+      ? missing()
+      : title(cats[id], 'categories') +
+        `<div class="toolbar">${A('categories', 'All categories', 'link')}${subgroups[id].map((t) => A('search?cat=' + id + '&term=' + t, t, 'btn soft')).join('')}</div>` +
+        head('Products', 'search?cat=' + id, 'Filter') +
+        cards(publicList().filter((p) => p.c === +id)),
+  saved: () => {
+    const items = publicList().filter((p) => S.saved[p.id])
+    return (
+      title('Saved items') +
+      (items.length
+        ? items
+            .filter((p) => !p.stock || p.price !== S.saved[p.id])
+            .map((p) => note(p.name + (!p.stock ? ' is sold out.' : ' has changed price.')))
+            .join('') + cards(items)
+        : empty(
+            'Your saved list is empty',
+            'Tap the heart on any product to find it here later.',
+            btn('search', 'Explore products'),
+          ))
+    )
+  },
+})

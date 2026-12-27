@@ -1,0 +1,223 @@
+const views = { home },
+  actions = {},
+  forms = {}
+let scrolls = {}
+const privatePages =
+  'request offer messages thread checkout fulfilment confirmation orders order notifications settings'.split(
+    ' ',
+  )
+function go(r) {
+  if (dlg.open) dlg.close()
+  if (location.hash === '#' + r) render(true)
+  else location.hash = r
+}
+function render(fresh = false) {
+  const path = location.hash.slice(1) || 'home'
+  if (path !== route) {
+    previous = route
+    scrolls[route] = scrollY
+    route = path
+    fresh = true
+    dlg.close()
+  }
+  ;[page, id, extra] = route.split('?')[0].split('/')
+  q = new URLSearchParams(route.split('?')[1])
+  tick()
+  const active = document.activeElement?.dataset?.do
+  root.innerHTML = shell()
+  let view = Object.hasOwn(views, page)
+    ? views[page]
+    : () => empty('Page unavailable', '', btn('home', 'Back home'))
+  if (privatePages.includes(page) && !S.user) view = () => auth()
+  if (
+    ['home', 'search', 'categories', 'category', 'shop', 'product'].includes(page) &&
+    ['error', 'loading', 'empty'].includes(S.scenario)
+  ) {
+    const s = S.scenario
+    view = () =>
+      empty(
+        s === 'error'
+          ? 'Catalogue couldn’t load'
+          : s === 'loading'
+            ? 'Loading products…'
+            : 'No items in this sample',
+        'Preview scenario',
+        B('retry', s === 'error' ? 'Retry' : 'Restore catalogue'),
+      )
+  }
+  $('#view').innerHTML = view()
+  if (!$('#view h1') && $('#view h2')) {
+    let heading = $('#view h2')
+    heading.setAttribute('role', 'heading')
+    heading.setAttribute('aria-level', '1')
+  }
+  document.title =
+    ($('#view h1')?.textContent || $('#view h2')?.textContent || 'Shop') + ' · LocalMarket'
+  persist()
+  if (fresh) {
+    if (previous) $('#main').focus({ preventScroll: true })
+    scrollTo(0, scrolls[route] || 0)
+  } else if (active)
+    [...root.querySelectorAll('[data-do]')]
+      .find((e) => e.dataset.do === active)
+      ?.focus({ preventScroll: true })
+}
+function lab() {
+  modal(
+    'Preview controls',
+    `<div class="stack"><p>Fictional data in this tab. Use sample details only. No messages or money leave this device.</p>
+${field(
+  'sim',
+  'sim',
+  select(
+    'network',
+    'Connection',
+    [
+      ['online', 'Online'],
+      ['offline', 'Offline'],
+    ],
+    S.network,
+  ) +
+    select(
+      'scenario',
+      'Catalogue & service',
+      [
+        ['normal', 'Normal'],
+        ['loading', 'Loading'],
+        ['error', 'Load error'],
+        ['empty', 'Empty catalogue'],
+        ['quote', 'LocalRide quote unavailable'],
+        ['chat', 'Chat send failure'],
+      ],
+      S.scenario,
+    ) +
+    select(
+      'payMode',
+      'Next payment',
+      [
+        ['success', 'Success'],
+        ['fail', 'Declined'],
+        ['unknown', 'Unknown result'],
+        ['partial', 'Paid · last shop needs review'],
+      ],
+      S.payMode,
+    ) +
+    sub('Apply simulation'),
+)}
+<div class="row">${[16, 61, 1441].map((n) => soft('clock:' + n, n > 1000 ? '+24 hours 1 min' : '+' + n + ' min')).join('')}</div>
+${S.cart.length ? soft('lose', 'Last cart item sells out') + soft('raise', 'Raise last item price by R 10') : ''}${B('reset', 'Reset all demo data', 'link danger')}</div>`,
+  )
+}
+Object.assign(actions, {
+  area: () =>
+    modal(
+      'Choose your area',
+      `<div class="stack"><p>Browse across South Africa. Only Aloe Park has ordering in this fictional preview.</p>${areas.map((a, i) => B('loc:' + i, a + (S.area === i ? ' ' + ic('check') : ''), 'btn soft wide')).join('')}</div>`,
+    ),
+  loc: (i) => {
+    S.area = +i
+    dlg.close()
+    render()
+    toast(areas[i])
+  },
+  lab,
+  close: () => dlg.close(),
+  back: (r) => (previous && history.length > 1 ? history.back() : go(r || 'home')),
+  retry: () => {
+    S.scenario = 'normal'
+    render()
+  },
+  online: () => {
+    S.network = 'online'
+    render()
+  },
+  clock: (n) => {
+    S.offset += Number(n) * min
+    dlg.close()
+    render()
+    toast('Demo time advanced')
+  },
+  reset: () =>
+    modal(
+      'Reset this preview?',
+      box(
+        'This clears all demo activity in this tab.' +
+          B('clear', 'Reset preview') +
+          soft('close', 'Go back'),
+      ),
+    ),
+  clear: () => {
+    S = seed()
+    scrolls = {}
+    persist()
+    location.replace(location.href.split('#')[0] + '#home')
+    location.reload()
+  },
+  save: (n) => {
+    const p = prod(n)
+    if (!visible(p)) return
+    if (S.saved[n]) delete S.saved[n]
+    else S.saved[n] = p.price
+    render()
+    toast(S.saved[n] ? 'Saved to favourites' : 'Removed from saved')
+  },
+  raise: () => {
+    prod(S.cart.at(-1).id).price += 1000
+    dlg.close()
+    render()
+  },
+  lose: () => {
+    let p = prod(S.cart.at(-1).id)
+    p.stock = 0
+    p.counts = {}
+    dlg.close()
+    render()
+  },
+})
+forms.sim = (d) => {
+  Object.assign(S, d)
+  dlg.close()
+  render()
+}
+forms.search = (d) =>
+  go('search?' + new URLSearchParams({ term: d.term.trim(), type: q.get('type') || 'products' }))
+document.addEventListener('click', (e) => {
+  if (e.target === dlg) {
+    const r = dlg.getBoundingClientRect()
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
+      dlg.close()
+  }
+  const a = e.target.closest('a')
+  if (a && a.hash === '#' + route) {
+    e.preventDefault()
+    dlg.close()
+    scrollTo(0, 0)
+    $('#main').focus({ preventScroll: true })
+    return
+  }
+  if (a?.classList.contains('skip')) {
+    e.preventDefault()
+    $('#main').focus()
+    return
+  }
+  const b = e.target.closest('[data-do]')
+  if (!b || b.disabled) return
+  const [k, ...args] = b.dataset.do.split(':')
+  if (Object.hasOwn(actions, k)) {
+    actions[k](...args)
+    persist()
+  }
+})
+document.addEventListener('submit', (e) => {
+  e.preventDefault()
+  const f = e.target,
+    d = Object.fromEntries(new FormData(f)),
+    k = f.dataset.form
+  if (Object.hasOwn(forms, k)) {
+    forms[k](d, f)
+    persist()
+  }
+})
+window.addEventListener('hashchange', () => render(true))
+history.scrollRestoration = 'manual'
+window.addEventListener('load', () => render(true))

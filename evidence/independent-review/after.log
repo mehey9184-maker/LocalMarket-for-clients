@@ -1,0 +1,29 @@
+320 PASS Sold-out variant recovery
+320 PASS Browse-only guard
+320 PASS Exact reservation not paid
+320 PASS Expired unknown-payment reservation clarity
+320 PASS Payment reconciliation once
+320 PASS Fulfilment options and no buyer card fee
+320 PASS Multi-order receipt
+390 PASS Sold-out variant recovery
+390 PASS Browse-only guard
+390 PASS Exact reservation not paid
+390 PASS Expired unknown-payment reservation clarity
+390 PASS Payment reconciliation once
+390 PASS Fulfilment options and no buyer card fee
+390 PASS Multi-order receipt
+768 PASS Sold-out variant recovery
+768 PASS Browse-only guard
+768 PASS Exact reservation not paid
+768 PASS Expired unknown-payment reservation clarity
+768 PASS Payment reconciliation once
+768 PASS Fulfilment options and no buyer card fee
+768 PASS Multi-order receipt
+1440 PASS Sold-out variant recovery
+1440 PASS Browse-only guard
+1440 PASS Exact reservation not paid
+1440 PASS Expired unknown-payment reservation clarity
+1440 PASS Payment reconciliation once
+1440 PASS Fulfilment options and no buyer card fee
+1440 PASS Multi-order receipt
+Independent failures 0

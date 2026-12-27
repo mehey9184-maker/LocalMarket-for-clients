@@ -1,0 +1,173 @@
+320 FAIL Sold-out variant recovery Local sold-out variant incorrectly offers change-area action
+
+1 !== 0
+
+320 PASS Browse-only guard
+320 PASS Exact reservation not paid
+320 FAIL Expired unknown-payment reservation clarity The input did not match the regular expression /Payment result unknown|Payment status unknown|Payment under review/. Input:
+
+'Bargain #103\n' +
+  'reserved\n' +
+  'Fridge × 1\n' +
+  'Either · Exact\n' +
+  'Cupboard × 1\n' +
+  'Either · Exact\n' +
+  'Double bed × 1\n' +
+  'Either · Exact\n' +
+  'All-in budget\n' +
+  'R 5,000.00\n' +
+  'Aloe Park · LocalRide · Ground floor\n' +
+  'Reserved for you\n' +
+  'Ubuntu Homeworks · Aloe Park\n' +
+  'Exact match\n' +
+  'Fridge × 1 · New\n' +
+  'R 1,550.00\n' +
+  'Cupboard × 1 · New\n' +
+  'R 1,550.00\n' +
+  'Double bed × 1 · New\n' +
+  'R 1,550.00\n' +
+  'Goods\n' +
+  'R 4,650.00\n' +
+  'LocalRide · ground floor\n' +
+  'R 350.00\n' +
+  'Total\n' +
+  'R 5,000.00\n' +
+  'Within all-in budget\n' +
+  'Pay by 27 Dec, 20:49 SAST\n' +
+  '0m 00s\n' +
+  'Review checkout\n' +
+  'Cancel reservation'
+
+320 PASS Payment reconciliation once
+320 PASS Fulfilment options and no buyer card fee
+320 PASS Multi-order receipt
+390 FAIL Sold-out variant recovery Local sold-out variant incorrectly offers change-area action
+
+1 !== 0
+
+390 PASS Browse-only guard
+390 PASS Exact reservation not paid
+390 FAIL Expired unknown-payment reservation clarity The input did not match the regular expression /Payment result unknown|Payment status unknown|Payment under review/. Input:
+
+'Bargain #103\n' +
+  'reserved\n' +
+  'Fridge × 1\n' +
+  'Either · Exact\n' +
+  'Cupboard × 1\n' +
+  'Either · Exact\n' +
+  'Double bed × 1\n' +
+  'Either · Exact\n' +
+  'All-in budget\n' +
+  'R 5,000.00\n' +
+  'Aloe Park · LocalRide · Ground floor\n' +
+  'Reserved for you\n' +
+  'Ubuntu Homeworks · Aloe Park\n' +
+  'Exact match\n' +
+  'Fridge × 1 · New\n' +
+  'R 1,550.00\n' +
+  'Cupboard × 1 · New\n' +
+  'R 1,550.00\n' +
+  'Double bed × 1 · New\n' +
+  'R 1,550.00\n' +
+  'Goods\n' +
+  'R 4,650.00\n' +
+  'LocalRide · ground floor\n' +
+  'R 350.00\n' +
+  'Total\n' +
+  'R 5,000.00\n' +
+  'Within all-in budget\n' +
+  'Pay by 27 Dec, 20:49 SAST\n' +
+  '0m 00s\n' +
+  'Review checkout\n' +
+  'Cancel reservation'
+
+390 PASS Payment reconciliation once
+390 PASS Fulfilment options and no buyer card fee
+390 PASS Multi-order receipt
+768 FAIL Sold-out variant recovery Local sold-out variant incorrectly offers change-area action
+
+1 !== 0
+
+768 PASS Browse-only guard
+768 PASS Exact reservation not paid
+768 FAIL Expired unknown-payment reservation clarity The input did not match the regular expression /Payment result unknown|Payment status unknown|Payment under review/. Input:
+
+'Bargain #103\n' +
+  'reserved\n' +
+  'Fridge × 1\n' +
+  'Either · Exact\n' +
+  'Cupboard × 1\n' +
+  'Either · Exact\n' +
+  'Double bed × 1\n' +
+  'Either · Exact\n' +
+  'All-in budget\n' +
+  'R 5,000.00\n' +
+  'Aloe Park · LocalRide · Ground floor\n' +
+  'Reserved for you\n' +
+  'Ubuntu Homeworks · Aloe Park\n' +
+  'Exact match\n' +
+  'Fridge × 1 · New\n' +
+  'R 1,550.00\n' +
+  'Cupboard × 1 · New\n' +
+  'R 1,550.00\n' +
+  'Double bed × 1 · New\n' +
+  'R 1,550.00\n' +
+  'Goods\n' +
+  'R 4,650.00\n' +
+  'LocalRide · ground floor\n' +
+  'R 350.00\n' +
+  'Total\n' +
+  'R 5,000.00\n' +
+  'Within all-in budget\n' +
+  'Pay by 27 Dec, 20:49 SAST\n' +
+  '0m 00s\n' +
+  'Review checkout\n' +
+  'Cancel reservation'
+
+768 PASS Payment reconciliation once
+768 PASS Fulfilment options and no buyer card fee
+768 PASS Multi-order receipt
+1440 FAIL Sold-out variant recovery Local sold-out variant incorrectly offers change-area action
+
+1 !== 0
+
+1440 PASS Browse-only guard
+1440 PASS Exact reservation not paid
+1440 FAIL Expired unknown-payment reservation clarity The input did not match the regular expression /Payment result unknown|Payment status unknown|Payment under review/. Input:
+
+'Bargain #103\n' +
+  'reserved\n' +
+  'Fridge × 1\n' +
+  'Either · Exact\n' +
+  'Cupboard × 1\n' +
+  'Either · Exact\n' +
+  'Double bed × 1\n' +
+  'Either · Exact\n' +
+  'All-in budget\n' +
+  'R 5,000.00\n' +
+  'Aloe Park · LocalRide · Ground floor\n' +
+  'Reserved for you\n' +
+  'Ubuntu Homeworks · Aloe Park\n' +
+  'Exact match\n' +
+  'Fridge × 1 · New\n' +
+  'R 1,550.00\n' +
+  'Cupboard × 1 · New\n' +
+  'R 1,550.00\n' +
+  'Double bed × 1 · New\n' +
+  'R 1,550.00\n' +
+  'Goods\n' +
+  'R 4,650.00\n' +
+  'LocalRide · ground floor\n' +
+  'R 350.00\n' +
+  'Total\n' +
+  'R 5,000.00\n' +
+  'Within all-in budget\n' +
+  'Pay by 27 Dec, 20:49 SAST\n' +
+  '0m 00s\n' +
+  'Review checkout\n' +
+  'Cancel reservation'
+
+1440 PASS Payment reconciliation once
+1440 PASS Fulfilment options and no buyer card fee
+1440 PASS Multi-order receipt
+Independent failures 8

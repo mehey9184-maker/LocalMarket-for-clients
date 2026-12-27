@@ -1,0 +1,375 @@
+const canWrite = () => S.user && online()
+function auth() {
+  return (
+    title('Your demo account') +
+    `<div class="narrow">${box(`<h2>Continue as Naledi</h2><p>This preview uses one fictional shopper with a simulated verified email. No login details needed.</p>${B('signin', 'Sign in to demo')}${A('home', 'Keep browsing', 'link')}`)}</div>`
+  )
+}
+const nextAuth = (r) => 'auth?next=' + encodeURIComponent(r)
+actions.signin = () => {
+  if (!online()) return toast('Reconnect to sign in.')
+  S.user = true
+  const next = q.get('next') || route
+  if (next.startsWith('talk/')) {
+    const [, m, ...context] = next.split('/')
+    actions.chat(m, context.join('/'))
+    return
+  }
+  go(page === 'auth' && !q.get('next') ? 'account' : next)
+}
+const threadOf = (i) => S.threads.find((t) => t.id === i && t.owner === 'naledi')
+function contextName(ctx) {
+  const [type, i] = ctx.split('/')
+  return type === 'product'
+    ? prod(i)?.name
+    : type === 'request'
+      ? 'Bargain #' + i
+      : type === 'order'
+        ? 'Order #' + i
+        : 'Storefront'
+}
+actions.chat = (m, context) => {
+  if (!S.user) return go(nextAuth('talk/' + m + '/' + context))
+  if (!online() || !eligible(m) || S.blocked.includes(m))
+    return toast('Messaging unavailable. Check connection or blocked shops.')
+  let t = S.threads.find((t) => t.m === m && t.context === context && t.owner === 'naledi')
+  if (!t) {
+    t = { id: uid(), m, context, owner: 'naledi', messages: [] }
+    S.threads.unshift(t)
+  }
+  go('thread/' + t.id)
+}
+function messages() {
+  return (
+    title('Inbox') +
+    `<div class="narrow stack">${
+      S.threads
+        .filter((t) => threadOf(t.id))
+        .map((t) =>
+          A(
+            'thread/' + t.id,
+            pair(seller(t.m).name, t.unread ? 'Unread' : '') +
+              `<p>${esc(contextName(t.context))}</p><small>${esc(t.messages.at(-1)?.text || 'Start a conversation')}</small>`,
+            'box stack',
+          ),
+        )
+        .join('') ||
+      empty(
+        'No messages yet',
+        'Ask a shop a question from any product.',
+        btn('search', 'Browse products'),
+      )
+    }</div>`
+  )
+}
+function thread() {
+  const t = threadOf(id)
+  if (!t) return missing()
+  t.unread = false
+  const blocked = S.blocked.includes(t.m),
+    r = t.context.startsWith('request/') && req(t.context.split('/')[1]),
+    o = r && r.offers.filter((x) => x.m === +t.m).at(-1)
+  return (
+    title(seller(t.m).name, 'messages') +
+    `<div class="narrow stack">${box(pair(A(t.context, esc(contextName(t.context)) + ' →', 'link'), B('block:' + id, blocked ? 'Unblock' : 'Block', 'link danger')) + `<small>Private demo chat. Use fictional messages only. No payment by chat. ${A('support?thread=' + id, 'Report conversation', 'link')}</small>`)}
+ ${o ? box(pair('Counteroffer · ' + o.status, price(o.goods + o.fee)) + A('offer/' + r.id + '/' + o.id, 'View terms', 'link')) : ''}
+ <div class="stack" role="log">${t.messages.map((x) => `<div class="bubble ${x.mine ? 'mine' : ''}">${esc(x.text)}<small>${x.status} · ${when(x.at)}</small>${x.status === 'Failed' ? B('resend:' + id + ':' + x.id, 'Retry', 'link') : ''}</div>`).join('') || '<p>Ask about condition, stock or collection.</p>'}</div>
+ ${blocked ? note('Shop blocked.') : field('send', 'send', txt('msg', 'Message', '', 'autocomplete="off" maxlength="300" required placeholder="Ask about this item…"') + sub('Send message'))}</div>`
+  )
+}
+function deliver(t, x) {
+  if (!x || x.status !== 'Failed' || !canWrite() || S.blocked.includes(t.m))
+    return toast('Reconnect or unblock the shop before sending.')
+  x.status = 'Sending'
+  persist()
+  render()
+  setTimeout(() => {
+    if (threadOf(t.id) !== t) return
+    if (!canWrite() || S.blocked.includes(t.m) || S.scenario === 'chat') x.status = 'Failed'
+    else {
+      x.status = 'Sent'
+      t.messages.push({
+        id: uid(),
+        mine: false,
+        status: 'Simulated reply',
+        at: now(),
+        text: t.context.startsWith('request/')
+          ? 'Please review the full offer above. Changes need a new offer.'
+          : 'Thanks for asking. Please check the listing for condition and checkout for current availability.',
+      })
+      t.unread = route !== 'thread/' + t.id
+      notify('New shop reply', 'thread/' + t.id, 'Message')
+    }
+    persist()
+    if (route === 'thread/' + t.id) {
+      let v = $('[name=msg]')?.value
+      render()
+      if (v && $('[name=msg]')) $('[name=msg]').value = v
+    }
+  }, 420)
+}
+forms.send = (d) => {
+  const t = threadOf(id),
+    text = d.msg.trim()
+  if (!online() || !t || !S.user) return toast('Reconnect to send.')
+  if (!text || /https?:|www\.|@|\d(?:[\s-]*\d){6}|whats\s*app|pay me/i.test(text))
+    return toast('Keep chat in the app. Omit contact and payment details.')
+  let x = { id: uid(), text, status: 'Failed', mine: true, at: now() }
+  t.messages.push(x)
+  deliver(t, x)
+}
+actions.resend = (i, k) => {
+  const t = threadOf(i)
+  deliver(t, byId(t.messages, k))
+}
+actions.block = (i) => {
+  const m = threadOf(i).m
+  S.blocked = S.blocked.includes(m) ? S.blocked.filter((x) => x !== m) : [...S.blocked, m]
+  render()
+}
+for (const t of S.threads) for (const x of t.messages) if (x.status === 'Sending') x.status = 'Failed'
+Object.assign(views, { auth, messages, thread })
+const steps = (o) =>
+  o.ride
+    ? [
+        'Awaiting merchant acceptance',
+        'Order accepted',
+        'Preparing goods',
+        'Ready for dispatch',
+        'LocalRide assigned',
+        'Collected by LocalRide',
+        'In transit',
+        'Delivered',
+      ]
+    : [
+        'Awaiting merchant acceptance',
+        'Order accepted',
+        'Preparing goods',
+        'Ready for collection',
+        'Collected',
+      ]
+const completed = (o) => o.step === steps(o).length - 1
+function orders() {
+  const past = q.get('tab') === 'past',
+    list = S.orders.filter((o) => completed(o) === past)
+  return (
+    title('Orders') +
+    `<div class="narrow stack">${S.hold ? btn('checkout', 'Resume pending checkout') : ''}<div class="toolbar">${A('orders', 'Active', 'btn ' + (past ? 'soft' : ''))}${A('orders?tab=past', 'Past', 'btn ' + (!past ? 'soft' : ''))}</div>
+ ${list.map((o) => A('order/' + o.id, `<div class="between"><h3>${seller(o.m).name}</h3>${pill(o.id)}</div><small>${when(o.date)} · ${o.ride ? 'LocalRide' : 'Collection'} · Payment ${o.payment.toLowerCase()}</small><p>${esc(o.lines.map((l) => l.name).join(', '))}</p>${pair(o.events.at(-1).title, price(totalFor(o)))}<span class="link">Order details ${ic('arrow', 16)}</span>`, 'box stack')).join('') || empty(past ? 'No past orders' : 'No active orders', '', btn('home', 'Browse products'))}</div>`
+  )
+}
+function stepOrder(o, expected) {
+  if (
+    !canWrite() ||
+    !o ||
+    o.issue ||
+    o.payment !== 'Confirmed' ||
+    completed(o) ||
+    o.step !== +expected ||
+    o.delay
+  )
+    return false
+  o.step++
+  o.events.push({ title: steps(o)[o.step], date: now() })
+  notify('Order update · ' + o.id, 'order/' + o.id, 'Order')
+  return true
+}
+actions.advance = (i, n) => {
+  if (!stepOrder(byId(S.orders, i), n)) return toast('Update unavailable. Check payment and connection.')
+  render()
+}
+actions.delay = (i) => {
+  const o = byId(S.orders, i)
+  if (!canWrite() || !o?.ride || o.issue || completed(o)) return toast('Check connection and order.')
+  o.delay = !o.delay
+  o.events.push({
+    title: o.delay ? 'Delivery delayed · vehicle unavailable' : 'Resumed · ' + steps(o)[o.step],
+    date: now(),
+  })
+  notify('Delivery update', 'order/' + i, 'Order')
+  render()
+}
+function order() {
+  const o = byId(S.orders, id)
+  if (!o) return missing()
+  return (
+    title('Order ' + o.id, 'orders') +
+    `<div class="split"><div class="stack">${box(`<h2>${seller(o.m).name}</h2>${pair('Simulated payment', o.payment)}${bill(o)}${A('confirmation/' + o.ref, 'Checkout receipt #' + o.ref, 'link')}${soft('chat:' + o.m + ':order/' + id, 'Message shop')}${btn('support?order=' + id, 'Get order help')}`)}
+ ${cases('order', id)}</div><div class="stack">${box(`<h2>${o.ride ? 'LocalRide tracking' : 'Collection'}</h2>${o.issue ? note('Review pending. Payment received, fulfilment unresolved. Contact support.', true) : o.ride ? `<p>${o.step >= 4 ? 'Tracking LR-' + o.id : 'Tracking not assigned'} · ${completed(o) ? 'Demo handover recorded' : 'Arrival time unconfirmed'}</p>` : `<p>${completed(o) ? 'Demo handover recorded' : o.step === 3 ? 'Collect at the Aloe Park shop counter with order ' + o.id : 'Wait for the shop to mark the order ready.'}</p>`}
+ <ol class="timeline">${o.events.map((e) => `<li>${e.title}<small>${when(e.date)}</small></li>`).join('')}</ol>
+ ${!o.issue && !completed(o) ? `<div class="stack highlight"><b>Preview fulfilment</b>${!o.delay ? soft('advance:' + id + ':' + o.step, 'Simulate · ' + steps(o)[o.step + 1]) : ''}${o.ride ? soft('delay:' + id, o.delay ? 'Simulate recovery' : 'Simulate delay') : ''}</div>` : ''}`)}</div></div>`
+  )
+}
+const issues = [
+  'Missing or wrong item',
+  'Damage or defect',
+  'Request a return',
+  'Request a refund',
+  'Delivery problem',
+  'Dispute',
+  'Report shop',
+  'Report conversation',
+  'Other',
+]
+function cases(type, i) {
+  return S.tickets
+    .filter((t) => t.key === type && t.ctx === i)
+    .map((t) =>
+      box(
+        pair('Case #' + t.id, 'Submitted') +
+          `<p>${t.reason} · ${when(t.at)}</p><small>${t.file ? 'Sample evidence attached. ' : ''}Awaiting review. No refund or cancellation has been confirmed.</small><details><summary>View request</summary><p>${esc(t.details)}</p></details>`,
+      ),
+    )
+    .join('')
+}
+function support() {
+  const k = ['order', 'shop', 'thread'].find((x) => q.has(x)),
+    ctx = q.get(k)
+  if (!k)
+    return (
+      title('Help & support') +
+      `<div class="narrow stack">${box(`<h2>Need help with a purchase?</h2><p>Choose your order to request a cancellation, return or refund, or report an issue.</p>${btn('orders', 'Find an order')}<details><summary>Delivery and collection</summary><p>Track LocalRide or wait for the shop’s collection notice in your order. Your shops may be at different stages.</p></details><details><summary>How do I report a seller?</summary><p>Use Report shop on their storefront or Report conversation in your inbox.</p></details>`)}${S.user ? S.tickets.map((t) => A(t.key === 'order' ? 'order/' + t.ctx : 'support?' + t.key + '=' + t.ctx, 'Case #' + t.id + ' · ' + t.reason + ' · Submitted', 'link')).join('') : ''}</div>`
+    )
+  if (!S.user) return auth()
+  const obj = k === 'order' ? byId(S.orders, ctx) : k === 'thread' ? threadOf(ctx) : seller(ctx)
+  if (!obj) return missing()
+  const reasons =
+    k === 'thread'
+      ? ['Report conversation']
+      : k === 'shop'
+        ? ['Report shop']
+        : [
+            ...issues.slice(0, 6),
+            ...(!completed(obj) && obj.step < (obj.ride ? 5 : 4) ? ['Request cancellation'] : []),
+            'Other',
+          ]
+  return (
+    title('Get help') +
+    `<div class="narrow stack">${pair(k === 'order' ? 'Order ' + ctx : 'Shop', seller(k === 'shop' ? +ctx : obj.m).name)}${cases(k, ctx)}${box(
+      field(
+        'case',
+        'case',
+        select(
+          'reason',
+          'Issue',
+          reasons.map((r) => [r, r]),
+          '',
+        ) +
+          `<label>What happened? Use sample details only.<textarea required name="details" maxlength="500" rows="4"></textarea></label><label class="row"><input type="checkbox" name="file"> Attach a sample photo as evidence</label><small>This saves a local demo case. No file is uploaded or sent.</small>` +
+          sub('Submit demo request'),
+      ),
+    )}</div>`
+  )
+}
+forms.case = (d) => {
+  if (!canWrite()) return toast('Reconnect to submit.')
+  if (!d.details.trim()) return toast('Describe the issue first.')
+  const key = ['order', 'shop', 'thread'].find((k) => q.has(k)),
+    ctx = q.get(key)
+  if (S.tickets.some((t) => t.key === key && t.ctx === ctx && t.reason === d.reason))
+    return toast('A case for this issue is already open.')
+  S.tickets.unshift({
+    key,
+    ctx,
+    id: uid(),
+    reason: d.reason,
+    at: now(),
+    file: !!d.file,
+    details: d.details.trim(),
+  })
+  notify('Case submitted', route, 'Support')
+  render()
+  scrollTo(0, 0)
+  toast('Submitted for demo review')
+}
+function account() {
+  const links = [
+    ['orders', 'My orders', 'orders'],
+    ['saved', 'Saved items', 'saved'],
+    ['bargain', 'My Bargains', 'bargain'],
+    ['messages', 'Inbox', 'messages'],
+    ['notifications', 'Notifications', 'notifications'],
+    ['settings', 'Privacy & settings', 'settings'],
+    ['support', 'Help & support', 'help'],
+  ]
+  return (
+    title('Account') +
+    `<div class="narrow stack">${box(S.user ? `<h2>Naledi Molefe</h2><p>Demo customer · simulated email verified</p><details><summary>Sample addresses</summary><p>${mockAddress}</p><p>9 Rooibos Walk, Aloe Park, GP</p></details>${soft('signout', 'Sign out')}` : `<h2>Shopping as a guest</h2><p>Sign in with a sample profile to post requests, chat and place demo orders.</p>${btn('auth', 'Sign in to demo')}`)}
+ ${box(links.map(([r, t, i]) => A(r, ic(i) + t + ic('arrow', 17), 'link')).join(''))}${soft('lab', 'Preview controls')}</div>`
+  )
+}
+actions.signout = () => {
+  S.user = false
+  S.destination = 0
+  render()
+}
+function notifications() {
+  const list = S.alerts.filter((a) => !q.get('group') || a.group === q.get('group'))
+  return (
+    title('Notifications', 'account') +
+    `<div class="narrow stack"><div class="between">${A('settings', 'Preferences', 'link')}${B('readAll', 'Mark all read', 'link')}</div>
+ ${select('alertFilter', 'Show', [['', 'All updates'], ...['Order', 'Message', 'Bargain', 'Support'].map((k) => [k, k])], q.get('group'))}
+ ${list.map((a) => B('alert:' + a.id, pair(esc(a.title), a.read ? 'Read' : 'Unread') + '<small>' + a.group + ' · ' + when(a.date) + '</small>', 'box stack wide')).join('') || empty('No updates yet', 'Activity from your demo orders, messages and Bargains will appear here.')}</div>`
+  )
+}
+actions.alert = (i) => {
+  let a = byId(S.alerts, i)
+  if (S.user && a) {
+    a.read = true
+    go(a.to)
+  }
+}
+actions.readAll = () => {
+  S.alerts.forEach((a) => (a.read = true))
+  render()
+}
+function settings() {
+  return (
+    title('Privacy & settings', 'account') +
+    `<div class="narrow stack">${box(
+      `<h2>Notifications</h2><p>Essential order events stay in the app. These switches are for the preview only.</p>${[
+        ['push', 'Order push notifications'],
+        ['email', 'Email receipts'],
+        ['sms', 'SMS fallback'],
+        ['marketing', 'Marketing updates'],
+      ]
+        .map(
+          ([k, t]) =>
+            `<label class="row"><input type="checkbox" name="pref-${k}" ${S.prefs[k] ? 'checked' : ''}>${t}</label>`,
+        )
+        .join('')}`,
+    )}
+ ${box(`<h2>Privacy</h2><p>Location is set manually. Contacts and GPS are never accessed.</p>${soft('area', 'Change area')}<p>Demo activity stays in this browser tab. Use only fictional details. Reset the preview to clear it. No real moderation, data requests or account changes.</p>${soft('data:access', 'Request a copy of my data')}${soft('data:deletion', 'Request account deletion')}${S.prefs.request ? note('Simulated ' + S.prefs.request + ' request recorded. No changes made.') : ''}${S.blocked.map((m) => soft('unblock:' + m, 'Unblock ' + seller(m).name)).join('')}`)}</div>`
+  )
+}
+actions.unblock = (m) => {
+  S.blocked = S.blocked.filter((x) => x !== m)
+  render()
+}
+actions.data = (t) =>
+  modal(
+    'Confirm demo request',
+    box(
+      'This simulates a verified ' +
+        t +
+        ' request. No information will be sent or deleted.' +
+        B('confirmData:' + t, 'Confirm demo request') +
+        soft('close', 'Cancel'),
+    ),
+  )
+actions.confirmData = (t) => {
+  if (canWrite()) S.prefs.request = t
+  dlg.close()
+  render()
+  if (!online()) toast('Offline. Request not recorded.')
+}
+document.addEventListener('change', (e) => {
+  const n = e.target.name
+  if (n === 'alertFilter') go('notifications?group=' + e.target.value)
+  if (n?.startsWith('pref-') && S.user) {
+    S.prefs[n.slice(5)] = e.target.checked
+    persist()
+    toast('Demo preference saved')
+  }
+})
+Object.assign(views, { order, orders, support, settings, account, notifications })

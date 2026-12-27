@@ -1,0 +1,8 @@
+390 PASS Sold-out variant recovery
+390 PASS Browse-only guard
+390 PASS Exact reservation not paid
+390 PASS Expired unknown-payment reservation clarity
+390 PASS Payment reconciliation once
+390 PASS Fulfilment options and no buyer card fee
+390 PASS Multi-order receipt
+Independent failures 0
