@@ -1,6 +1,6 @@
 # Local catalogue rehearsal
 
-Use LocalMarket-POS-Pawn-Manager branch feature/merchant-local-refunds.
+Use LocalMarket-POS-Pawn-Manager branch feature/merchant-shared-bargains.
 From the merchant repository run node local-catalogue/server.cjs ../LocalMarket
 with the path to this checkout. The merchant local-catalogue README describes
 the dedicated PostgreSQL instance, prerequisites, shutdown and isolated browser tests.
@@ -27,7 +27,7 @@ Keep the same customer tab for recovery. If confirmation is interrupted, reload
 and use Check payment status. Hold retries reuse a random token saved in sessionStorage.
 Closing or resetting the tab can discard this reference. Separate new checkouts receive
 different tokens. Unpaid holds expire on the next database access after the deadline.
-Bargain handoffs, real payment processing and courier operations are outside this integration.
+Real payment processing and courier operations are outside this integration.
 
 ## Request cancellation
 
@@ -57,3 +57,19 @@ the same tab can recover a saved case after a lost reply. Review without refund
 and simulated approval are separate outcomes. The order shows the approved
 merchandise total while the original receipt, payment and delivery charge stay
 unchanged. No real refund, pickup or stock return takes place.
+
+## Start a Bargain locally
+
+Use fictional details. Choose a listed product, start a Bargain and post a budget.
+Open the corresponding shop's Bargain inbox. Local requests appear above the
+separate sample requests. Select listed variants for the entire bundle. Free-text
+exact matches require the listing name or name with variant. For other products
+the buyer must allow alternatives. Only new stock is available.
+A budget match reserves immediately. A counteroffer holds nothing until accepted.
+Requests last 24 hours, quotes up to two hours and unpaid holds 60 minutes.
+Checkout, cancellation and expiry share the PostgreSQL inventory ledger.
+The practice pair polls while open. Buyer access is stored in that tab's session,
+so reload in the same tab. This is a trusted loopback demo without real accounts,
+cross-device recovery, shared general chat, external notifications or payments.
+Run node local-catalogue/test-bargains.cjs from the merchant repository for
+isolated browser and database tests with the customer repository at ../LocalMarket.

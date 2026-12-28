@@ -147,6 +147,7 @@ actions.handoff = (i) => {
   S.hold = {
     id: uid(),
     rid: r.id,
+    ...(r.secret ? {token:r.token} : {}),
     until: r.until,
     address: mockAddress,
     payment: 'ready',
@@ -366,7 +367,7 @@ function confirmation() {
             )
           })
           .join(''),
-    )}${x.bargainId?A('request/'+x.bargainId,'View accepted Bargain #'+x.bargainId,'link'):''}${btn('orders', 'Track orders')}${A('home', 'Keep shopping', 'link')}</div>`
+    )}${x.bargainId?A('request/'+x.bargainId,'View accepted Bargain #'+x.bargainId.slice(0,8),'link'):''}${btn('orders', 'Track orders')}${A('home', 'Keep shopping', 'link')}</div>`
   )
 }
 Object.assign(views, { cart, fulfilment, checkout, confirmation })

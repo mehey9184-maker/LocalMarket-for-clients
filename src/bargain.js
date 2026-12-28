@@ -19,6 +19,7 @@ function draft() {
   return S.draft
 }
 function newRequest() {
+  if(S.pendingBid)return title('Start a Bargain','bargain')+note('Checking your post with the local shops. Your list is saved. Reconnect to continue.')
   const p = prod(q.get('item') ?? -1)
   if (visible(p) && !S.draft) {
     S.draft = {
@@ -28,7 +29,7 @@ function newRequest() {
       lines: [
         {
           ...newLine(
-            p.name + (p.options.length > 1 ? ' ' + (p.options[q.get('v')] || p.options[0]) : ''),
+            p.name + (window.localBargains ? ' · '+p.options[0] : p.options.length > 1 ? ' ' + (p.options[q.get('v')] || p.options[0]) : ''),
           ),
           state: +p.used,
         },
@@ -42,7 +43,7 @@ function newRequest() {
     (visible(p) && d.item !== p.id
       ? note('Existing draft kept. ' + B('useProduct:' + p.id, 'Replace with ' + esc(p.name), 'link'))
       : '') +
-    `<div class="narrow stack">${pair('One shop supplies the full list', B('sample', 'Use R 5,000 example', 'link'))}
+    `<div class="narrow stack">${pair('One shop supplies the full list', window.localBargains ? 'Local shops' : B('sample', 'Use R 5,000 example', 'link'))}
  ${field(
    'draft',
    'draft',
@@ -129,7 +130,7 @@ const live = (r, o) =>
   o.lines.length === r.lines.length &&
   o.lines.every(
     (l, i) =>
-      l.name === r.lines[i].name &&
+      (r.secret ? l.requested : l.name) === r.lines[i].name &&
       +l.qty === +r.lines[i].qty &&
       (r.lines[i].state === 2 || l.state === r.lines[i].state),
   ) &&
@@ -162,6 +163,7 @@ function exact(r, m = 2) {
 function tick() {
   let changed = false
   for (let r of S.requests) {
+    if (r.secret) continue
     if (r.status === 'reserved' && r.until <= now() && !(S.hold?.rid === r.id && unresolved())) {
       r.status = 'open'
       byId(r.offers, r.winner.id).status = 'expired'
@@ -208,7 +210,7 @@ function offerTerms(r, o) {
 function bargain() {
   return (
     title('Bargain') +
-    `<div class="narrow stack">${box(`<h2>What’s on your list?</h2><p>Set one budget for one or more items. The first shop to match every requirement reserves the bundle. You can also review and accept a counteroffer.</p>${S.area===0 ? (S.draft ? '' : btn('new', 'Start a Bargain ' + ic('arrow')))+B('sample', 'Try a fridge, cupboard and bed for R 5,000', 'link') : note('Browse only here. '+B('area','Choose eligible area','link'))}`, 'highlight')}
+    `<div class="narrow stack">${box(`<h2>What’s on your list?</h2><p>Set one budget for one or more items. The first shop to match every requirement reserves the bundle. You can also review and accept a counteroffer.</p>${S.area===0 ? (S.draft ? '' : btn('new', 'Start a Bargain ' + ic('arrow')))+(window.localBargains ? A('home','Browse products','link') : B('sample', 'Try a fridge, cupboard and bed for R 5,000', 'link')) : note('Browse only here. '+B('area','Choose eligible area','link'))}`, 'highlight')}
  ${S.draft ? btn('new', ic('bargain')+' Continue draft') : ''}<h2>My requests</h2>${!S.user ? btn('auth?next=bargain', 'Sign in to view requests') : S.requests.length ? S.requests.map((r) => A('request/' + r.id, pill(bargainStatus(r)) + `<h3>${esc(labelReq(r))}</h3>` + pair(modeName(r), price(r.limit)) + (r.winner ? bargainPaymentPending(r) ? '<small>Check the original payment before retrying.</small>' : timer(r.until) : r.status === 'open' ? r.offers.filter((o) => o.status === 'pending').length + ' available offers' : ''), 'box stack')).join('') : empty('No requests yet', 'Your private requests will appear here.')}</div>`
   )
 }
@@ -217,8 +219,8 @@ function request() {
   if (!r) return missing()
   const pendingPayment = bargainPaymentPending(r)
   return (
-    title('Bargain #' + r.id, 'bargain') +
-    `<div class="narrow stack">${box(pill(bargainStatus(r)) + terms(r) + (r.status === 'open' ? '<small>Request expires ' + when(r.expires) + '</small>' : ''))}
+    title('Bargain #' + r.id.slice(0,8), 'bargain') +
+    `<div class="narrow stack">${box(pill(bargainStatus(r)) + (r.secret&&!navigator.onLine?note('Offline · Last saved status. Reconnect to confirm stock.',true):'') + terms(r) + (r.status === 'open' ? '<small>Request expires ' + when(r.expires) + '</small>' : ''))}
  ${
    r.status === 'reserved'
      ? box(
@@ -231,9 +233,9 @@ function request() {
      : r.status === 'converted'
        ? (r.accepted ? box('<h2>Accepted Bargain</h2>'+offerTerms(r,r.accepted)+note('Paid order created. These are the accepted terms.')) : '') + btn('confirmation/' + r.ref, 'View purchase')
        : r.status === 'open'
-         ? `<h2>Shop responses</h2>${compareOffers(r)}<div class="row">${soft('exact:' + id, 'Simulate exact match')}${B('cancelReq:' + id, 'Cancel request', 'link danger')}</div>
- ${r.offers.some((o) => o.status === 'pending') ? '' : note('No current offers. Wait, request fresh offers or revise your list. ' + B('refreshOffers:' + id, 'Simulate offers', 'link'))}
- ${r.offers.map((o) => box(offerTerms(r, o) + (o.status === 'pending' ? `<small>Valid until ${when(o.expires)}</small>${btn('offer/' + id + '/' + o.id, ic('bargain')+' Review counteroffer')}${soft('chat:' + o.m + ':request/' + id + ':' + o.id, 'Message shop')}` : pill(o.status)))).join('')}`
+         ? `<h2>Shop responses</h2>${compareOffers(r)}<div class="row">${r.secret?'':soft('exact:' + id, 'Simulate exact match')}${B('cancelReq:' + id, 'Cancel request', 'link danger')}</div>
+ ${r.offers.some((o) => o.status === 'pending') ? '' : r.secret ? note('Waiting for local shops. New offers appear here automatically.') : note('No current offers. Wait, request fresh offers or revise your list. ' + B('refreshOffers:' + id, 'Simulate offers', 'link'))}
+ ${r.offers.filter(o=>!r.secret||o.status!=='superseded').map((o) => box(offerTerms(r, o) + (o.status === 'pending' ? `<small>Valid until ${when(o.expires)}</small>${btn('offer/' + id + '/' + o.id, ic('bargain')+' Review counteroffer')}${soft('chat:' + o.m + ':request/' + id + ':' + o.id, 'Message shop')}` : pill(o.status)))).join('')}`
          : ''
  }
  ${['open', 'expired', 'cancelled'].includes(r.status) ? soft('revise:' + id, 'Copy to a new draft') : ''}</div>`
@@ -252,6 +254,7 @@ forms.draft = () => {
   capture()
   const d = draft()
   d.limit = cents(d.budget)
+  if(window.localBargains&&d.lines.some(l=>l.state===1))return toast('Only new stock is listed in the local shops.')
   if (!d.limit || d.limit < sum(d.lines, (l) => +l.qty))
     return toast('Enter a positive budget covering each item.')
   if (d.lines.some((l) => !l.name.trim())) return toast('Name each item.')
@@ -263,7 +266,7 @@ forms.draft = () => {
     'Review your request',
     box(
       terms(d) +
-        `<p>One shop, all items. Open for 24 hours. Simulated replies only.</p>` +
+        `<p>One shop, all items. Open for 24 hours. ${window.localBargains?'Shared with local practice shops only.':'Simulated replies only.'}</p>` +
         B('post:' + d.key, 'Post Bargain') +
         soft('close', 'Edit request'),
     ),

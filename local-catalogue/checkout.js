@@ -1,4 +1,4 @@
-// Loaded only in the loopback pair. Keep Bargain handoffs on the standalone flow.
+// Loaded only in the loopback pair. Bargain reservations already have a server hold.
 ;(()=>{
   const standalone={...actions}
   let saving=false,tracking=false
@@ -39,8 +39,8 @@
       }else{
         S.hold=null
         persist()
-        go('cart')
-        if(op!=='release')toast('Stock, hold or price changed. Please review your cart.')
+        go(h.rid?'request/'+h.rid:'cart')
+        if(op!=='release')toast(h.rid?'Check the latest Bargain status.':'Stock, hold or price changed. Please review your cart.')
       }
       tag=''
       loadCatalogue()
@@ -73,7 +73,7 @@
   }
   actions.release=()=>{
     const h=S.hold
-    if(!h?.token)return standalone.release()
+    if(!h?.token||h.rid)return standalone.release()
     if(saving||!canWrite()||unresolved()||h.sync)return toast('Reconnect and check checkout status first.')
     h.sync='release'
     persist()
