@@ -3431,7 +3431,9 @@ function order() {
   if (!o) return missing()
   return (
     title('Order ' + o.id, 'orders') +
-    `<div class="split"><div class="stack">${box(`<h2>${seller(o.m).name}</h2>${pair('Simulated payment', o.payment)}${bill(o)}${A('confirmation/' + o.ref, 'Checkout receipt #' + o.ref, 'link')}${o.bargainId?A('request/'+o.bargainId,'View accepted Bargain #'+o.bargainId,'link'):''}${soft('chat:' + o.m + ':order/' + id, 'Message shop')}${btn('support?order=' + id, 'Get order help')}`)}
+    `<div class="split"><div class="stack">${box(`<h2>${seller(o.m).name}</h2>${pair('Simulated payment', o.payment)}${bill(o)}${o.approved ? pair('Simulated refunds approved',price(o.approved)) +
+      pair('Projected goods after refund',price(o.goods-o.approved)) +
+      note('Original payment and delivery fee unchanged. No money moved.') : ''}${A('confirmation/' + o.ref, 'Checkout receipt #' + o.ref, 'link')}${o.bargainId?A('request/'+o.bargainId,'View accepted Bargain #'+o.bargainId,'link'):''}${soft('chat:' + o.m + ':order/' + id, 'Message shop')}${btn('support?order=' + id, 'Get order help')}`)}
  ${cases('order', id)}</div><div class="stack">${box(`<h2>${o.ride ? 'LocalRide tracking' : 'Collection'}</h2>${trackingSummary(o)}${o.closed ? note('Stock released. No refund has been confirmed. Use order help for payment review.') : o.cancellation === 'Pending' ? note('Fulfilment paused during cancellation review. Stock remains reserved.') : o.issue ? note('Review pending. Payment received, fulfilment unresolved. Contact support.', true) : o.ride ? `<p>${o.step >= 4 ? 'Tracking LR-' + o.id : 'Tracking not assigned'} · ${completed(o) ? 'Demo handover recorded' : 'Arrival time unconfirmed'}</p>` : `<p>${completed(o) ? 'Demo handover recorded' : o.step === 3 ? 'Collect at the Aloe Park shop counter with order ' + o.id + ' · '+esc(actualShopAddress(o.m))+' (fictional)' : 'Wait for the shop to mark the order ready.'}</p>`}
  ${B('map:'+o.m+':'+(o.ride?'delivery':'shop'),o.ride?'View route preview':'View collection map','btn soft wide')}<ol class="timeline">${o.events.map((e) => `<li>${e.title}<small>${when(e.date)}</small></li>`).join('')}</ol>
  ${!o.token && !o.issue && !completed(o) ? `<div class="stack highlight"><b>Preview fulfilment</b>${!o.delay ? soft('advance:' + id + ':' + o.step, 'Simulate · ' + steps(o)[o.step + 1]) : ''}${o.ride ? soft('delay:' + id, o.delay ? 'Simulate recovery' : 'Simulate delay') : ''}</div>` : ''}`)}</div></div>`
@@ -3455,7 +3457,9 @@ function orderReasons(o) {
 
 function caseHistory(t) {
   if (t.key !== 'order') return ''
-  const entries = (t.updates || []).map(u =>
+  const entries = t.shared ? t.history.map(e =>
+    '<li>' + esc(e.sender) + ' · ' + when(e.at) + '<p>' + esc(e.message) + '</p>' +
+    (e.evidence ? '<small>Sample evidence recorded</small>' : '') + '</li>').join('') : (t.updates || []).map(u =>
     '<li>Details added · ' + when(u.at) + '<p>' + esc(u.details) + '</p></li>').join('')
   return '<details><summary>Case history and follow-up</summary><ol class="timeline"><li>Submitted · ' +
     when(t.at) + (t.stage ? '<small>' + esc(t.stage) + '</small>' : '') + '</li>' + entries +
@@ -3495,6 +3499,8 @@ forms.followup = d => {
   if (!details || details.length > 500) return toast('Enter up to 500 characters.')
   if (details === t.details || t.updates?.some(u => u.details === details))
     return toast('These details are already on the case.')
+  if (t.shared && typeof requestAfterSales === 'function')
+    return requestAfterSales(currentSupportOrder(), d, t)
   t.updates ??= []
   t.updates.push({at:now(), details})
   delete t.followupDraft
@@ -3507,8 +3513,8 @@ function cases(type, i) {
     .filter((t) => t.key === type && t.ctx === i)
     .map((t) =>
       box(
-        pair('Case #' + t.id, t.decision || 'Submitted') +
-          `<p>${t.reason} · ${when(t.at)}</p><small>${t.file ? 'Sample evidence attached. ' : ''}${t.decision ? 'Cancellation ' + t.decision.toLowerCase() + '. No refund confirmed.' : 'Awaiting review. No refund or cancellation has been confirmed.'}</small><details><summary>View request</summary><p>${esc(t.details)}</p></details>` + caseHistory(t),
+        pair('Case #' + t.id, t.status || t.decision || 'Submitted') +
+          `<p>${t.reason} · ${when(t.at)}</p><small>${t.file ? 'Sample evidence attached. ' : ''}${t.shared ? 'Local review only. No money has moved.' : t.decision ? 'Cancellation ' + t.decision.toLowerCase() + '. No refund confirmed.' : 'Awaiting review. No refund or cancellation has been confirmed.'}</small><details><summary>View request</summary><p>${esc(t.details)}</p></details>` + caseHistory(t),
       ),
     )
     .join('')
@@ -3519,7 +3525,7 @@ function support() {
   if (!k)
     return (
       title('Help & support') +
-      `<div class="narrow stack">${box(`<h2>Need help with a purchase?</h2>${A("policies","Shopping and buyer help","link")}<p>Choose your order to request a cancellation, return or refund, or report an issue.</p>${btn('orders', 'Find an order')}<details><summary>Delivery and collection</summary><p>Track LocalRide or wait for the shop’s collection notice in your order. Your shops may be at different stages.</p></details><details><summary>How do I report a seller?</summary><p>Use Report shop on their storefront or Report conversation in your inbox.</p></details>`)}${S.user ? S.tickets.map((t) => A(t.key === 'order' ? 'order/' + t.ctx : 'support?' + t.key + '=' + t.ctx, 'Case #' + t.id + ' · ' + t.reason + ' · ' + (t.decision || 'Submitted'), 'link')).join('') : ''}</div>`
+      `<div class="narrow stack">${box(`<h2>Need help with a purchase?</h2>${A("policies","Shopping and buyer help","link")}<p>Choose your order to request a cancellation, return or refund, or report an issue.</p>${btn('orders', 'Find an order')}<details><summary>Delivery and collection</summary><p>Track LocalRide or wait for the shop’s collection notice in your order. Your shops may be at different stages.</p></details><details><summary>How do I report a seller?</summary><p>Use Report shop on their storefront or Report conversation in your inbox.</p></details>`)}${S.user ? S.tickets.map((t) => A(t.key === 'order' ? 'order/' + t.ctx : 'support?' + t.key + '=' + t.ctx, 'Case #' + t.id + ' · ' + t.reason + ' · ' + (t.status || t.decision || 'Submitted'), 'link')).join('') : ''}</div>`
     )
   if (!S.user) return auth()
   const obj = k === 'order' ? byId(S.orders, ctx) : k === 'thread' ? threadOf(ctx) : seller(ctx)
@@ -3566,6 +3572,8 @@ forms.case = (d) => {
     return toast(o ? 'Case already open. Add details under Case history and follow-up.' : 'A case for this issue is already open.')
   if (o?.token && d.reason === 'Request cancellation' && typeof requestCancellation === 'function')
     return requestCancellation(o,d)
+  if (o?.token && ['Request a return','Dispute','Request a refund'].includes(d.reason) &&
+      typeof requestAfterSales === 'function') return requestAfterSales(o,d)
   S.tickets.unshift({
     key,
     ctx,

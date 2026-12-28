@@ -104,6 +104,22 @@
       if(!o || (o.revision||0)>=item.revision)continue
       updated=true
       o.revision=item.revision
+      o.approved=item.approved||0
+      for(const c of item.cases||[]){
+        let t=S.tickets.find(t=>t.key==='order'&&t.ctx===o.id&&t.reason===c.title)
+        if(t?.shared===c.id && t.history.length===c.entries.length-1)continue
+        if(!t){
+          t={id:uid(),key:'order',ctx:o.id,reason:c.title}
+          S.tickets.unshift(t)
+        }
+        const [initial,...history]=c.entries
+        Object.assign(t,{shared:c.id,status:c.status,history,at:initial.at,details:initial.message,
+          file:initial.evidence,stage:c.stage})
+        if(o.helpDraft?.reason===t.reason&&o.helpDraft.details.trim()===initial.message)delete o.helpDraft
+        if(history.some(e=>e.sender==='Sample buyer'&&e.message===t.followupDraft?.trim()))delete t.followupDraft
+        notify(t.reason+' · '+t.status,'order/'+o.id,'Support')
+        changed=true
+      }
       const step=stepsByStatus[item.status]
       let title=''
       if(step>o.step){
@@ -122,7 +138,7 @@
         o.cancellation=t.decision=c.state
         if(c.state!=='Declined'||!title)title=c.state==='Pending'?'Cancellation requested':'Cancellation '+c.state.toLowerCase()
       }
-      if(['Rejected','Cancelled'].includes(item.status)){
+      if(!o.closed && ['Rejected','Cancelled'].includes(item.status)){
         o.closed=item.status
         o.issue=false
         title=item.status==='Rejected'?'Order rejected by shop':'Order cancelled'
@@ -139,23 +155,30 @@
       loadCatalogue()
     }
   }
-  window.requestCancellation=async(o,d)=>{
+  async function submitCase(o,d,fields,confirmation){
     if(!navigator.onLine)return toast('Reconnect to submit. Your draft is saved.')
     if(sending.has(o.id))return
     sending.add(o.id)
     try{
-      const from=Object.keys(stepsByStatus).find(k=>stepsByStatus[k]===o.step)
-      const result=await request({op:'cancel',token:o.token,id:o.id,from,details:d.details.trim(),file:!!d.file})
+      const result=await request({token:o.token,id:o.id,details:d.details.trim(),file:!!d.file,...fields})
       if(result.state!=='paid'){
         await sync()
-        toast('Check the latest order status before resubmitting.')
-        return
+        return toast('Check the latest order and case before retrying.')
       }
       updateOrders(o.token,result)
-      toast('Cancellation request received. Check order status for the decision.')
-    }catch{
-      toast('Connection interrupted. Check the order before retrying. Your draft is saved.')
-    }finally{sending.delete(o.id)}
+      toast(confirmation)
+    }catch{toast('Connection interrupted. Check the order and case history before retrying.')}
+    finally{sending.delete(o.id)}
+  }
+  window.requestAfterSales=(o,d,t)=>{
+    if(/https?:|www\.|@|\d(?:[\s-]*\d){6}|whats\s*app|pay me/i.test(d.details))
+      return toast('Use sample details only. Omit contact and payment information.')
+    return submitCase(o,d,{op:'support',task:t?'reply':'open',reason:d.reason,
+      caseId:t?.shared,revision:t?t.history.length+1:undefined},'Saved to the local case.')
+  }
+  window.requestCancellation=(o,d)=>{
+    const from=Object.keys(stepsByStatus).find(k=>stepsByStatus[k]===o.step)
+    return submitCase(o,d,{op:'cancel',from},'Cancellation request received. Check order status for the decision.')
   }
   async function sync(){
     if(!online()||!navigator.onLine||tracking||saving)return
@@ -163,7 +186,11 @@
     if(!S.user)return
     tracking=true
     try{
-      const open=S.orders.filter(o=>o.token&&!completed(o))
+      // Returns and disputes can be opened after handover or order closure.
+      const selected=currentSupportOrder()
+      const past=page==='orders' && q.get('tab')==='past'
+      const open=S.orders.filter(o=>o.token && (!completed(o) || past || o===selected ||
+        (page==='confirmation' && o.ref===id) || (page==='support' && !selected)))
       for(const token of new Set(open.map(o=>o.token))){
         const result=await request({op:'status',token})
         updateOrders(token,result)
