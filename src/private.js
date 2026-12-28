@@ -23,7 +23,7 @@ function contextName(ctx) {
   return type === 'product'
     ? prod(i)?.name
     : type === 'request'
-      ? 'Bargain #' + i
+      ? 'Bargain #' + i.slice(0,8)
       : type === 'order'
         ? 'Order #' + i
         : 'Storefront'
@@ -56,7 +56,7 @@ function messages() {
           A(
             'thread/' + t.id,
             pair(seller(t.m).name, t.unread ? 'Unread' : '') +
-              `<p>${esc(contextName(t.context))}</p><small>${(quotedOffer(t) ? 'Offer #' + esc(t.offerId) + ' · ' : '') + (t.draft ? 'Draft' : esc(t.messages.at(-1)?.text || 'Start a conversation'))}</small>`,
+              `<p>${esc(t.label || contextName(t.context))}</p><small>${(quotedOffer(t) ? 'Offer #' + esc(t.offerId.slice(0,8)) + ' · ' : '') + ((t.draft ? 'Draft · ' : '') + esc(t.messages.at(-1)?.text || 'Start a conversation'))}</small>`,
             'box stack',
           ),
         )
@@ -78,12 +78,12 @@ function thread() {
     o = quotedOffer(t)
   return (
     title(seller(t.m).name, 'messages') +
-    `<div class="narrow stack">${box(pair(A(t.context, esc(contextName(t.context)) + ' →', 'link'), B('block:' + id, blocked ? 'Unblock' : 'Block', 'link danger')) + `<small>Private demo chat. Use fictional messages only. No payment by chat. ${A('support?thread=' + id, 'Report conversation', 'link')}</small>`)}
- ${o ? box(pair('Offer #' + esc(o.id) + ' · ' + o.status, price(o.goods + o.fee)) +
+    `<div class="narrow stack">${box(pair(A(t.context, esc(t.label || contextName(t.context)) + ' →', 'link'), B('block:' + id, blocked ? 'Unblock' : 'Block', 'link danger')) + `<small>${window.sharedChat?'Local shop chat.':'Private demo chat.'} Use fictional messages only. No payment by chat. ${A('support?thread=' + id, 'Report conversation', 'link')}</small>`)}
+ ${o ? box(pair('Offer #' + esc(o.id.slice(0,8)) + ' · ' + o.status, price(o.goods + o.fee)) +
    pair('Goods', price(o.goods)) + pair(r.ride ? 'LocalRide' : 'Collection', price(o.fee)) +
    (o.status === 'pending' ? '<small>Valid until ' + when(o.expires) + '</small>' : '') +
    A('offer/' + r.id + '/' + o.id, 'View terms', 'link')) : ''}
- <div class="stack" role="log">${t.messages.map((x) => `<div class="bubble ${x.mine ? 'mine' : ''}">${esc(x.text)}<small>${x.status} · ${when(x.at)}</small>${x.status === 'Failed' ? B('resend:' + id + ':' + x.id, 'Retry', 'link') : ''}</div>`).join('') || '<p>Ask about condition, stock or collection.</p>'}</div>
+ <div class="stack" role="log">${t.messages.map((x) => `<div class="bubble ${x.mine ? 'mine' : ''}">${esc(x.text)}<small>${window.sharedChat&&x.status==='Failed'?'Unconfirmed':x.status} · ${when(x.at)}</small>${x.status === 'Failed' ? B('resend:' + id + ':' + x.id, 'Retry', 'link') : ''}</div>`).join('') || '<p>Ask about condition, stock or collection.</p>'}</div>
  ${blocked ? note('Shop blocked.') : field('send', 'send', txt('msg', 'Message', t.draft || '', 'autocomplete="off" maxlength="300" required placeholder="Ask about this item…"') + sub('Send message'))}</div>`
   )
 }
@@ -99,6 +99,7 @@ document.addEventListener('input', ({target}) => {
 function deliver(t, x) {
   if (!t || !x?.mine || x.status !== 'Failed' || !eligible(t.m) || !canWrite() || S.blocked.includes(t.m))
     return toast('Reconnect or unblock the shop before sending.')
+  if(window.sharedChat)return window.sharedChat.send(t,x)
   x.status = 'Sending'
   persist()
   render()
@@ -134,6 +135,11 @@ forms.send = (d) => {
   if (!validMessage(text))
     return toast('Keep chat in the app. Omit contact and payment details.')
   if (S.blocked.includes(t.m) || !eligible(t.m)) return toast('Messaging unavailable.')
+  const failed=t.messages.find(x=>x.mine&&x.text===text&&x.status==='Failed')
+  if(window.sharedChat&&failed){
+    delete t.draft
+    return deliver(t,failed)
+  }
   if (t.messages.some(x => x.mine && x.text === text && x.status === 'Sending'))
     return toast('This message is already sending.')
   delete t.draft
@@ -146,6 +152,7 @@ actions.resend = (i, k) => {
   if (t && i === id && page === 'thread') deliver(t, byId(t.messages, k))
 }
 actions.block = (i) => {
+  if(window.sharedChat)return window.sharedChat.block(threadOf(i))
   const m = threadOf(i).m
   S.blocked = S.blocked.includes(m) ? S.blocked.filter((x) => x !== m) : [...S.blocked, m]
   render()
@@ -456,6 +463,7 @@ function settings() {
   )
 }
 actions.unblock = (m) => {
+  if(window.sharedChat)return window.sharedChat.block({m},false)
   S.blocked = S.blocked.filter((x) => x !== m)
   render()
 }

@@ -1,6 +1,6 @@
 # Local catalogue rehearsal
 
-Use LocalMarket-POS-Pawn-Manager branch feature/merchant-shared-bargains.
+Use LocalMarket-POS-Pawn-Manager branch feature/merchant-local-chat.
 From the merchant repository run node local-catalogue/server.cjs ../LocalMarket
 with the path to this checkout. The merchant local-catalogue README describes
 the dedicated PostgreSQL instance, prerequisites, shutdown and isolated browser tests.
@@ -70,6 +70,21 @@ Requests last 24 hours, quotes up to two hours and unpaid holds 60 minutes.
 Checkout, cancellation and expiry share the PostgreSQL inventory ledger.
 The practice pair polls while open. Buyer access is stored in that tab's session,
 so reload in the same tab. This is a trusted loopback demo without real accounts,
-cross-device recovery, shared general chat, external notifications or payments.
+cross-device recovery, external notifications or payments.
 Run node local-catalogue/test-bargains.cjs from the merchant repository for
 isolated browser and database tests with the customer repository at ../LocalMarket.
+
+## Local messages
+
+In the same buyer tab, sign in to the demo and use Ask the shop on a product,
+Ask shop on a specific offer or Message shop on a connected order. Choose
+Messages in that shop’s dashboard. Replies appear automatically. Each offer
+revision has a separate history. Messages do not change quotes, stock or payments.
+
+Use fictional text only. POST /api/chat stays on loopback. The database keeps
+messages and blocks. Buyer access and drafts use the current tab session.
+Reload that tab to recover. Retry reuses the original message key. General
+chat is separate from formal after-sales cases. This trusted practice server
+has no real account authentication or production moderation. Do not expose it.
+Run node local-catalogue/test-chat.cjs from the merchant repository with the
+customer repository at ../LocalMarket and ports 4791 and 4792 free.
