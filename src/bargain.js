@@ -65,7 +65,7 @@ function newRequest() {
          select('ride', 'Fulfilment', ['Collect from shop', 'LocalRide delivery'], d.ride) +
          `<p id="drop">${+d.ride ? 'Sample destination · ' + mockAddress + ' · Ground floor' : ''}</p>${pair(areas[S.area], B('area', 'Change area', 'link'))}<small>Open for 24 hours. A qualifying exact match reserves your items for 60 minutes. No automatic payment. Use fictional details only.</small>`,
      ) +
-     sub('Review request'),
+     sub(ic('bargain')+' Review request'),
  )}</div>`
   )
 }
@@ -197,7 +197,8 @@ function compareOffers(r) {
       return '<div class="stack line">' +
         '<strong>' + esc(seller(o.m).name) + '</strong>' +
         pair('Goods', price(o.goods)) + pair(r.ride ? 'LocalRide' : 'Collection', price(o.fee)) +
-        pair('Total', price(o.goods + o.fee)) + '<small>' + delta + ' · Valid until ' + when(o.expires) + '</small></div>'
+        pair('Total', price(o.goods + o.fee)) + '<small>' + delta + ' · Valid until ' + when(o.expires) + '</small>' +
+        A('offer/' + r.id + '/' + o.id, 'Review this offer ' + ic('arrow',16), 'link') + '</div>'
     }).join('') + '</details>'
 }
 function offerTerms(r, o) {
@@ -207,8 +208,8 @@ function offerTerms(r, o) {
 function bargain() {
   return (
     title('Bargain') +
-    `<div class="narrow stack">${box(`<h2>What’s on your list?</h2><p>Set one budget for one or more items. The first shop to match every requirement reserves the bundle. You can also review and accept a counteroffer.</p>${S.area===0 ? btn('new', 'Start a Bargain ' + ic('arrow'))+B('sample', 'Try a fridge, cupboard and bed for R 5,000', 'link') : note('Browse only here. '+B('area','Choose eligible area','link'))}`, 'highlight')}
- ${S.draft ? btn('new', 'Continue draft') : ''}<h2>My requests</h2>${!S.user ? btn('auth?next=bargain', 'Sign in to view requests') : S.requests.length ? S.requests.map((r) => A('request/' + r.id, pill(bargainStatus(r)) + `<h3>${esc(labelReq(r))}</h3>` + pair(modeName(r), price(r.limit)) + (r.winner ? bargainPaymentPending(r) ? '<small>Check the original payment before retrying.</small>' : timer(r.until) : r.status === 'open' ? r.offers.filter((o) => o.status === 'pending').length + ' available offers' : ''), 'box stack')).join('') : empty('No requests yet', 'Your private requests will appear here.')}</div>`
+    `<div class="narrow stack">${box(`<h2>What’s on your list?</h2><p>Set one budget for one or more items. The first shop to match every requirement reserves the bundle. You can also review and accept a counteroffer.</p>${S.area===0 ? (S.draft ? '' : btn('new', 'Start a Bargain ' + ic('arrow')))+B('sample', 'Try a fridge, cupboard and bed for R 5,000', 'link') : note('Browse only here. '+B('area','Choose eligible area','link'))}`, 'highlight')}
+ ${S.draft ? btn('new', ic('bargain')+' Continue draft') : ''}<h2>My requests</h2>${!S.user ? btn('auth?next=bargain', 'Sign in to view requests') : S.requests.length ? S.requests.map((r) => A('request/' + r.id, pill(bargainStatus(r)) + `<h3>${esc(labelReq(r))}</h3>` + pair(modeName(r), price(r.limit)) + (r.winner ? bargainPaymentPending(r) ? '<small>Check the original payment before retrying.</small>' : timer(r.until) : r.status === 'open' ? r.offers.filter((o) => o.status === 'pending').length + ' available offers' : ''), 'box stack')).join('') : empty('No requests yet', 'Your private requests will appear here.')}</div>`
   )
 }
 function request() {
@@ -232,7 +233,7 @@ function request() {
        : r.status === 'open'
          ? `<h2>Shop responses</h2>${compareOffers(r)}<div class="row">${soft('exact:' + id, 'Simulate exact match')}${B('cancelReq:' + id, 'Cancel request', 'link danger')}</div>
  ${r.offers.some((o) => o.status === 'pending') ? '' : note('No current offers. Wait, request fresh offers or revise your list. ' + B('refreshOffers:' + id, 'Simulate offers', 'link'))}
- ${r.offers.map((o) => box(offerTerms(r, o) + (o.status === 'pending' ? `<small>Valid until ${when(o.expires)}</small>${btn('offer/' + id + '/' + o.id, 'Review counteroffer')}${soft('chat:' + o.m + ':request/' + id + ':' + o.id, 'Message shop')}` : pill(o.status)))).join('')}`
+ ${r.offers.map((o) => box(offerTerms(r, o) + (o.status === 'pending' ? `<small>Valid until ${when(o.expires)}</small>${btn('offer/' + id + '/' + o.id, ic('bargain')+' Review counteroffer')}${soft('chat:' + o.m + ':request/' + id + ':' + o.id, 'Message shop')}` : pill(o.status)))).join('')}`
          : ''
  }
  ${['open', 'expired', 'cancelled'].includes(r.status) ? soft('revise:' + id, 'Copy to a new draft') : ''}</div>`

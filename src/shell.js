@@ -9,13 +9,16 @@ const esc = (s) =>
 const paths = {
   home: 'M3 10l9-7 9 7v10H15v-7H9v7H3z',
   categories: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
-  bargain: 'M3 4v8l9 9 9-9-9-9H4zM8 8h.2M8 7a1 1 0 1 0 .1 2A1 1 0 0 0 8 7',
+  bargain: 'M3 3h9l10 10-9 9L3 12zM9 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0',
+  card: 'M2 5h20v14H2zM2 10h20M6 15h4',
   cart: 'M2 3h3l3 13h11l3-10H6M10 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0M20 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0',
   account: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0',
   messages: 'M21 11a9 8 0 0 1-12 8l-6 2 1.6-5A9 8 0 1 1 21 11M8 10h8m-8 4h5',
   saved: 'M12 21 4 13C-3 5 7-1 12 6c5-7 15-1 8 7z',
   notifications: 'M4 17h16c-4-5 1-13-8-13S8 12 4 17M10 20q2 2 4 0M12 2v2',
   pin: 'M19.5 10c0 5-7.5 12-7.5 12S4.5 15 4.5 10a7.5 7.5 0 1 1 15 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  previous: 'm15 5-7 7 7 7',
+  next: 'm9 5 7 7-7 7',
   down: 'm6 9 6 6 6-6',
   search: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6',
   orders: 'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5',
@@ -31,12 +34,12 @@ const paths = {
   c1: 'M8 3l-6 3 2 6 3-2v11h10V10l3 2 2-6-6-3a4 4 0 0 1-8 0',
   c2: 'M5 4q0-2 2-2h10q2 0 2 2v17H5zM6 10h12M8 6v1m0 6v3',
   c3: 'M2 4h20v13H2zM12 17v3m-5 0h10',
-  c4: 'M14 5a6 6 0 0 0-5 8l-6 6 2 2 7-6a6 6 0 0 0 8-7l-4 4-4-4 4-4z',
+  c4: 'M21 6a6 6 0 0 1-8 8l-7 7a2 2 0 0 1-3-3l7-7a6 6 0 0 1 8-8l-4 4 3 3z',
   c5: 'M7 14h10l-1 7H8zM12 14Q12 3 21 3q0 8-9 8M12 13Q2 13 3 5q9 0 9 8',
   help: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9a3 3 0 1 1 5 2q-2 1-2 3m0 3h.1',
 }
 const ic = (k, n = 21, fill = 'none') =>
-  `<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`
+  `<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`
 const A = (r, t, c = '', attr = '') => `<a class="${c}" href="#${esc(r)}" ${attr}>${t}</a>`
 const B = (a, t, c = 'btn', attr = '') =>
   `<button type="button" class="${c}" data-do="${esc(a)}" ${attr}>${t}</button>`
@@ -101,15 +104,15 @@ function shell() {
   const nav = (r, t, c = '', num = 0) =>
     A(
       r,
-      ic(r) + `<span>${t}</span>${num ? `<b class="count">${num}</b>` : ''}`,
+      ic(r) + (r==='categories' ? '<span class="dt">Categories</span><span class="mob">Browse</span>' : `<span>${t}</span>`) + `${num ? `<b class="count">${num}</b>` : ''}`,
       'nav ' + c,
-      (activeTab === r ? 'aria-current="page" ' : '') + `aria-label="${t}${num ? ' ' + num : ''}"`,
+      (activeTab === r ? 'aria-current="page" ' : '') + (r==='categories' ? '' : `aria-label="${t}${num ? ' ' + num : ''}"`),
     )
   const location = B('area', ic('pin', 19) + areas[S.area] + ic('down', 15), 'place')
   const search = `<form class="search" role="search" data-form="search"><input aria-label="Search products or shops" type="search" name="term" list="searchHints" maxlength="80" value="${esc(q.get('term'))}" placeholder="Search products or shops"><datalist id="searchHints">${searchHints(q.get("term"))}</datalist><button aria-label="Search">${ic('search', 21)}</button></form>`
   const toolsButton = B('lab', ic('settings', 18) + 'Preview', 'place lab')
   return `<header><div class="wrap top">${A('home', logo, 'brand')}${location}${search}<div class="actions">${nav('saved', 'Saved')}${nav('messages', 'Inbox', '', S.user ? S.threads.filter((t) => t.unread).length : 0)}${nav('cart', 'Cart', 'dt', count)}${nav('account', 'Account', 'dt')}${nav('notifications', 'Alerts', 'mob', S.user ? S.alerts.filter((a) => !a.read).length : 0)}</div></div>
- <div class="wrap second"><nav>${nav('home', 'Home')}${nav('categories', 'Categories')}${nav('bargain', 'Bargain')}${nav('orders', 'Orders', 'dt')}${nav('cart', 'Cart', 'mob', count)}${nav('account', 'Account', 'mob')}</nav><div class="row">${nav('notifications', 'Alerts', 'dt', S.user ? S.alerts.filter((a) => !a.read).length : 0)}${toolsButton}</div></div></header>
+ <div class="wrap second"><nav>${nav('home', 'Home')}${nav('categories', 'Categories')}${nav('bargain', 'Bargain')}${nav('orders', 'Orders')}${nav('cart', 'Cart', 'mob', count)}${nav('account', 'Account', 'mob')}</nav><div class="row">${nav('notifications', 'Alerts', 'dt', S.user ? S.alerts.filter((a) => !a.read).length : 0)}${toolsButton}</div></div></header>
  <main tabindex="-1" id="main" class="wrap" aria-label="Marketplace">${!online() ? note('Offline simulation · Cached catalogue only. ' + B('online', 'Reconnect', 'link'), true) : ''}${volatile ? note('Temporary session · Reloading will reset your preview.') : ''}${S.area && !['orders', 'order', 'confirmation'].includes(page) ? note('Browse only here. Ordering is available in the Aloe Park demo. ' + B('area', 'Change area', 'link')) : ''}<div id="view"></div></main>
  <footer class="wrap between"><span>LocalMarket preview · Fictional shops and prices</span>${A('support', 'Help & support', 'link')}</footer>`
 }
@@ -117,14 +120,14 @@ function saveBtn(p) {
   const on = !!S.saved[p.id]
   return B(
     'save:' + p.id,
-    ic('saved', 19, on ? 'currentColor' : 'none'),
+    ic('saved', 22, on ? 'currentColor' : 'none'),
     'icon save',
     `aria-pressed="${on}" aria-label="${on ? 'Unsave' : 'Save'} ${esc(p.name)}"`,
   )
 }
 function cards(list) {
   return list.length
-    ? `<div class="cards">${list.map((p, i) => `<article class="card">${A('product/' + p.id, `<div class="shot">${photo(p, '', i > 4)}${p.used || !p.stock ? pill(!p.stock ? 'Sold out' : 'Second-hand') : ''}</div><div class="info"><strong class="money">${price(p.price)}</strong><h3>${esc(p.name)}</h3><small>${esc(seller(p.m).name)}</small><small>${ic('pin', 14)} ${areas[seller(p.m).area].split(',')[0]} · ${!local(p.m) ? 'Browse only' : condition(p)}</small></div>`)}${saveBtn(p)}</article>`).join('')}</div>`
+    ? `<div class="cards">${list.map((p, i) => `<article class="card">${A('product/' + p.id, `<div class="shot">${photo(p, '', i > 4)}${p.used || !p.stock ? pill(!p.stock ? 'Sold out' : 'Second-hand') : ''}</div><div class="info"><strong class="money">${price(p.price)}</strong><h3>${esc(p.name)}</h3>${p.sku ? '<small class="variant-label">'+esc(p.options[0])+'</small>' : ''}<small>${esc(seller(p.m).name)}</small><small>${ic('pin', 14)} ${areas[seller(p.m).area].split(',')[0]} · ${!local(p.m) ? 'Browse only' : condition(p)}</small></div>`)}${saveBtn(p)}</article>`).join('')}</div>`
     : empty(
         'No products found',
         'Try a different search or category.',
@@ -138,7 +141,7 @@ function home() {
   const list = S.products.filter(visible)
   return (
     hero() + (S.area===0&&!S.areaConfirmed?firstUseNote():'') +
-    `<div class="cats">${cats.map((c, i) => A('category/' + i, ic('c' + i, 23) + c)).join('')}${A('categories', ic('categories') + 'All categories')}</div>` +
+    `<div class="cats">${cats.map((c, i) => A('category/' + i, ic('c' + i, 25) + c)).join('')}${A('categories', ic('categories') + 'All categories')}</div>` +
     head(S.area ? 'Explore South Africa' : 'Finds near you', 'search' + (S.area ? '' : '?area=0')) +
     cards(list.filter((p) => S.area || local(p.m)).slice(0, 8)) +
     head('Independent shops', 'search?type=shops') +

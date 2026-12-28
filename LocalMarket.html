@@ -658,7 +658,7 @@ footer {
     gap: 0;
   }
   .actions .nav span {
-    display: none;
+    display: block;
   }
   .top .place {
     grid-row: 3;
@@ -882,9 +882,7 @@ footer {
   .section h2 {
     font-size: 19px;
   }
-  .actions .nav {
-    min-width: 40px;
-  }
+
 }
 @media (prefers-reduced-motion: reduce) {
   * {
@@ -1169,7 +1167,7 @@ label input[type='checkbox'] {
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    bottom: calc(62px + env(safe-area-inset-bottom));
+    bottom: calc(59px + env(safe-area-inset-bottom));
     left: 0;
     right: 0;
     background: white;
@@ -1179,12 +1177,16 @@ label input[type='checkbox'] {
     border-top: 1px solid var(--line);
   }
   .buybar .stack {
+    min-width: 0;
+    overflow-wrap: anywhere;
     gap: 0;
   }
   .buybar b {
     font-size: 18px;
   }
   .buybar small {
+    max-height: 3em;
+    overflow: auto;
     font-size: 12px;
   }
   .buybar button {
@@ -1287,6 +1289,59 @@ body.lm-blocking { overflow:hidden; }
  html:has(.checkout-pay-action){scroll-padding-bottom:150px}
  body:has(.checkout-pay-action) #toast:not(:empty){bottom:148px}
 }
+
+/* Keep the icon and its label together at every size. */
+.nav svg,.place svg,.cats svg,.icon svg{flex:none}
+.actions .nav,.second .nav{color:#304b42;font-weight:600}
+.actions .nav svg,.second .nav svg{color:var(--green)}
+.nav[aria-current] svg{stroke-width:2.4}
+.actions .nav[aria-current]{background:#e5f4ed;border-radius:12px}
+.actions .nav{min-width:50px}
+.area-check{display:flex;align-items:center;gap:9px;color:var(--green);font-weight:700;
+  background:#eef7f2;width:100%;min-height:44px;border-radius:12px;padding:8px 14px;margin-top:12px}
+.area-check span{text-align:left;flex:1}
+.area-check:hover{background:#dcefe5}
+.variant-label{font-weight:600;color:#305349}
+.card .save,.detail .save{background:white;box-shadow:0 1px 6px #102d2324;
+  width:44px;height:44px;border:1px solid #dce7e0;right:7px;top:7px}
+.card .save[aria-pressed=true],.detail .save[aria-pressed=true]{background:#e4f5ec;color:#00634e}
+.product-heading{min-width:0;overflow-wrap:anywhere}
+.product-heading h1{font-size:20px;letter-spacing:-.5px;line-height:1.2;margin:2px 0}
+@media(max-width:730px){
+  .top{padding-top:7px;gap:7px}
+  .actions .nav{min-width:clamp(44px,13vw,54px);font-size:11.5px;line-height:1.2;gap:3px}
+  .actions .count{right:0;top:-1px}
+  .actions .nav svg{width:22px;height:22px}
+  .second nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:4px 0 calc(5px + env(safe-area-inset-bottom));box-shadow:0 -3px 14px #14382b08}
+  .second nav .nav{font-size:clamp(11px,3vw,13px);line-height:1.25;gap:4px;min-height:49px;letter-spacing:-.2px}
+  .second nav .nav[aria-current]{color:var(--green);font-weight:700}
+  .second nav .nav[aria-current]:after{top:-5px;left:18%;right:18%}
+  .second nav .nav[aria-current] svg{background:#daefe6;border-radius:12px;box-shadow:0 0 0 4px #daefe6}
+  .second nav .count{right:2px}
+  .area-check{font-size:14px;margin-top:10px}
+  .cats svg{width:52px;height:52px;padding:11px}
+  .card .save{right:4px;top:4px}
+  .detail .gallery-photo{max-height:min(340px,44vh)}
+  .title:has(.product-heading){margin-bottom:12px}
+  .mobile-commerce-bar,.checkout-pay-action{bottom:calc(59px + env(safe-area-inset-bottom))}
+}
+@media(max-width:365px){
+  .top .brand{font-size:19px;gap:3px}
+  .actions .nav{font-size:11px}
+}
+
+.title:has(.product-heading) label{margin-left:auto;max-width:100%;font-size:13px}
+.title:has(.product-heading) select{min-height:44px;font-size:15px}
+@media(max-width:730px){
+  .title:has(.product-heading){display:grid;grid-template-columns:auto 1fr;gap:10px}
+  .title:has(.product-heading) label{grid-column:1/-1;width:100%;display:flex;align-items:center;gap:10px}
+  .title:has(.product-heading) select{min-width:0;flex:1;font-size:16px}
+}
+
+.order-progress{display:grid;gap:4px;border-left:4px solid #247352;background:#edf7f1;padding:12px;border-radius:8px}
+.order-progress svg,.checkout-total-head svg,.btn svg{vertical-align:middle;flex:none}
+#case textarea,form[data-form=followup] textarea{font-size:16px;min-height:96px}
+main details:has(form[data-form=followup])>summary{padding-block:12px;font-weight:700;cursor:pointer}
 </style></head><body class="lm-blocking"><section id="lm-loader" data-mode="startup" aria-label="LocalMarket loading screen">
 <div class="lm-loader-inner">
 <svg class="lm-loader-mark" width="144" height="144" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M21.5 24V16a10.5 10.5 0 0 1 21 0V24" fill="none" stroke="#00634E" stroke-width="5.4" stroke-linecap="round"/><path d="M15 20H49Q53 20 54 24L57 50Q58 57 51 58H13Q6 57 7 50L10 24Q11 20 15 20Z" fill="#00634E"/><g class="lm-loader-eyes" fill="#FFCE59"><path d="M0 -4.9 C1.05 -4.9 1.02 -3.12 2.35 -1.98 C3.43 -1.04 4.9 -1.04 4.9 0 C4.9 1.04 3.43 1.04 2.35 1.98 C1.02 3.12 1.05 4.9 0 4.9 C-1.05 4.9 -1.02 3.12 -2.35 1.98 C-3.43 1.04 -4.9 1.04 -4.9 0 C-4.9 -1.04 -3.43 -1.04 -2.35 -1.98 C-1.02 -3.12 -1.05 -4.9 0 -4.9Z" transform="translate(23.6 30.1)"/><path d="M0 -4.9 C1.05 -4.9 1.02 -3.12 2.35 -1.98 C3.43 -1.04 4.9 -1.04 4.9 0 C4.9 1.04 3.43 1.04 2.35 1.98 C1.02 3.12 1.05 4.9 0 4.9 C-1.05 4.9 -1.02 3.12 -2.35 1.98 C-3.43 1.04 -4.9 1.04 -4.9 0 C-4.9 -1.04 -3.43 -1.04 -2.35 -1.98 C-1.02 -3.12 -1.05 -4.9 0 -4.9Z" transform="translate(40.4 30.1)"/></g><path d="M20.5 39.7Q32 52.7 43.5 39.7" fill="none" stroke="#FFCE59" stroke-width="5.3" stroke-linecap="round"/></svg>
@@ -1597,13 +1652,16 @@ const esc = (s) =>
 const paths = {
   home: 'M3 10l9-7 9 7v10H15v-7H9v7H3z',
   categories: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
-  bargain: 'M3 4v8l9 9 9-9-9-9H4zM8 8h.2M8 7a1 1 0 1 0 .1 2A1 1 0 0 0 8 7',
+  bargain: 'M3 3h9l10 10-9 9L3 12zM9 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0',
+  card: 'M2 5h20v14H2zM2 10h20M6 15h4',
   cart: 'M2 3h3l3 13h11l3-10H6M10 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0M20 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0',
   account: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0',
   messages: 'M21 11a9 8 0 0 1-12 8l-6 2 1.6-5A9 8 0 1 1 21 11M8 10h8m-8 4h5',
   saved: 'M12 21 4 13C-3 5 7-1 12 6c5-7 15-1 8 7z',
   notifications: 'M4 17h16c-4-5 1-13-8-13S8 12 4 17M10 20q2 2 4 0M12 2v2',
   pin: 'M19.5 10c0 5-7.5 12-7.5 12S4.5 15 4.5 10a7.5 7.5 0 1 1 15 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  previous: 'm15 5-7 7 7 7',
+  next: 'm9 5 7 7-7 7',
   down: 'm6 9 6 6 6-6',
   search: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6',
   orders: 'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5',
@@ -1619,12 +1677,12 @@ const paths = {
   c1: 'M8 3l-6 3 2 6 3-2v11h10V10l3 2 2-6-6-3a4 4 0 0 1-8 0',
   c2: 'M5 4q0-2 2-2h10q2 0 2 2v17H5zM6 10h12M8 6v1m0 6v3',
   c3: 'M2 4h20v13H2zM12 17v3m-5 0h10',
-  c4: 'M14 5a6 6 0 0 0-5 8l-6 6 2 2 7-6a6 6 0 0 0 8-7l-4 4-4-4 4-4z',
+  c4: 'M21 6a6 6 0 0 1-8 8l-7 7a2 2 0 0 1-3-3l7-7a6 6 0 0 1 8-8l-4 4 3 3z',
   c5: 'M7 14h10l-1 7H8zM12 14Q12 3 21 3q0 8-9 8M12 13Q2 13 3 5q9 0 9 8',
   help: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9a3 3 0 1 1 5 2q-2 1-2 3m0 3h.1',
 }
 const ic = (k, n = 21, fill = 'none') =>
-  `<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`
+  `<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`
 const A = (r, t, c = '', attr = '') => `<a class="${c}" href="#${esc(r)}" ${attr}>${t}</a>`
 const B = (a, t, c = 'btn', attr = '') =>
   `<button type="button" class="${c}" data-do="${esc(a)}" ${attr}>${t}</button>`
@@ -1689,15 +1747,15 @@ function shell() {
   const nav = (r, t, c = '', num = 0) =>
     A(
       r,
-      ic(r) + `<span>${t}</span>${num ? `<b class="count">${num}</b>` : ''}`,
+      ic(r) + (r==='categories' ? '<span class="dt">Categories</span><span class="mob">Browse</span>' : `<span>${t}</span>`) + `${num ? `<b class="count">${num}</b>` : ''}`,
       'nav ' + c,
-      (activeTab === r ? 'aria-current="page" ' : '') + `aria-label="${t}${num ? ' ' + num : ''}"`,
+      (activeTab === r ? 'aria-current="page" ' : '') + (r==='categories' ? '' : `aria-label="${t}${num ? ' ' + num : ''}"`),
     )
   const location = B('area', ic('pin', 19) + areas[S.area] + ic('down', 15), 'place')
   const search = `<form class="search" role="search" data-form="search"><input aria-label="Search products or shops" type="search" name="term" list="searchHints" maxlength="80" value="${esc(q.get('term'))}" placeholder="Search products or shops"><datalist id="searchHints">${searchHints(q.get("term"))}</datalist><button aria-label="Search">${ic('search', 21)}</button></form>`
   const toolsButton = B('lab', ic('settings', 18) + 'Preview', 'place lab')
   return `<header><div class="wrap top">${A('home', logo, 'brand')}${location}${search}<div class="actions">${nav('saved', 'Saved')}${nav('messages', 'Inbox', '', S.user ? S.threads.filter((t) => t.unread).length : 0)}${nav('cart', 'Cart', 'dt', count)}${nav('account', 'Account', 'dt')}${nav('notifications', 'Alerts', 'mob', S.user ? S.alerts.filter((a) => !a.read).length : 0)}</div></div>
- <div class="wrap second"><nav>${nav('home', 'Home')}${nav('categories', 'Categories')}${nav('bargain', 'Bargain')}${nav('orders', 'Orders', 'dt')}${nav('cart', 'Cart', 'mob', count)}${nav('account', 'Account', 'mob')}</nav><div class="row">${nav('notifications', 'Alerts', 'dt', S.user ? S.alerts.filter((a) => !a.read).length : 0)}${toolsButton}</div></div></header>
+ <div class="wrap second"><nav>${nav('home', 'Home')}${nav('categories', 'Categories')}${nav('bargain', 'Bargain')}${nav('orders', 'Orders')}${nav('cart', 'Cart', 'mob', count)}${nav('account', 'Account', 'mob')}</nav><div class="row">${nav('notifications', 'Alerts', 'dt', S.user ? S.alerts.filter((a) => !a.read).length : 0)}${toolsButton}</div></div></header>
  <main tabindex="-1" id="main" class="wrap" aria-label="Marketplace">${!online() ? note('Offline simulation · Cached catalogue only. ' + B('online', 'Reconnect', 'link'), true) : ''}${volatile ? note('Temporary session · Reloading will reset your preview.') : ''}${S.area && !['orders', 'order', 'confirmation'].includes(page) ? note('Browse only here. Ordering is available in the Aloe Park demo. ' + B('area', 'Change area', 'link')) : ''}<div id="view"></div></main>
  <footer class="wrap between"><span>LocalMarket preview · Fictional shops and prices</span>${A('support', 'Help & support', 'link')}</footer>`
 }
@@ -1705,14 +1763,14 @@ function saveBtn(p) {
   const on = !!S.saved[p.id]
   return B(
     'save:' + p.id,
-    ic('saved', 19, on ? 'currentColor' : 'none'),
+    ic('saved', 22, on ? 'currentColor' : 'none'),
     'icon save',
     `aria-pressed="${on}" aria-label="${on ? 'Unsave' : 'Save'} ${esc(p.name)}"`,
   )
 }
 function cards(list) {
   return list.length
-    ? `<div class="cards">${list.map((p, i) => `<article class="card">${A('product/' + p.id, `<div class="shot">${photo(p, '', i > 4)}${p.used || !p.stock ? pill(!p.stock ? 'Sold out' : 'Second-hand') : ''}</div><div class="info"><strong class="money">${price(p.price)}</strong><h3>${esc(p.name)}</h3><small>${esc(seller(p.m).name)}</small><small>${ic('pin', 14)} ${areas[seller(p.m).area].split(',')[0]} · ${!local(p.m) ? 'Browse only' : condition(p)}</small></div>`)}${saveBtn(p)}</article>`).join('')}</div>`
+    ? `<div class="cards">${list.map((p, i) => `<article class="card">${A('product/' + p.id, `<div class="shot">${photo(p, '', i > 4)}${p.used || !p.stock ? pill(!p.stock ? 'Sold out' : 'Second-hand') : ''}</div><div class="info"><strong class="money">${price(p.price)}</strong><h3>${esc(p.name)}</h3>${p.sku ? '<small class="variant-label">'+esc(p.options[0])+'</small>' : ''}<small>${esc(seller(p.m).name)}</small><small>${ic('pin', 14)} ${areas[seller(p.m).area].split(',')[0]} · ${!local(p.m) ? 'Browse only' : condition(p)}</small></div>`)}${saveBtn(p)}</article>`).join('')}</div>`
     : empty(
         'No products found',
         'Try a different search or category.',
@@ -1726,7 +1784,7 @@ function home() {
   const list = S.products.filter(visible)
   return (
     hero() + (S.area===0&&!S.areaConfirmed?firstUseNote():'') +
-    `<div class="cats">${cats.map((c, i) => A('category/' + i, ic('c' + i, 23) + c)).join('')}${A('categories', ic('categories') + 'All categories')}</div>` +
+    `<div class="cats">${cats.map((c, i) => A('category/' + i, ic('c' + i, 25) + c)).join('')}${A('categories', ic('categories') + 'All categories')}</div>` +
     head(S.area ? 'Explore South Africa' : 'Finds near you', 'search' + (S.area ? '' : '?area=0')) +
     cards(list.filter((p) => S.area || local(p.m)).slice(0, 8)) +
     head('Independent shops', 'search?type=shops') +
@@ -1773,7 +1831,7 @@ const galleryLabel=(p,i)=>esc(p.name)+' · illustrative view '+(i+1)
 function galleryMarkup(p,zoom=false) {
   const keys=galleryKeys(p);if(!keys.length)return '<p>Photo unavailable</p>'
   const index=Math.min(galleryIndex.get(+p.id)||0,keys.length-1)
-  const prevNext=keys.length>1?'<div class="gallery-controls">'+B('galleryStep:'+p.id+':-1','‹','icon gallery-prev','aria-label="Previous picture"')+'<span class="gallery-count" aria-live="polite">'+(index+1)+' / '+keys.length+'</span>'+B('galleryStep:'+p.id+':1','›','icon gallery-next','aria-label="Next picture"')+'</div>':''
+  const prevNext=keys.length>1?'<div class="gallery-controls">'+B('galleryStep:'+p.id+':-1',ic('previous',22),'icon gallery-prev','aria-label="Previous picture"')+'<span class="gallery-count" aria-live="polite">'+(index+1)+' / '+keys.length+'</span>'+B('galleryStep:'+p.id+':1',ic('next',22),'icon gallery-next','aria-label="Next picture"')+'</div>':''
   const thumbnails=keys.length>1?'<div class="gallery-thumbs">'+keys.map((k,i)=>B('galleryPick:'+p.id+':'+i,'<img src="'+media[k]+'" alt="">','gallery-thumb','aria-label="Picture '+(i+1)+'" aria-pressed="'+(i===index)+'"')).join('')+'</div>':''
   const picture='<img class="gallery-photo" src="'+media[keys[index]]+'" alt="'+galleryLabel(p,index)+'">'
   return '<div class="product-gallery '+(zoom?'zoom-gallery':'')+'" data-gallery="'+p.id+'" role="region" aria-label="Product picture gallery"><div class="gallery-frame">'+(zoom?'<div class="gallery-stage" tabindex="0" aria-label="Swipe or use arrow keys to view more pictures">'+picture+'</div>':B('zoom:'+p.id,picture,'gallery-stage wide','aria-label="Enlarge product photo"'))+prevNext+'</div>'+thumbnails+'<small class="gallery-disclaimer">Illustrative demo images · actual item and defects must be verified with the seller.</small></div>'
@@ -1823,7 +1881,7 @@ function shareProduct(pid) {
 }
 function firstUseNote() {
  if(S.areaConfirmed)return ''
- return note('Demo area: '+areas[S.area]+'. '+B('area','Confirm or change area','link')+' before ordering.')
+ return B('area',ic('pin',20)+'<span>Confirm or change area</span>'+ic('next',18),'area-check')
 }
 function trustSummary(p) {
  const used=p.used, shop=seller(p.m)
@@ -2293,7 +2351,7 @@ function purchaseForm(p, v, available) {
   const inCart = S.cart.find(line => line.id === p.id && line.v === v)?.qty || 0
   const limit = available - inCart
   if (limit <= 0) return note('Your cart already contains all available stock for this selection.') + btn('cart', 'View cart')
-  const size = p.options.length > 1 ? esc(p.options[v]) + ' · ' : ''
+  const size = p.sku || p.options.length > 1 ? esc(p.options[v]) + ' · ' : ''
   return field('add', 'add',
     txt('qty', 'Quantity', 1, `type="number" required min="1" max="${limit}" step="1"`) +
     (inCart ? '<small>' + inCart + ' in cart · ' + limit + ' more available</small>' : '') +
@@ -2350,11 +2408,11 @@ function product() {
   const v = Math.max(0, p.options.indexOf(q.get('variant'))),
     s = stock(p, v),
     m = seller(p.m)
-  return `<div class="row title">${B('back:home', ic('back'), 'icon', 'aria-label="Back"')}${A('category/' + p.c, cats[p.c], 'link')}</div><div class="detail"><div style="position:relative">${galleryMarkup(p)}${saveBtn(p)}</div>
- <div class="stack"><div>${pill(condition(p))}</div><h1>${esc(p.name)}</h1><strong class="money mob">${price(unit(p, v))}</strong>${A('shop/' + p.m, ic('store') + m.name + ' · ' + areas[m.area], 'link')}<p>${esc(p.desc)}</p><b>Packed size and weight</b><p>${esc(p.size)}</p>
+  return `<div class="row title">${B('back:home', ic('back'), 'icon', 'aria-label="Back"')}<div class="product-heading">${A('category/' + p.c, cats[p.c], 'link')}<h1 class="mob">${esc(p.name)}</h1></div>${p.sku ? sizeChoices(p,v) : ''}</div><div class="detail"><div style="position:relative">${galleryMarkup(p)}${saveBtn(p)}</div>
+ <div class="stack"><div>${pill(condition(p))}</div><h1 class="dt">${esc(p.name)}</h1><strong class="money mob">${price(unit(p, v))}</strong>${A('shop/' + p.m, ic('store') + m.name + ' · ' + areas[m.area], 'link')}<p>${esc(p.desc)}</p><b>Packed size and weight</b><p>${esc(p.size)}</p>
  <details><summary>Condition, returns & reviews</summary><p>${p.used ? 'Second-hand scope checked in the demo. See wear above. ' : ''}No additional warranty listed. Ask the shop for details. Request a return from your order for review.</p><p>No verified reviews yet.</p></details>
  <div class="row">${soft('chat:' + p.m + ':product/' + p.id, ic('messages') + ' Ask the shop')}${B('share:'+p.id,'Share product','btn soft')}</div>${trustSummary(p)}</div>
- ${box(`<strong class="money dt">${price(unit(p, v))}</strong><span>${s ? s + ' in stock' : 'Sold out'}</span>${sizeChoices(p, v)}
+ ${box(`<strong class="money dt">${price(unit(p, v))}</strong><span>${s ? s + ' in stock' : 'Sold out'}</span>${p.sku ? '' : sizeChoices(p, v)}
  <p>${local(p.m) ? 'Collection or LocalRide · Delivery quoted at checkout. ' + (p.large ? 'Bulky item, vehicle check required.' : '') : 'Browse only in your area.'}</p><small>Preparation time to be confirmed</small>
  ${s && local(p.m) ? purchaseForm(p, v, s) : !local(p.m) ? soft('area', 'Choose area') : note(p.options.length > 1 ? 'This size is sold out. Choose another size or browse similar products.' : 'This item is sold out. Browse similar products.', true) + A('category/' + p.c, 'Browse similar products', 'btn soft wide')}${A('new?item=' + p.id + '&v=' + v, 'Start a Bargain', 'btn soft wide')}`)}</div>`
 }
@@ -2526,7 +2584,7 @@ function newRequest() {
          select('ride', 'Fulfilment', ['Collect from shop', 'LocalRide delivery'], d.ride) +
          `<p id="drop">${+d.ride ? 'Sample destination · ' + mockAddress + ' · Ground floor' : ''}</p>${pair(areas[S.area], B('area', 'Change area', 'link'))}<small>Open for 24 hours. A qualifying exact match reserves your items for 60 minutes. No automatic payment. Use fictional details only.</small>`,
      ) +
-     sub('Review request'),
+     sub(ic('bargain')+' Review request'),
  )}</div>`
   )
 }
@@ -2658,7 +2716,8 @@ function compareOffers(r) {
       return '<div class="stack line">' +
         '<strong>' + esc(seller(o.m).name) + '</strong>' +
         pair('Goods', price(o.goods)) + pair(r.ride ? 'LocalRide' : 'Collection', price(o.fee)) +
-        pair('Total', price(o.goods + o.fee)) + '<small>' + delta + ' · Valid until ' + when(o.expires) + '</small></div>'
+        pair('Total', price(o.goods + o.fee)) + '<small>' + delta + ' · Valid until ' + when(o.expires) + '</small>' +
+        A('offer/' + r.id + '/' + o.id, 'Review this offer ' + ic('arrow',16), 'link') + '</div>'
     }).join('') + '</details>'
 }
 function offerTerms(r, o) {
@@ -2668,8 +2727,8 @@ function offerTerms(r, o) {
 function bargain() {
   return (
     title('Bargain') +
-    `<div class="narrow stack">${box(`<h2>What’s on your list?</h2><p>Set one budget for one or more items. The first shop to match every requirement reserves the bundle. You can also review and accept a counteroffer.</p>${S.area===0 ? btn('new', 'Start a Bargain ' + ic('arrow'))+B('sample', 'Try a fridge, cupboard and bed for R 5,000', 'link') : note('Browse only here. '+B('area','Choose eligible area','link'))}`, 'highlight')}
- ${S.draft ? btn('new', 'Continue draft') : ''}<h2>My requests</h2>${!S.user ? btn('auth?next=bargain', 'Sign in to view requests') : S.requests.length ? S.requests.map((r) => A('request/' + r.id, pill(bargainStatus(r)) + `<h3>${esc(labelReq(r))}</h3>` + pair(modeName(r), price(r.limit)) + (r.winner ? bargainPaymentPending(r) ? '<small>Check the original payment before retrying.</small>' : timer(r.until) : r.status === 'open' ? r.offers.filter((o) => o.status === 'pending').length + ' available offers' : ''), 'box stack')).join('') : empty('No requests yet', 'Your private requests will appear here.')}</div>`
+    `<div class="narrow stack">${box(`<h2>What’s on your list?</h2><p>Set one budget for one or more items. The first shop to match every requirement reserves the bundle. You can also review and accept a counteroffer.</p>${S.area===0 ? (S.draft ? '' : btn('new', 'Start a Bargain ' + ic('arrow')))+B('sample', 'Try a fridge, cupboard and bed for R 5,000', 'link') : note('Browse only here. '+B('area','Choose eligible area','link'))}`, 'highlight')}
+ ${S.draft ? btn('new', ic('bargain')+' Continue draft') : ''}<h2>My requests</h2>${!S.user ? btn('auth?next=bargain', 'Sign in to view requests') : S.requests.length ? S.requests.map((r) => A('request/' + r.id, pill(bargainStatus(r)) + `<h3>${esc(labelReq(r))}</h3>` + pair(modeName(r), price(r.limit)) + (r.winner ? bargainPaymentPending(r) ? '<small>Check the original payment before retrying.</small>' : timer(r.until) : r.status === 'open' ? r.offers.filter((o) => o.status === 'pending').length + ' available offers' : ''), 'box stack')).join('') : empty('No requests yet', 'Your private requests will appear here.')}</div>`
   )
 }
 function request() {
@@ -2693,7 +2752,7 @@ function request() {
        : r.status === 'open'
          ? `<h2>Shop responses</h2>${compareOffers(r)}<div class="row">${soft('exact:' + id, 'Simulate exact match')}${B('cancelReq:' + id, 'Cancel request', 'link danger')}</div>
  ${r.offers.some((o) => o.status === 'pending') ? '' : note('No current offers. Wait, request fresh offers or revise your list. ' + B('refreshOffers:' + id, 'Simulate offers', 'link'))}
- ${r.offers.map((o) => box(offerTerms(r, o) + (o.status === 'pending' ? `<small>Valid until ${when(o.expires)}</small>${btn('offer/' + id + '/' + o.id, 'Review counteroffer')}${soft('chat:' + o.m + ':request/' + id + ':' + o.id, 'Message shop')}` : pill(o.status)))).join('')}`
+ ${r.offers.map((o) => box(offerTerms(r, o) + (o.status === 'pending' ? `<small>Valid until ${when(o.expires)}</small>${btn('offer/' + id + '/' + o.id, ic('bargain')+' Review counteroffer')}${soft('chat:' + o.m + ':request/' + id + ':' + o.id, 'Message shop')}` : pill(o.status)))).join('')}`
          : ''
  }
  ${['open', 'expired', 'cancelled'].includes(r.status) ? soft('revise:' + id, 'Copy to a new draft') : ''}</div>`
@@ -2874,7 +2933,7 @@ const totalBox = (arr) =>
   box(
     pair('Merchandise', price(sum(arr, (g) => g.goods))) +
       pair(
-        'LocalRide',
+        arr.some(g => g.ride) ? 'LocalRide' : 'Collection',
         arr.some((g) => g.fee === null) ? 'Quote required' : price(sum(arr, (g) => g.fee)),
       ) +
       `<div class="line summary">${pair('Total', arr.some((g) => g.fee === null) ? 'Pending quote' : price(sum(arr, totalFor)))}</div><small>${arr.length} merchant order${arr.length === 1 ? '' : 's'} · One checkout</small>`,
@@ -2925,6 +2984,9 @@ function fulfilment() {
   if (problemCart()) return empty('Your cart needs attention', '', btn('cart', 'Review cart'))
   const a = groups(),
     ride = a.some((g) => g.ride)
+  const blocked = !online() ? 'Reconnect to review checkout. Your cart is still here.' :
+    ride && !S.destination ? 'Choose a sample delivery address above or switch to collection.' :
+    a.some(g => g.fee == null) ? 'Choose collection for shops without a delivery quote.' : ''
   return (
     title('Collection or delivery', 'cart') +
     `<div class="split"><div class="stack">
@@ -2935,7 +2997,7 @@ function fulfilment() {
    )
    .join('')}
  ${ride ? box(`<h3>Sample delivery address</h3>${select('destination', 'Aloe Park, GP', ['Choose a fictional address', mockAddress, '9 Rooibos Walk, Aloe Park, GP'], S.destination ?? S.preferredAddress ?? 0)}${select('stairs', 'Access', ['Ground floor', 'Stairs'], +!!S.stairs)}<small>No real address or location access needed. Timing is unconfirmed.</small>${B('map:area:delivery','View LocalRide route preview','btn soft')}`) : ''}</div>
- <div class="stack">${totalBox(a)}<small>Demo quotes lock for 15 minutes at review. You can release this hold before payment.</small>${B('begin', 'Review checkout', 'btn wide', a.some((g) => g.fee == null) || !online() || (ride && !S.destination) ? 'disabled' : '')}${A('cart', 'Return to cart', 'link')}</div></div>`
+ <div class="stack">${totalBox(a)}<small>Demo quotes lock for 15 minutes at review. You can release this hold before payment.</small>${blocked ? note(blocked,true) : ''}${B('begin', ic('orders')+' Review checkout', 'btn wide', blocked ? 'disabled' : '')}${A('cart', 'Return to cart', 'link')}</div></div>`
   )
 }
 document.addEventListener('change', (e) => {
@@ -3054,10 +3116,9 @@ function checkout() {
       btn('cart', 'Go to cart') + btn('bargain', 'My Bargains'),
     )
   const pending = unresolved()
-  const canPay=!pending&&!blockedHold(h)
-  const payLabel=(h.payment==='failed'?'Retry simulated payment · ':'Simulate payment · ')+price(sum(h.groups,totalFor))
+  const payLabel=ic('card')+' '+(h.payment==='failed'?'Retry simulated payment · ':'Simulate payment · ')+price(sum(h.groups,totalFor))
   return (
-    title('Review checkout') + box(pair('Checkout total',price(sum(h.groups,totalFor)))+'<small>One checkout · '+h.groups.length+' merchant order'+(h.groups.length===1?'':'s')+' · all shown charges included.</small>','checkout-total-head') +
+    title('Review checkout') + box(pair(ic('cart')+' Checkout total',price(sum(h.groups,totalFor)))+'<small>One checkout · '+h.groups.length+' merchant order'+(h.groups.length===1?'':'s')+' · all shown charges included.</small>','checkout-total-head') +
     `<div class="split"><div class="stack">${h.groups.map((g) => box(`<h2>${seller(g.m).name}</h2>${bill(g)}<p>${g.ride ? h.address + (h.stairs ? ' · Stairs' : ' · Ground floor') : esc(actualShopAddress(g.m))+' (fictional) · Collect after a ready notice'}</p>`)).join('')}</div>
  <div class="stack">${totalBox(h.groups)}${box(`<h3>Simulated in-app payment</h3><small>No real money or payment details.</small>
  ${
@@ -3067,7 +3128,7 @@ function checkout() {
            ? 'Checking payment…'
            : 'Payment result unknown. Check the original payment before trying again.',
          true,
-       ) + (h.payment === 'unknown' ? B('reconcile:' + h.id, 'Check payment status') : '')
+       ) + (h.payment === 'unknown' ? B('reconcile:' + h.id, ic('card')+' Check payment status') : '')
      : pair('Reserved until ' + when(h.until), timer(h.until)) +
        (h.payment === 'failed'
          ? note('Payment declined. Your items are still here. Try again before the hold expires.', true)
@@ -3383,8 +3444,8 @@ function orders() {
     list = S.orders.filter((o) => completed(o) === past)
   return (
     title('Orders') +
-    `<div class="narrow stack">${S.hold || interruptedReceipt() ? btn('checkout', 'Resume pending checkout') : ''}<div class="toolbar">${A('orders', 'Active', 'btn ' + (past ? 'soft' : ''))}${A('orders?tab=past', 'Past', 'btn ' + (!past ? 'soft' : ''))}</div>
- ${list.map((o) => A('order/' + o.id, `<div class="between"><h3>${seller(o.m).name}</h3>${pill(o.id)}</div><small>${when(o.date)} · ${o.ride ? 'LocalRide' : 'Collection'} · Payment ${o.payment.toLowerCase()}</small><p>${esc(o.lines.map((l) => l.name).join(', '))}</p>${pair(o.events.at(-1).title, price(totalFor(o)))}<span class="link">Order details ${ic('arrow', 16)}</span>`, 'box stack')).join('') || empty(past ? 'No past orders' : 'No active orders', '', btn('home', 'Browse products'))}</div>`
+    `<div class="narrow stack">${S.hold || interruptedReceipt() ? btn('checkout', ic('cart')+' Resume pending checkout') : ''}<div class="toolbar">${A('orders', 'Active', 'btn ' + (past ? 'soft' : ''))}${A('orders?tab=past', 'Past', 'btn ' + (!past ? 'soft' : ''))}</div>
+ ${list.map((o) => A('order/' + o.id, `<div class="between"><h3>${seller(o.m).name}</h3>${pill(o.id)}</div><small>${when(o.date)} · ${o.ride ? 'LocalRide' : 'Collection'} · Payment ${o.payment.toLowerCase()}</small><p>${esc(o.lines.map((l) => l.name).join(', '))}</p>${pair(ic('orders')+' '+esc(o.events.at(-1).title), price(totalFor(o)))}<span class="link">Order details ${ic('arrow', 16)}</span>`, 'box stack')).join('') || empty(past ? 'No past orders' : 'No active orders', '', btn('home', 'Browse products'))}</div>`
   )
 }
 function stepOrder(o, expected) {
@@ -3422,8 +3483,8 @@ function trackingSummary(o) {
   const latest = o.events.at(-1)
   const next = o.closed ? '' : o.cancellation === 'Pending' ? 'Merchant review' : o.issue ? 'Awaiting merchant review' : o.delay ? 'Waiting for delivery to resume' :
     completed(o) ? '' : steps(o)[o.step + 1]
-  return '<strong>' + esc(latest.title) + '</strong><small>Updated ' + when(latest.date) +
-    (next ? ' · Next step · ' + esc(next) : '') + '</small>'
+  return '<div class="order-progress"><strong>' + ic('orders')+' '+esc(latest.title) + '</strong><small>Updated ' + when(latest.date) +
+    (next ? ' · Next step · ' + esc(next) : '') + '</small></div>'
 }
 
 function order() {
@@ -3433,7 +3494,7 @@ function order() {
     title('Order ' + o.id, 'orders') +
     `<div class="split"><div class="stack">${box(`<h2>${seller(o.m).name}</h2>${pair('Simulated payment', o.payment)}${bill(o)}${o.approved ? pair('Simulated refunds approved',price(o.approved)) +
       pair('Projected goods after refund',price(o.goods-o.approved)) +
-      note('Original payment and delivery fee unchanged. No money moved.') : ''}${A('confirmation/' + o.ref, 'Checkout receipt #' + o.ref, 'link')}${o.bargainId?A('request/'+o.bargainId,'View accepted Bargain #'+o.bargainId,'link'):''}${soft('chat:' + o.m + ':order/' + id, 'Message shop')}${btn('support?order=' + id, 'Get order help')}`)}
+      note('Original payment and delivery fee unchanged. No money moved.') : ''}${A('confirmation/' + o.ref, 'Checkout receipt #' + o.ref, 'link')}${o.bargainId?A('request/'+o.bargainId,'View accepted Bargain #'+o.bargainId,'link'):''}${soft('chat:' + o.m + ':order/' + id, ic('messages')+' Message shop')}${btn('support?order=' + id, ic('help')+' Get order help')}`)}
  ${cases('order', id)}</div><div class="stack">${box(`<h2>${o.ride ? 'LocalRide tracking' : 'Collection'}</h2>${trackingSummary(o)}${o.closed ? note('Stock released. No refund has been confirmed. Use order help for payment review.') : o.cancellation === 'Pending' ? note('Fulfilment paused during cancellation review. Stock remains reserved.') : o.issue ? note('Review pending. Payment received, fulfilment unresolved. Contact support.', true) : o.ride ? `<p>${o.step >= 4 ? 'Tracking LR-' + o.id : 'Tracking not assigned'} · ${completed(o) ? 'Demo handover recorded' : 'Arrival time unconfirmed'}</p>` : `<p>${completed(o) ? 'Demo handover recorded' : o.step === 3 ? 'Collect at the Aloe Park shop counter with order ' + o.id + ' · '+esc(actualShopAddress(o.m))+' (fictional)' : 'Wait for the shop to mark the order ready.'}</p>`}
  ${B('map:'+o.m+':'+(o.ride?'delivery':'shop'),o.ride?'View route preview':'View collection map','btn soft wide')}<ol class="timeline">${o.events.map((e) => `<li>${e.title}<small>${when(e.date)}</small></li>`).join('')}</ol>
  ${!o.token && !o.issue && !completed(o) ? `<div class="stack highlight"><b>Preview fulfilment</b>${!o.delay ? soft('advance:' + id + ':' + o.step, 'Simulate · ' + steps(o)[o.step + 1]) : ''}${o.ride ? soft('delay:' + id, o.delay ? 'Simulate recovery' : 'Simulate delay') : ''}</div>` : ''}`)}</div></div>`
@@ -3461,12 +3522,12 @@ function caseHistory(t) {
     '<li>' + esc(e.sender) + ' · ' + when(e.at) + '<p>' + esc(e.message) + '</p>' +
     (e.evidence ? '<small>Sample evidence recorded</small>' : '') + '</li>').join('') : (t.updates || []).map(u =>
     '<li>Details added · ' + when(u.at) + '<p>' + esc(u.details) + '</p></li>').join('')
-  return '<details><summary>Case history and follow-up</summary><ol class="timeline"><li>Submitted · ' +
+  return '<details' + (t.followupDraft ? ' open' : '') + '><summary>Case history and follow-up</summary><ol class="timeline"><li>Submitted · ' +
     when(t.at) + (t.stage ? '<small>' + esc(t.stage) + '</small>' : '') + '</li>' + entries +
     '</ol>' + field('followup-' + t.id, 'followup',
       '<input type="hidden" name="ticket" value="' + esc(t.id) + '">' +
       '<label>Add information · sample details only<textarea name="details" rows="3" maxlength="500" required>' +
-      esc(t.followupDraft || '') + '</textarea></label>' + sub('Add to case')) + '</details>'
+      esc(t.followupDraft || '') + '</textarea></label>' + sub(ic('messages')+' Add to case')) + '</details>'
 }
 
 function currentSupportOrder() {
@@ -3525,7 +3586,7 @@ function support() {
   if (!k)
     return (
       title('Help & support') +
-      `<div class="narrow stack">${box(`<h2>Need help with a purchase?</h2>${A("policies","Shopping and buyer help","link")}<p>Choose your order to request a cancellation, return or refund, or report an issue.</p>${btn('orders', 'Find an order')}<details><summary>Delivery and collection</summary><p>Track LocalRide or wait for the shop’s collection notice in your order. Your shops may be at different stages.</p></details><details><summary>How do I report a seller?</summary><p>Use Report shop on their storefront or Report conversation in your inbox.</p></details>`)}${S.user ? S.tickets.map((t) => A(t.key === 'order' ? 'order/' + t.ctx : 'support?' + t.key + '=' + t.ctx, 'Case #' + t.id + ' · ' + t.reason + ' · ' + (t.status || t.decision || 'Submitted'), 'link')).join('') : ''}</div>`
+      `<div class="narrow stack">${box(`<h2>Need help with a purchase?</h2>${A("policies","Shopping and buyer help","link")}<p>Choose your order to request a cancellation, return or refund, or report an issue.</p>${btn('orders', ic('orders')+' Find an order')}<details><summary>Delivery and collection</summary><p>Track LocalRide or wait for the shop’s collection notice in your order. Your shops may be at different stages.</p></details><details><summary>How do I report a seller?</summary><p>Use Report shop on their storefront or Report conversation in your inbox.</p></details>`)}${S.user ? S.tickets.map((t) => A(t.key === 'order' ? 'order/' + t.ctx : 'support?' + t.key + '=' + t.ctx, 'Case #' + t.id + ' · ' + t.reason + ' · ' + (t.status || t.decision || 'Submitted'), 'link')).join('') : ''}</div>`
     )
   if (!S.user) return auth()
   const obj = k === 'order' ? byId(S.orders, ctx) : k === 'thread' ? threadOf(ctx) : seller(ctx)
@@ -3539,9 +3600,8 @@ function support() {
   const saved = k === 'order' && obj.helpDraft
   const stale = saved && !reasons.includes(saved.reason)
   return (
-    title('Get help') +
-    `<div class="narrow stack">${pair(k === 'order' ? 'Order ' + ctx : 'Shop', seller(k === 'shop' ? +ctx : obj.m).name)}${k === 'order' ? pair('Order total', price(totalFor(obj))) + A('order/' + ctx, 'View order and tracking', 'link') +
-      A('policies', 'Shopping and buyer help', 'link') : ''}${cases(k, ctx)}${box(
+    title('Get help', k === 'order' ? 'order/' + ctx : 'home') +
+    `<div class="narrow stack">${pair(k === 'order' ? 'Order ' + ctx : 'Shop', seller(k === 'shop' ? +ctx : obj.m).name)}${k === 'order' ? pair('Order total', price(totalFor(obj))) : ''}${cases(k, ctx)}${box(
       field(
         'case',
         'case',
@@ -3553,9 +3613,10 @@ function support() {
         ) +
           `<label>What happened? Use sample details only.<textarea required name="details" maxlength="500" rows="4">${esc(saved?.details || '')}</textarea></label><label class="row"><input type="checkbox" name="file" ${saved?.file ? 'checked' : ''}> Attach a sample photo as evidence</label><small>This saves a local demo case. No file is uploaded or sent.</small>` +
           (stale ? note('The order has moved on. Choose another issue before submitting.', true) : '') +
-          sub('Submit demo request'),
+          sub(ic('help')+' Submit demo request'),
       ),
-    )}</div>`
+    )}${k === 'order' ? A('order/' + ctx, 'View order and tracking', 'link') +
+      A('policies', 'Shopping and buyer help', 'link') : ''}</div>`
   )
 }
 forms.case = (d) => {

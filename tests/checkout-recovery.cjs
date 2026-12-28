@@ -34,6 +34,8 @@ async function run() {
         if (!await page.evaluate(() => S.user)) await click('signin')
         await click('begin')
         await page.waitForFunction(() => page === 'checkout')
+        await page.locator('.checkout-pay-action svg').waitFor()
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width)
       }
       const ledger = () => page.evaluate(() => [S.receipts.length, S.orders.length, S.cart.length,
         stock(prod(0)), stock(prod(1)), S.receipts.at(-1)?.total ?? 0])
@@ -45,6 +47,8 @@ async function run() {
         await fit()
       }
       await basket()
+      assert.equal(await page.locator('main').getByText('LocalRide',{exact:true}).count(),0)
+      assert.equal(await page.locator('main').getByText('Collection',{exact:true}).count(),3)
       await simulate('payMode','slow')
       await click('pay:')
       // Replay handlers while the first payment is pending.
@@ -77,6 +81,8 @@ async function run() {
       await page.waitForFunction(k => route === 'confirmation/' + k, k)
       assert.deepEqual(await ledger(), twice)
       await basket()
+      assert.equal(await page.locator('main').getByText('LocalRide',{exact:true}).count(),0)
+      assert.equal(await page.locator('main').getByText('Collection',{exact:true}).count(),3)
       await simulate('payMode','slow')
       await click('pay:')
       await page.reload()
@@ -96,6 +102,8 @@ async function run() {
       if (width === 390) {
         await page.locator('a[href="#fulfilment"]:visible').first().click()
         await click('begin')
+        assert.equal(await page.locator('main').getByText('LocalRide',{exact:true}).count(),0)
+        assert.equal(await page.locator('main').getByText('Collection',{exact:true}).count(),2)
         await simulate('payMode','slow')
         await click('pay:')
         const [ref,attempt] = await page.evaluate(() => [S.hold.id,S.hold.attempt])

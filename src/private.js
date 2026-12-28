@@ -177,8 +177,8 @@ function orders() {
     list = S.orders.filter((o) => completed(o) === past)
   return (
     title('Orders') +
-    `<div class="narrow stack">${S.hold || interruptedReceipt() ? btn('checkout', 'Resume pending checkout') : ''}<div class="toolbar">${A('orders', 'Active', 'btn ' + (past ? 'soft' : ''))}${A('orders?tab=past', 'Past', 'btn ' + (!past ? 'soft' : ''))}</div>
- ${list.map((o) => A('order/' + o.id, `<div class="between"><h3>${seller(o.m).name}</h3>${pill(o.id)}</div><small>${when(o.date)} · ${o.ride ? 'LocalRide' : 'Collection'} · Payment ${o.payment.toLowerCase()}</small><p>${esc(o.lines.map((l) => l.name).join(', '))}</p>${pair(o.events.at(-1).title, price(totalFor(o)))}<span class="link">Order details ${ic('arrow', 16)}</span>`, 'box stack')).join('') || empty(past ? 'No past orders' : 'No active orders', '', btn('home', 'Browse products'))}</div>`
+    `<div class="narrow stack">${S.hold || interruptedReceipt() ? btn('checkout', ic('cart')+' Resume pending checkout') : ''}<div class="toolbar">${A('orders', 'Active', 'btn ' + (past ? 'soft' : ''))}${A('orders?tab=past', 'Past', 'btn ' + (!past ? 'soft' : ''))}</div>
+ ${list.map((o) => A('order/' + o.id, `<div class="between"><h3>${seller(o.m).name}</h3>${pill(o.id)}</div><small>${when(o.date)} · ${o.ride ? 'LocalRide' : 'Collection'} · Payment ${o.payment.toLowerCase()}</small><p>${esc(o.lines.map((l) => l.name).join(', '))}</p>${pair(ic('orders')+' '+esc(o.events.at(-1).title), price(totalFor(o)))}<span class="link">Order details ${ic('arrow', 16)}</span>`, 'box stack')).join('') || empty(past ? 'No past orders' : 'No active orders', '', btn('home', 'Browse products'))}</div>`
   )
 }
 function stepOrder(o, expected) {
@@ -216,8 +216,8 @@ function trackingSummary(o) {
   const latest = o.events.at(-1)
   const next = o.closed ? '' : o.cancellation === 'Pending' ? 'Merchant review' : o.issue ? 'Awaiting merchant review' : o.delay ? 'Waiting for delivery to resume' :
     completed(o) ? '' : steps(o)[o.step + 1]
-  return '<strong>' + esc(latest.title) + '</strong><small>Updated ' + when(latest.date) +
-    (next ? ' · Next step · ' + esc(next) : '') + '</small>'
+  return '<div class="order-progress"><strong>' + ic('orders')+' '+esc(latest.title) + '</strong><small>Updated ' + when(latest.date) +
+    (next ? ' · Next step · ' + esc(next) : '') + '</small></div>'
 }
 
 function order() {
@@ -227,7 +227,7 @@ function order() {
     title('Order ' + o.id, 'orders') +
     `<div class="split"><div class="stack">${box(`<h2>${seller(o.m).name}</h2>${pair('Simulated payment', o.payment)}${bill(o)}${o.approved ? pair('Simulated refunds approved',price(o.approved)) +
       pair('Projected goods after refund',price(o.goods-o.approved)) +
-      note('Original payment and delivery fee unchanged. No money moved.') : ''}${A('confirmation/' + o.ref, 'Checkout receipt #' + o.ref, 'link')}${o.bargainId?A('request/'+o.bargainId,'View accepted Bargain #'+o.bargainId,'link'):''}${soft('chat:' + o.m + ':order/' + id, 'Message shop')}${btn('support?order=' + id, 'Get order help')}`)}
+      note('Original payment and delivery fee unchanged. No money moved.') : ''}${A('confirmation/' + o.ref, 'Checkout receipt #' + o.ref, 'link')}${o.bargainId?A('request/'+o.bargainId,'View accepted Bargain #'+o.bargainId,'link'):''}${soft('chat:' + o.m + ':order/' + id, ic('messages')+' Message shop')}${btn('support?order=' + id, ic('help')+' Get order help')}`)}
  ${cases('order', id)}</div><div class="stack">${box(`<h2>${o.ride ? 'LocalRide tracking' : 'Collection'}</h2>${trackingSummary(o)}${o.closed ? note('Stock released. No refund has been confirmed. Use order help for payment review.') : o.cancellation === 'Pending' ? note('Fulfilment paused during cancellation review. Stock remains reserved.') : o.issue ? note('Review pending. Payment received, fulfilment unresolved. Contact support.', true) : o.ride ? `<p>${o.step >= 4 ? 'Tracking LR-' + o.id : 'Tracking not assigned'} · ${completed(o) ? 'Demo handover recorded' : 'Arrival time unconfirmed'}</p>` : `<p>${completed(o) ? 'Demo handover recorded' : o.step === 3 ? 'Collect at the Aloe Park shop counter with order ' + o.id + ' · '+esc(actualShopAddress(o.m))+' (fictional)' : 'Wait for the shop to mark the order ready.'}</p>`}
  ${B('map:'+o.m+':'+(o.ride?'delivery':'shop'),o.ride?'View route preview':'View collection map','btn soft wide')}<ol class="timeline">${o.events.map((e) => `<li>${e.title}<small>${when(e.date)}</small></li>`).join('')}</ol>
  ${!o.token && !o.issue && !completed(o) ? `<div class="stack highlight"><b>Preview fulfilment</b>${!o.delay ? soft('advance:' + id + ':' + o.step, 'Simulate · ' + steps(o)[o.step + 1]) : ''}${o.ride ? soft('delay:' + id, o.delay ? 'Simulate recovery' : 'Simulate delay') : ''}</div>` : ''}`)}</div></div>`
@@ -255,12 +255,12 @@ function caseHistory(t) {
     '<li>' + esc(e.sender) + ' · ' + when(e.at) + '<p>' + esc(e.message) + '</p>' +
     (e.evidence ? '<small>Sample evidence recorded</small>' : '') + '</li>').join('') : (t.updates || []).map(u =>
     '<li>Details added · ' + when(u.at) + '<p>' + esc(u.details) + '</p></li>').join('')
-  return '<details><summary>Case history and follow-up</summary><ol class="timeline"><li>Submitted · ' +
+  return '<details' + (t.followupDraft ? ' open' : '') + '><summary>Case history and follow-up</summary><ol class="timeline"><li>Submitted · ' +
     when(t.at) + (t.stage ? '<small>' + esc(t.stage) + '</small>' : '') + '</li>' + entries +
     '</ol>' + field('followup-' + t.id, 'followup',
       '<input type="hidden" name="ticket" value="' + esc(t.id) + '">' +
       '<label>Add information · sample details only<textarea name="details" rows="3" maxlength="500" required>' +
-      esc(t.followupDraft || '') + '</textarea></label>' + sub('Add to case')) + '</details>'
+      esc(t.followupDraft || '') + '</textarea></label>' + sub(ic('messages')+' Add to case')) + '</details>'
 }
 
 function currentSupportOrder() {
@@ -319,7 +319,7 @@ function support() {
   if (!k)
     return (
       title('Help & support') +
-      `<div class="narrow stack">${box(`<h2>Need help with a purchase?</h2>${A("policies","Shopping and buyer help","link")}<p>Choose your order to request a cancellation, return or refund, or report an issue.</p>${btn('orders', 'Find an order')}<details><summary>Delivery and collection</summary><p>Track LocalRide or wait for the shop’s collection notice in your order. Your shops may be at different stages.</p></details><details><summary>How do I report a seller?</summary><p>Use Report shop on their storefront or Report conversation in your inbox.</p></details>`)}${S.user ? S.tickets.map((t) => A(t.key === 'order' ? 'order/' + t.ctx : 'support?' + t.key + '=' + t.ctx, 'Case #' + t.id + ' · ' + t.reason + ' · ' + (t.status || t.decision || 'Submitted'), 'link')).join('') : ''}</div>`
+      `<div class="narrow stack">${box(`<h2>Need help with a purchase?</h2>${A("policies","Shopping and buyer help","link")}<p>Choose your order to request a cancellation, return or refund, or report an issue.</p>${btn('orders', ic('orders')+' Find an order')}<details><summary>Delivery and collection</summary><p>Track LocalRide or wait for the shop’s collection notice in your order. Your shops may be at different stages.</p></details><details><summary>How do I report a seller?</summary><p>Use Report shop on their storefront or Report conversation in your inbox.</p></details>`)}${S.user ? S.tickets.map((t) => A(t.key === 'order' ? 'order/' + t.ctx : 'support?' + t.key + '=' + t.ctx, 'Case #' + t.id + ' · ' + t.reason + ' · ' + (t.status || t.decision || 'Submitted'), 'link')).join('') : ''}</div>`
     )
   if (!S.user) return auth()
   const obj = k === 'order' ? byId(S.orders, ctx) : k === 'thread' ? threadOf(ctx) : seller(ctx)
@@ -333,9 +333,8 @@ function support() {
   const saved = k === 'order' && obj.helpDraft
   const stale = saved && !reasons.includes(saved.reason)
   return (
-    title('Get help') +
-    `<div class="narrow stack">${pair(k === 'order' ? 'Order ' + ctx : 'Shop', seller(k === 'shop' ? +ctx : obj.m).name)}${k === 'order' ? pair('Order total', price(totalFor(obj))) + A('order/' + ctx, 'View order and tracking', 'link') +
-      A('policies', 'Shopping and buyer help', 'link') : ''}${cases(k, ctx)}${box(
+    title('Get help', k === 'order' ? 'order/' + ctx : 'home') +
+    `<div class="narrow stack">${pair(k === 'order' ? 'Order ' + ctx : 'Shop', seller(k === 'shop' ? +ctx : obj.m).name)}${k === 'order' ? pair('Order total', price(totalFor(obj))) : ''}${cases(k, ctx)}${box(
       field(
         'case',
         'case',
@@ -347,9 +346,10 @@ function support() {
         ) +
           `<label>What happened? Use sample details only.<textarea required name="details" maxlength="500" rows="4">${esc(saved?.details || '')}</textarea></label><label class="row"><input type="checkbox" name="file" ${saved?.file ? 'checked' : ''}> Attach a sample photo as evidence</label><small>This saves a local demo case. No file is uploaded or sent.</small>` +
           (stale ? note('The order has moved on. Choose another issue before submitting.', true) : '') +
-          sub('Submit demo request'),
+          sub(ic('help')+' Submit demo request'),
       ),
-    )}</div>`
+    )}${k === 'order' ? A('order/' + ctx, 'View order and tracking', 'link') +
+      A('policies', 'Shopping and buyer help', 'link') : ''}</div>`
   )
 }
 forms.case = (d) => {

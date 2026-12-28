@@ -190,7 +190,7 @@ function purchaseForm(p, v, available) {
   const inCart = S.cart.find(line => line.id === p.id && line.v === v)?.qty || 0
   const limit = available - inCart
   if (limit <= 0) return note('Your cart already contains all available stock for this selection.') + btn('cart', 'View cart')
-  const size = p.options.length > 1 ? esc(p.options[v]) + ' · ' : ''
+  const size = p.sku || p.options.length > 1 ? esc(p.options[v]) + ' · ' : ''
   return field('add', 'add',
     txt('qty', 'Quantity', 1, `type="number" required min="1" max="${limit}" step="1"`) +
     (inCart ? '<small>' + inCart + ' in cart · ' + limit + ' more available</small>' : '') +
@@ -247,11 +247,11 @@ function product() {
   const v = Math.max(0, p.options.indexOf(q.get('variant'))),
     s = stock(p, v),
     m = seller(p.m)
-  return `<div class="row title">${B('back:home', ic('back'), 'icon', 'aria-label="Back"')}${A('category/' + p.c, cats[p.c], 'link')}</div><div class="detail"><div style="position:relative">${galleryMarkup(p)}${saveBtn(p)}</div>
- <div class="stack"><div>${pill(condition(p))}</div><h1>${esc(p.name)}</h1><strong class="money mob">${price(unit(p, v))}</strong>${A('shop/' + p.m, ic('store') + m.name + ' · ' + areas[m.area], 'link')}<p>${esc(p.desc)}</p><b>Packed size and weight</b><p>${esc(p.size)}</p>
+  return `<div class="row title">${B('back:home', ic('back'), 'icon', 'aria-label="Back"')}<div class="product-heading">${A('category/' + p.c, cats[p.c], 'link')}<h1 class="mob">${esc(p.name)}</h1></div>${p.sku ? sizeChoices(p,v) : ''}</div><div class="detail"><div style="position:relative">${galleryMarkup(p)}${saveBtn(p)}</div>
+ <div class="stack"><div>${pill(condition(p))}</div><h1 class="dt">${esc(p.name)}</h1><strong class="money mob">${price(unit(p, v))}</strong>${A('shop/' + p.m, ic('store') + m.name + ' · ' + areas[m.area], 'link')}<p>${esc(p.desc)}</p><b>Packed size and weight</b><p>${esc(p.size)}</p>
  <details><summary>Condition, returns & reviews</summary><p>${p.used ? 'Second-hand scope checked in the demo. See wear above. ' : ''}No additional warranty listed. Ask the shop for details. Request a return from your order for review.</p><p>No verified reviews yet.</p></details>
  <div class="row">${soft('chat:' + p.m + ':product/' + p.id, ic('messages') + ' Ask the shop')}${B('share:'+p.id,'Share product','btn soft')}</div>${trustSummary(p)}</div>
- ${box(`<strong class="money dt">${price(unit(p, v))}</strong><span>${s ? s + ' in stock' : 'Sold out'}</span>${sizeChoices(p, v)}
+ ${box(`<strong class="money dt">${price(unit(p, v))}</strong><span>${s ? s + ' in stock' : 'Sold out'}</span>${p.sku ? '' : sizeChoices(p, v)}
  <p>${local(p.m) ? 'Collection or LocalRide · Delivery quoted at checkout. ' + (p.large ? 'Bulky item, vehicle check required.' : '') : 'Browse only in your area.'}</p><small>Preparation time to be confirmed</small>
  ${s && local(p.m) ? purchaseForm(p, v, s) : !local(p.m) ? soft('area', 'Choose area') : note(p.options.length > 1 ? 'This size is sold out. Choose another size or browse similar products.' : 'This item is sold out. Browse similar products.', true) + A('category/' + p.c, 'Browse similar products', 'btn soft wide')}${A('new?item=' + p.id + '&v=' + v, 'Start a Bargain', 'btn soft wide')}`)}</div>`
 }

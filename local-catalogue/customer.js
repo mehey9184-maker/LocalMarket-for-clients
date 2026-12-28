@@ -25,8 +25,9 @@ function relatedSkus(p){
   const normalize=name=>name.trim().replace(/\s+/g,' ').toLowerCase()
   const list=publicList().filter(x=>x.m===p.m && normalize(x.name)===normalize(p.name))
   if(list.length<2)return ''
-  return select('sharedSku','Variant',list.map(x=>[x.id,x.options[0]+' · '+price(x.price)+
-    (x.stock?' · '+x.stock+' left':' · Sold out')]),p.id)
+  const differentPrices=list.some(x=>x.price!==p.price)
+  return select('sharedSku','Variant',list.map(x=>[x.id,x.options[0]+
+    (x.stock?' · '+x.stock+' left':' · Sold out')+(differentPrices?' · '+price(x.price):'')]),p.id)
 }
 document.addEventListener('change',e=>{
   if(e.target.name!=='sharedSku')return

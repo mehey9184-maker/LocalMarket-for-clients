@@ -39,7 +39,7 @@ const totalBox = (arr) =>
   box(
     pair('Merchandise', price(sum(arr, (g) => g.goods))) +
       pair(
-        'LocalRide',
+        arr.some(g => g.ride) ? 'LocalRide' : 'Collection',
         arr.some((g) => g.fee === null) ? 'Quote required' : price(sum(arr, (g) => g.fee)),
       ) +
       `<div class="line summary">${pair('Total', arr.some((g) => g.fee === null) ? 'Pending quote' : price(sum(arr, totalFor)))}</div><small>${arr.length} merchant order${arr.length === 1 ? '' : 's'} · One checkout</small>`,
@@ -90,6 +90,9 @@ function fulfilment() {
   if (problemCart()) return empty('Your cart needs attention', '', btn('cart', 'Review cart'))
   const a = groups(),
     ride = a.some((g) => g.ride)
+  const blocked = !online() ? 'Reconnect to review checkout. Your cart is still here.' :
+    ride && !S.destination ? 'Choose a sample delivery address above or switch to collection.' :
+    a.some(g => g.fee == null) ? 'Choose collection for shops without a delivery quote.' : ''
   return (
     title('Collection or delivery', 'cart') +
     `<div class="split"><div class="stack">
@@ -100,7 +103,7 @@ function fulfilment() {
    )
    .join('')}
  ${ride ? box(`<h3>Sample delivery address</h3>${select('destination', 'Aloe Park, GP', ['Choose a fictional address', mockAddress, '9 Rooibos Walk, Aloe Park, GP'], S.destination ?? S.preferredAddress ?? 0)}${select('stairs', 'Access', ['Ground floor', 'Stairs'], +!!S.stairs)}<small>No real address or location access needed. Timing is unconfirmed.</small>${B('map:area:delivery','View LocalRide route preview','btn soft')}`) : ''}</div>
- <div class="stack">${totalBox(a)}<small>Demo quotes lock for 15 minutes at review. You can release this hold before payment.</small>${B('begin', 'Review checkout', 'btn wide', a.some((g) => g.fee == null) || !online() || (ride && !S.destination) ? 'disabled' : '')}${A('cart', 'Return to cart', 'link')}</div></div>`
+ <div class="stack">${totalBox(a)}<small>Demo quotes lock for 15 minutes at review. You can release this hold before payment.</small>${blocked ? note(blocked,true) : ''}${B('begin', ic('orders')+' Review checkout', 'btn wide', blocked ? 'disabled' : '')}${A('cart', 'Return to cart', 'link')}</div></div>`
   )
 }
 document.addEventListener('change', (e) => {
@@ -219,10 +222,9 @@ function checkout() {
       btn('cart', 'Go to cart') + btn('bargain', 'My Bargains'),
     )
   const pending = unresolved()
-  const canPay=!pending&&!blockedHold(h)
-  const payLabel=(h.payment==='failed'?'Retry simulated payment · ':'Simulate payment · ')+price(sum(h.groups,totalFor))
+  const payLabel=ic('card')+' '+(h.payment==='failed'?'Retry simulated payment · ':'Simulate payment · ')+price(sum(h.groups,totalFor))
   return (
-    title('Review checkout') + box(pair('Checkout total',price(sum(h.groups,totalFor)))+'<small>One checkout · '+h.groups.length+' merchant order'+(h.groups.length===1?'':'s')+' · all shown charges included.</small>','checkout-total-head') +
+    title('Review checkout') + box(pair(ic('cart')+' Checkout total',price(sum(h.groups,totalFor)))+'<small>One checkout · '+h.groups.length+' merchant order'+(h.groups.length===1?'':'s')+' · all shown charges included.</small>','checkout-total-head') +
     `<div class="split"><div class="stack">${h.groups.map((g) => box(`<h2>${seller(g.m).name}</h2>${bill(g)}<p>${g.ride ? h.address + (h.stairs ? ' · Stairs' : ' · Ground floor') : esc(actualShopAddress(g.m))+' (fictional) · Collect after a ready notice'}</p>`)).join('')}</div>
  <div class="stack">${totalBox(h.groups)}${box(`<h3>Simulated in-app payment</h3><small>No real money or payment details.</small>
  ${
@@ -232,7 +234,7 @@ function checkout() {
            ? 'Checking payment…'
            : 'Payment result unknown. Check the original payment before trying again.',
          true,
-       ) + (h.payment === 'unknown' ? B('reconcile:' + h.id, 'Check payment status') : '')
+       ) + (h.payment === 'unknown' ? B('reconcile:' + h.id, ic('card')+' Check payment status') : '')
      : pair('Reserved until ' + when(h.until), timer(h.until)) +
        (h.payment === 'failed'
          ? note('Payment declined. Your items are still here. Try again before the hold expires.', true)

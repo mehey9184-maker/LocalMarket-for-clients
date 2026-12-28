@@ -34,7 +34,7 @@ const galleryLabel=(p,i)=>esc(p.name)+' · illustrative view '+(i+1)
 function galleryMarkup(p,zoom=false) {
   const keys=galleryKeys(p);if(!keys.length)return '<p>Photo unavailable</p>'
   const index=Math.min(galleryIndex.get(+p.id)||0,keys.length-1)
-  const prevNext=keys.length>1?'<div class="gallery-controls">'+B('galleryStep:'+p.id+':-1','‹','icon gallery-prev','aria-label="Previous picture"')+'<span class="gallery-count" aria-live="polite">'+(index+1)+' / '+keys.length+'</span>'+B('galleryStep:'+p.id+':1','›','icon gallery-next','aria-label="Next picture"')+'</div>':''
+  const prevNext=keys.length>1?'<div class="gallery-controls">'+B('galleryStep:'+p.id+':-1',ic('previous',22),'icon gallery-prev','aria-label="Previous picture"')+'<span class="gallery-count" aria-live="polite">'+(index+1)+' / '+keys.length+'</span>'+B('galleryStep:'+p.id+':1',ic('next',22),'icon gallery-next','aria-label="Next picture"')+'</div>':''
   const thumbnails=keys.length>1?'<div class="gallery-thumbs">'+keys.map((k,i)=>B('galleryPick:'+p.id+':'+i,'<img src="'+media[k]+'" alt="">','gallery-thumb','aria-label="Picture '+(i+1)+'" aria-pressed="'+(i===index)+'"')).join('')+'</div>':''
   const picture='<img class="gallery-photo" src="'+media[keys[index]]+'" alt="'+galleryLabel(p,index)+'">'
   return '<div class="product-gallery '+(zoom?'zoom-gallery':'')+'" data-gallery="'+p.id+'" role="region" aria-label="Product picture gallery"><div class="gallery-frame">'+(zoom?'<div class="gallery-stage" tabindex="0" aria-label="Swipe or use arrow keys to view more pictures">'+picture+'</div>':B('zoom:'+p.id,picture,'gallery-stage wide','aria-label="Enlarge product photo"'))+prevNext+'</div>'+thumbnails+'<small class="gallery-disclaimer">Illustrative demo images · actual item and defects must be verified with the seller.</small></div>'
@@ -84,7 +84,7 @@ function shareProduct(pid) {
 }
 function firstUseNote() {
  if(S.areaConfirmed)return ''
- return note('Demo area: '+areas[S.area]+'. '+B('area','Confirm or change area','link')+' before ordering.')
+ return B('area',ic('pin',20)+'<span>Confirm or change area</span>'+ic('next',18),'area-check')
 }
 function trustSummary(p) {
  const used=p.used, shop=seller(p.m)
