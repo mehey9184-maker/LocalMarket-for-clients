@@ -1,6 +1,6 @@
 # Local catalogue rehearsal
 
-Use LocalMarket-POS-Pawn-Manager branch feature/merchant-local-chat.
+Use LocalMarket-POS-Pawn-Manager branch feature/merchant-chat-workspace.
 From the merchant repository run node local-catalogue/server.cjs ../LocalMarket
 with the path to this checkout. The merchant local-catalogue README describes
 the dedicated PostgreSQL instance, prerequisites, shutdown and isolated browser tests.
@@ -88,3 +88,18 @@ chat is separate from formal after-sales cases. This trusted practice server
 has no real account authentication or production moderation. Do not expose it.
 Run node local-catalogue/test-chat.cjs from the merchant repository with the
 customer repository at ../LocalMarket and ports 4791 and 4792 free.
+
+### Paired chat workspace
+
+Start the two matching branches together. The merchant launcher serves the
+shared chat controls and styles to both loopback apps. The standalone previews
+keep their original offline views. Use Share product for listed variants at
+the same shop. Quick replies fill the draft for review before sending.
+The merchant can review an existing Bargain from its conversation and submit
+a new quote through the regular stock and budget checks.
+
+Sent means the server saved the message. Delivered requires a receiving app
+acknowledgement. Read means the thread was visible at the latest message,
+without an open dialog. It cannot prove human attention. Typing expires in
+a few seconds and does not transmit draft text. These practice apps poll full
+conversations. Use synthetic data only. No files or external notifications.

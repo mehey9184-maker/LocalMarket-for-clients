@@ -1,11 +1,12 @@
 const path=require('node:path')
 const fs=require('node:fs')
 const crypto=require('node:crypto')
-module.exports=function customer(readPublic,post,bargains,chat){
+module.exports=function customer(readPublic,post,bargains,chat,room){
   const original=fs.readFileSync(path.resolve(__dirname,'../LocalMarket.html'),'utf8')
   // Only the loopback copy allows requests to its own origin.
   const html=original.replace("connect-src 'none'","connect-src 'self'")
-    .replace('</body>',()=>'<script>'+fs.readFileSync(path.join(__dirname,'customer.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'checkout.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'bargains.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'chat.js'),'utf8')+'</script></body>')
+    .replace('</head>',()=>'<style>'+room.css+'</style></head>')
+    .replace('</body>',()=>'<script>'+room.js+'\n'+fs.readFileSync(path.join(__dirname,'customer.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'checkout.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'bargains.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'chat.js'),'utf8')+'</script></body>')
   return async(req,send,res)=>{
     if(req.method==='POST'&&req.url==='/api/chat')return chat(req,send)
     if(req.method==='POST'&&req.url==='/api/bargains')return bargains(req,send)

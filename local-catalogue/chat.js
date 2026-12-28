@@ -26,8 +26,10 @@
     }
     if(dlg.open||!['thread','messages'].includes(page))return
     const input=$('#send [name=msg]')
+    const options=$('.lc-head details')?.open
     const focused=input&&document.activeElement===input
     render()
+    if(options&&$('.lc-head details'))$('.lc-head details').open=true
     const fresh=$('#send [name=msg]')
     if(focused&&fresh){
       fresh.value=input.value
@@ -37,11 +39,14 @@
   }
   function merge(t,row){
     const messages=row.messages.map(m=>({id:m.key,mine:m.from==='buyer',text:m.text,at:m.at,
-      status:m.from==='buyer'?'Sent':'Shop reply'}))
+      read:m.read,product:m.product,status:m.from==='buyer'?room.status(m):'Shop reply'}))
     const unseen=messages.some(m=>!m.mine&&!t.messages.some(x=>x.id===m.id&&!x.mine))
     const pending=t.messages.filter(m=>m.mine&&!messages.some(x=>x.mine&&x.id===m.id))
     t.shared=row.id
     t.label=row.label
+    if(row.card!==undefined)t.card=row.card
+    t.typing=row.typing
+    t.unread=row.messages.some(m=>m.from==='shop'&&!m.read)
     t.messages=messages.concat(pending)
     if(unseen&&route!=='thread/'+t.id){
       t.unread=true
@@ -50,13 +55,15 @@
   }
   let revision=0,polling=false
   async function sync(){
-    if(!S.user||!S.chatBuyer||!navigator.onLine||!online()||polling)return
+    if(!S.user||!navigator.onLine||!online()||polling)return
+    if(!S.chatBuyer){if(offline){offline=false;redraw()}return}
     const start=revision
     polling=true
     try{
       const rows=await post({op:'list'})
       if(start!==revision||!S.user)return
-      let changed=false
+      let changed=offline
+      offline=false
       for(const row of rows){
         const t=S.threads.find(t=>threadOf(t.id)===t&&kindFor(t)===row.kind&&reference(t)===row.context&&(t.offerId??null)===row.offer)
         if(!t)continue
@@ -65,14 +72,85 @@
           changed=true
         }
         if(row.blocked)continue
+        room.ack(post,row,'buyer')
         const before=JSON.stringify(t)
         merge(t,row)
         if(before!==JSON.stringify(t))changed=true
       }
       if(changed){persist();redraw()}
-    }catch{/* Keep the last confirmed conversation. */}
+    }catch{if(!offline){offline=true;redraw()}}
     finally{polling=false}
   }
+  const room=window.ChatRoom
+  let offline=false
+  const heading=t=>t.context.startsWith('request/')?'Bargain #'+t.context.split('/')[1].slice(0,8):t.label||contextName(t.context)||'Product'
+  function pane(t){
+    const blocked=S.blocked.includes(t.m),name=seller(t.m).name
+    const [topic,target]=t.context.split('/')
+    const p=topic==='product'&&prod(target)
+    const offer=quotedOffer(t)
+    const initial=topic==='product'&&p?{available:p.stock,price:p.price}:null
+    const card=t.card===undefined?initial:t.card
+    let links=A(t.context,'View '+(topic==='request'?'Bargain':topic))
+    if(p&&card)links+=A('new?item='+target,'Start a Bargain')
+    if(offer){
+      links+=A('offer/'+target+'/'+t.offerId,card?.status==='pending'?'Review offer':'View terms')
+      if(card?.status==='pending'&&offer.status==='pending')links+=B('decline:'+target+':'+t.offerId,'Decline','')
+    }
+    if(topic==='order')links+=A('support?order='+target,'Get help')
+    const header='<div class="lc-head">'+A('messages',room.icon('back'),'','aria-label="Back to inbox"')+
+      '<span class="lc-avatar">'+esc(name.split(/\s+/).map(s=>s[0]).join('').slice(0,2))+'</span><div><strong>'+esc(name)+
+      '</strong><small>Local shop · '+(blocked?'Blocked':offline?'Offline':'Practice chat')+'</small></div>'+
+      '<details><summary>Options</summary><div>'+B('block:'+t.id,blocked?'Unblock':'Block','')+
+      A('support?thread='+t.id,'Report conversation')+'</div></details></div>'
+    const log=room.log(t.shared||t.id,t.messages,m=>room.bubble(m,m.mine,
+      m.status==='Failed'?B('resend:'+t.id+':'+m.id,'Retry',''):'',true),m=>!m.mine&&!m.read,t.typing)
+    const quick=['Is this available?','When can I collect?']
+    const composer='<div class="lc-tools">'+B('shareListing',room.icon('clip')+' Share product','')+quick.map(s=>'<button type="button" data-suggest="'+s+'">'+s+'</button>').join('')+'</div>'+
+      '<form id="send" class="lc-compose" data-form="send"><input name="msg" aria-label="Message" maxlength="300" autocomplete="off" required placeholder="Write a message…" value="'+esc(t.draft)+'">'+
+      '<button>'+room.icon('send')+' Send</button></form>'
+    return header+room.card({...t,label:t.label||heading(t),card},links,p?photo(p):'')+
+      '<div role="status">'+(offline?'Connection interrupted. Your draft stays here.':'')+'</div>'+log+
+      (blocked?note('Shop blocked.'):composer)
+  }
+  function draw(t){
+    const list=S.threads.filter(x=>threadOf(x.id)).sort((a,b)=>(b.messages.at(-1)?.at||0)-(a.messages.at(-1)?.at||0))
+      .map(x=>A('thread/'+x.id,room.icon(room.kind(x))+'<span>'+esc(seller(x.m).name)+'<small>'+esc(heading(x))+
+        '</small><small>'+esc(x.draft?'Draft · '+x.draft:x.messages.at(-1)?.text||'Ask the shop')+'</small></span>'+
+        (x.unread?'<em>New</em>':''),'lc-row','aria-current="'+(x===t)+'"')).join('')
+    queueMicrotask(()=>{
+      room.bind()
+      document.querySelectorAll('[data-suggest]').forEach(b=>b.onclick=()=>{
+        const input=$('#send input')
+        if(!input.value)input.value=b.dataset.suggest
+        input.focus()
+        input.dispatchEvent(new Event('input',{bubbles:true}))
+      })
+      const input=$('#send input')
+      if(input)input.oninput=()=>room.typing(post,t.shared,kindFor(t))
+    })
+    return room.layout(list||'<p>Open a product and choose Ask the shop.</p>',t?pane(t):'')
+  }
+  actions.shareListing=()=>{
+    const t=threadOf(id)
+    if(!t||!canWrite()||S.blocked.includes(t.m))return
+    const items=publicList().filter(p=>p.m===Number(t.m))
+    modal('Share a product', '<p>Choose a listing to send to this shop.</p><div class="stack">'+
+      (items.map(p=>B('sendListing:'+p.id,esc(p.name+' · '+p.options[0])+' · '+price(p.price),'btn soft')).join('')||'No current listings.')+'</div>')
+  }
+  actions.sendListing=key=>{
+    const t=threadOf(id),p=prod(key)
+    if(!dlg.open||!t||!canWrite()||!p||p.m!==Number(t.m)||S.blocked.includes(t.m))return
+    dlg.close()
+    const pending=t.messages.find(x=>x.mine&&x.product?.id===p.id&&['Sending','Failed'].includes(x.status))
+    if(pending)return pending.status==='Failed'?deliver(t,pending):toast('Already sending.')
+    const message={id:uid(),text:'I’m asking about this listing.',product:{id:p.id,name:p.name,variant:p.options[0]},status:'Failed',mine:true,at:now()}
+    t.messages.push(message)
+    deliver(t,message)
+  }
+  views.messages=()=>draw()
+  views.thread=()=>threadOf(id)?draw(threadOf(id)):missing()
+  window.addEventListener('offline',()=>{offline=true;redraw()})
   window.sharedChat={
     async send(t,x){
       const [type,id]=t.context.split('/')
@@ -84,7 +162,7 @@
       revision++
       try{
         if(!navigator.onLine||S.scenario==='chat')throw Error()
-        const row=await post({op:'send',kind:kindFor(t),context:reference(t),offer:t.offerId,proof,key:x.key,text:x.text})
+        const row=await post({op:'send',kind:kindFor(t),context:reference(t),offer:t.offerId,proof,key:x.key,text:x.text,product:x.product?.id})
         if(threadOf(t.id)!==t)return
         // A later response may have already included this message.
         if(t.messages.includes(x))merge(t,row)
