@@ -5,7 +5,8 @@
   async function request(body){
     const r=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify(body),signal:AbortSignal.timeout(6000)})
-    if([404,409,422].includes(r.status))return {state:'unavailable'}
+    if(r.status===409)return r.json()
+    if([404,422].includes(r.status))return {state:'unavailable'}
     if(!r.ok)throw Error('Checkout unavailable')
     return r.json()
   }
@@ -40,7 +41,7 @@
         S.hold=null
         persist()
         go(h.rid?'request/'+h.rid:'cart')
-        if(op!=='release')toast(h.rid?'Check the latest Bargain status.':'Stock, hold or price changed. Please review your cart.')
+        if(op!=='release')toast(result.state==='closed'?'Shop closed. Your basket is saved.':h.rid?'Check the latest Bargain status.':'Stock, hold or price changed. Please review your cart.')
       }
       tag=''
       loadCatalogue()
@@ -63,6 +64,7 @@
     standalone.clock(n)
   }
   actions.begin=()=>{
+    if(closedShops().length)return toast('Shop closed. Your basket is saved.')
     if(saving||!navigator.onLine||!S.sharedCatalogue||!begin())return toast('Recheck connection, delivery and stock.')
     const h=S.hold
     h.token=crypto.randomUUID()

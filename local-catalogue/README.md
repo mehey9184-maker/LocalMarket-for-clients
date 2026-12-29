@@ -1,11 +1,11 @@
 # Local catalogue rehearsal
 
-Use LocalMarket-POS-Pawn-Manager branch feature/merchant-chat-search-media.
+Use LocalMarket-POS-Pawn-Manager with the paired local login changes.
 From the merchant repository run node local-catalogue/server.cjs ../LocalMarket
 with the path to this checkout. The merchant local-catalogue README describes
 the dedicated PostgreSQL instance, prerequisites, shutdown and isolated browser tests.
 
-Open http://127.0.0.1:4781/ for customers and http://127.0.0.1:4782/business/#choose for merchants.
+Open http://127.0.0.1:4801/ for customers and http://127.0.0.1:4802/business/#choose for merchants.
 Use synthetic data only. The paired launcher adds a same-origin catalogue and simulated checkout to the
 checked-in HTML in memory. The standalone HTML continues to run without a server.
 
@@ -120,3 +120,7 @@ files or expire saved files. Never use real documents or personal information.
 
 Run node local-catalogue/test-media.cjs from the merchant project with
 the same environment as test-chat.cjs to exercise both apps in Chromium.
+
+Merchant display names, initials, taglines, colours and South African hours come from the local catalogue.
+Closed shops stay browsable and carts remain saved. New reservations pause until reopening.
+Existing reservations keep their original deadline. The customer app never receives merchant credentials or permissions.
