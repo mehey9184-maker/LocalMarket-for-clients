@@ -2,6 +2,7 @@ const views = { home },
   actions = {},
   forms = {}
 let scrolls = {}
+let removedSave=null
 const privatePages =
   'request offer messages thread checkout fulfilment confirmation orders order notifications settings addresses recent'.split(
     ' ',
@@ -36,7 +37,21 @@ function syncLoader(catalogueLoading) {
     if (wasDemo) $('#main')?.focus({ preventScroll: true })
   }
 }
+let returning = false
+let lastEntry = window.navigation?.currentEntry?.index
+window.addEventListener('popstate',()=>{
+  const entry = window.navigation?.currentEntry?.index
+  returning = entry < lastEntry
+  lastEntry = entry
+})
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
+function rollNumber(el) {
+  if (!el || reduceMotion.matches) return
+  el.getAnimations().forEach(a=>a.cancel())
+  el.animate([{transform:'translateY(7px)',opacity:.45},{transform:'translateY(-2px)',opacity:1,offset:.7},{transform:'none'}],220)
+}
 function render(fresh = false) {
+  const origin = route
   const path = location.hash.slice(1) || 'home'
   if (path !== route) {
     previous = route
@@ -47,8 +62,12 @@ function render(fresh = false) {
   }
   ;[page, id, extra] = route.split('?')[0].split('/')
   q = new URLSearchParams(route.split('?')[1])
+  if(page!=='saved')removedSave=null
   tick()
   const active = document.activeElement?.dataset?.do
+  const fills = new Map()
+  if (!reduceMotion.matches && (page==='orders'||page==='order') && route===origin)
+    root.querySelectorAll('[data-track]').forEach(el=>fills.set(el.dataset.track,el.style.width))
   root.innerHTML = shell()
   let view = Object.hasOwn(views, page)
     ? views[page]
@@ -66,7 +85,30 @@ function render(fresh = false) {
       B('retry', s === 'error' ? 'Retry' : 'Restore catalogue'),
     )
   }
-  $('#view').innerHTML = view()
+  const surface = $('#view')
+  surface.innerHTML = view()
+  const from = origin?.split(/[/?]/)[0]
+  surface.dataset.screen = page
+  if(!reduceMotion.matches && origin!==route && (page==='saved'||page==='notifications'||page==='account'))
+    surface.classList.add('personal-entry')
+  if (!reduceMotion.matches && (page==='orders'||page==='order')) {
+    surface.querySelectorAll('[data-track]').forEach(el=>{
+      const width=fills.get(el.dataset.track)||'0%'
+      if(width!==el.style.width) el.animate([{width},{width:el.style.width}],{duration:480,easing:'ease-out'})
+    })
+  }
+  if (from && from !== page && !reduceMotion.matches) {
+    const steps = ['cart','fulfilment','checkout','confirmation']
+    const direction = steps.includes(from) && steps.includes(page) ? steps.indexOf(page)<steps.indexOf(from) : page==='home'||returning
+    surface.classList.add(direction?'enter-back':'enter-forward')
+    surface.onanimationend = e => {
+      if (e.target === surface) surface.classList.remove('enter-forward','enter-back')
+    }
+    const progress = surface.querySelector('.journey-fill')
+    if(progress)progress.animate([{width:Math.min(3,steps.indexOf(from)+1)*100/3+'%'}, {width:progress.style.width}],{duration:420,easing:'ease-out'})
+    surface.querySelectorAll('.summary strong,.checkout-total-head strong,.item-price strong').forEach(rollNumber)
+  }
+  returning = false
   if (!$('#view h1') && $('#view h2')) {
     let heading = $('#view h2')
     heading.setAttribute('role', 'heading')
@@ -190,10 +232,28 @@ Object.assign(actions, {
   save: (n) => {
     const p = prod(n)
     if (!visible(p)) return
-    if (S.saved[n]) delete S.saved[n]
-    else S.saved[n] = p.price
+    if (S.saved[n]) {
+      if(page==='saved')removedSave={id:n,price:S.saved[n]}
+      delete S.saved[n]
+    }
+    else {
+      if(removedSave?.id===n)removedSave=null
+      S.saved[n] = p.price
+    }
     render()
+    if(page==='saved'&&!S.saved[n])return $('[data-do=undoSave]')?.focus()
+    document.querySelector('[data-do="save:'+n+'"]')?.classList.add('save-change')
     toast(S.saved[n] ? 'Saved to favourites' : 'Removed from saved')
+  },
+  undoSave: () => {
+    if(page!=='saved'||!removedSave)return
+    const {id,price}=removedSave
+    removedSave=null
+    if(visible(prod(id))&&!S.saved[id])S.saved[id]=price
+    render()
+    const restored=root.querySelector('.saved-item [data-do="save:'+id+'"]')
+    restored?.classList.add('save-change')
+    restored?.focus()
   },
   raise: () => {
     prod(S.cart.at(-1).id).price += 1000

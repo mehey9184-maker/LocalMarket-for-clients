@@ -7,10 +7,19 @@ const esc = (s) =>
     (k) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[k],
   )
 const paths = {
+  logout: 'M10 3H4v18h6M10 12h11m-5-5 5 5-5 5',
+  up: 'm6 15 6-6 6 6',
+  stopOrder: 'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20M5 5l14 14',
   home: 'M3 10l9-7 9 7v10H15v-7H9v7H3z',
   categories: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   bargain: 'M3 3h9l10 10-9 9L3 12zM9 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0',
+  compare: 'M3 7h18l-4-4m4 14H3l4 4',
+  bin: 'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
+  clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
+  truck: 'M2 17V5h12v12H8M14 9h4l4 5v3h-2M2 17h2m10 0h2M8 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0m12 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
   card: 'M2 5h20v14H2zM2 10h20M6 15h4',
+  share: 'M12 15V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2',
+  expand: 'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6',
   cart: 'M2 3h3l3 13h11l3-10H6M10 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0M20 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0',
   account: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0',
   messages: 'M21 11a9 8 0 0 1-12 8l-6 2 1.6-5A9 8 0 1 1 21 11M8 10h8m-8 4h5',
@@ -108,7 +117,9 @@ function shell() {
       'nav ' + c,
       (activeTab === r ? 'aria-current="page" ' : '') + (r==='categories' ? '' : `aria-label="${t}${num ? ' ' + num : ''}"`),
     )
-  const location = B('area', ic('pin', 19) + areas[S.area] + ic('down', 15), 'place')
+  const promptArea = page==='home' && S.area===0 && !S.areaConfirmed
+  const areaLabel = esc(areas[S.area]) + (promptArea ? '<small>Confirm or change area</small>' : '')
+  const location = B('area', ic('pin', 19) + '<span>'+areaLabel+'</span>' + ic('down', 15), promptArea ? 'place home-place' : 'place')
   const search = `<form class="search" role="search" data-form="search"><input aria-label="Search products or shops" type="search" name="term" list="searchHints" maxlength="80" value="${esc(q.get('term'))}" placeholder="Search products or shops"><datalist id="searchHints">${searchHints(q.get("term"))}</datalist><button aria-label="Search">${ic('search', 21)}</button></form>`
   const toolsButton = B('lab', ic('settings', 18) + 'Preview', 'place lab')
   return `<header><div class="wrap top">${A('home', logo, 'brand')}${location}${search}<div class="actions">${nav('saved', 'Saved')}${nav('messages', 'Inbox', '', S.user ? S.threads.filter((t) => t.unread).length : 0)}${nav('cart', 'Cart', 'dt', count)}${nav('account', 'Account', 'dt')}${nav('notifications', 'Alerts', 'mob', S.user ? S.alerts.filter((a) => !a.read).length : 0)}</div></div>
@@ -135,13 +146,13 @@ function cards(list) {
       )
 }
 function hero() {
-  return `<section class="hero"><img alt="" src="${media['hero.webp']}"><div><h1>Your list. <span>Your price.</span></h1><p>Tell local shops what you need and set your budget.</p>${S.area===0 ? btn('new', 'Start a Bargain ' + ic('arrow', 19)) : B('area','Choose eligible area','btn')+ '<small> Browse nationwide; Bargain posting is unavailable here.</small>'}</div></section>`
+  return `<section class="hero"><img alt="" src="${media['hero.webp']}"><div><h1>Your list. <span>Your price.</span></h1><p>Ask local shops to match your budget.</p>${S.area===0 ? btn('new', 'Start a Bargain ' + ic('arrow', 19)) : B('area','Choose eligible area','btn')+ '<small> Browse nationwide; Bargain posting is unavailable here.</small>'}</div></section>`
 }
 function home() {
   const list = S.products.filter(visible)
   return (
-    hero() + (S.area===0&&!S.areaConfirmed?firstUseNote():'') +
-    `<div class="cats">${cats.map((c, i) => A('category/' + i, ic('c' + i, 25) + c)).join('')}${A('categories', ic('categories') + 'All categories')}</div>` +
+    hero() +
+    `<div class="cats" role="group" aria-label="Shop by category">${cats.map((c, i) => A('category/' + i, ic('c' + i, 25) + c)).join('')}${A('categories', ic('categories') + 'All categories')}</div>` +
     head(S.area ? 'Explore South Africa' : 'Finds near you', 'search' + (S.area ? '' : '?area=0')) +
     cards(list.filter((p) => S.area || local(p.m)).slice(0, 8)) +
     head('Independent shops', 'search?type=shops') +

@@ -18,6 +18,22 @@ function draft() {
   if (!S.draft) S.draft = { key: uid(), lines: [newLine()], budget: '', all: 0, ride: 0 }
   return S.draft
 }
+function budgetHint(d) {
+  const amount = cents(d.budget)
+  const line = d.lines[0], p = prod(d.item)
+  const qty = Number(line.qty)
+  if (d.lines.length===1 && visible(p) && line.name===d.listingName && +line.state===+p.used &&
+      Number.isInteger(qty) && qty>=1 && qty<=10 && p.options[d.variant]!=null) {
+    const listed = qty * unit(p,d.variant)
+    return [Math.min(100,100*(amount||0)/listed), 'Listed goods · '+price(listed)+(d.ride?' before delivery':'')]
+  }
+  const ready = d.lines.filter(l=>l.name.trim() && Number.isInteger(+l.qty) && +l.qty>=1 && +l.qty<=10).length
+  const done = ready + Number(amount>0 && amount>=sum(d.lines,l=>+l.qty))
+  return [100*done/(d.lines.length+1), 'Draft progress · '+done+' of '+(d.lines.length+1)+' complete']
+}
+function meter(percent) {
+  return '<div class="bid-meter" aria-hidden="true"><i style="width:'+percent+'%"></i></div>'
+}
 function newRequest() {
   if(S.pendingBid)return title('Start a Bargain','bargain')+note('Checking your post with the local shops. Your list is saved. Reconnect to continue.')
   const p = prod(q.get('item') ?? -1)
@@ -34,29 +50,34 @@ function newRequest() {
           state: +p.used,
         },
       ],
+      variant: Number(q.get('v')) || 0,
       budget: String(unit(p, Number(q.get('v')) || 0) / 100),
     }
+    S.draft.listingName = S.draft.lines[0].name
   }
-  let d = draft()
+  const d = draft()
+  const [fill,hint] = budgetHint(d)
   return (
-    title('Start a Bargain', 'bargain') + (S.area!==0 ? note('Bargain posting is unavailable in your selected area. You may keep a private draft, then choose an eligible area before posting. '+B('area','Choose area','link'),true) : note('How it works: set a budget, wait for a shop response, and pay only after reviewing your reservation.')) +
+    title('Start a Bargain', 'bargain') + (S.area!==0 ? note('Bargain posting is unavailable in your selected area. You may keep a private draft, then choose an eligible area before posting. '+B('area','Choose area','link'),true) : '') +
     (visible(p) && d.item !== p.id
       ? note('Existing draft kept. ' + B('useProduct:' + p.id, 'Replace with ' + esc(p.name), 'link'))
       : '') +
-    `<div class="narrow stack">${pair('One shop supplies the full list', window.localBargains ? 'Local shops' : B('sample', 'Use R 5,000 example', 'link'))}
+    `<div class="narrow stack bargain-editor"><div class="draft-intro">${ic('bargain',22)}<b>One shop supplies your whole list.</b></div>
  ${field(
    'draft',
    'draft',
+   box('<div class="between"><h3>'+ic('card',19)+' Your budget</h3><small id="bid-count">'+d.lines.length+' item'+(d.lines.length===1?'':'s')+'</small></div>'+
+     moneyField('budget','Total budget (R)',d.budget)+meter(fill)+'<small id="budget-hint">'+hint+'</small>','budget-card') +
    d.lines
      .map((l, i) =>
        box(
-         `<div class="between"><h3>Item ${i + 1}</h3>${d.lines.length > 1 ? B('removeItem:' + i, 'Remove', 'link danger') : ''}</div>${txt('name' + i, 'Item and specifications', l.name, 'maxlength="96" placeholder="e.g. 260 L fridge" required')}<div class="pairgrid">${txt('qty' + i, 'Quantity (1–10)', l.qty, 'type="number" required min="1" max="10"')}${select('state' + i, 'Condition', ['New', 'Second-hand', 'New or second-hand'], l.state)}${select('flex' + i, 'Requirements', ['Exact specifications', 'Alternatives by offer'], l.flex)}</div>`,
+         `<div class="between"><h3>${ic('orders',18)} Item ${i + 1}</h3>${d.lines.length > 1 ? B('removeItem:' + i, ic('close',16)+' Remove', 'link danger') : ''}</div>${txt('name' + i, 'Item and specifications', l.name, 'maxlength="96" placeholder="e.g. 260 L fridge" required')}<div class="pairgrid"><div><label for="bid-qty${i}">Quantity</label><div class="bid-step">${B('bidQty:'+i+':down','−','','aria-label="Decrease item '+(i+1)+' quantity"')}<input id="bid-qty${i}" name="qty${i}" type="number" required min="1" max="10" inputmode="numeric" value="${esc(l.qty)}">${B('bidQty:'+i+':up','+','','aria-label="Increase item '+(i+1)+' quantity"')}</div></div>${select('state' + i, 'Condition', ['New', 'Second-hand', 'New or second-hand'], l.state)}${select('flex' + i, 'Requirements', ['Exact specifications', 'Alternatives by offer'], l.flex)}</div>`,
        ),
      )
      .join('') +
      soft('addItem', ic('plus', 18) + ' Add another item') +
      box(
-       moneyField('budget', 'Total budget (R)', d.budget) +
+       '<h3>'+ic('truck',20)+' Collection or delivery</h3>' +
          select(
            'all',
            'What does it cover?',
@@ -66,9 +87,16 @@ function newRequest() {
          select('ride', 'Fulfilment', ['Collect from shop', 'LocalRide delivery'], d.ride) +
          `<p id="drop">${+d.ride ? 'Sample destination · ' + mockAddress + ' · Ground floor' : ''}</p>${pair(areas[S.area], B('area', 'Change area', 'link'))}<small>Open for 24 hours. A qualifying exact match reserves your items for 60 minutes. No automatic payment. Use fictional details only.</small>`,
      ) +
-     sub(ic('bargain')+' Review request'),
- )}</div>`
+     sub('Review request '+ic('arrow',18)),
+ )}${window.localBargains ? '' : B('sample', 'Use R 5,000 example', 'link')}</div>`
   )
+}
+actions.bidQty = (i,direction) => {
+  const field = $('#bid-qty'+i)
+  if(direction==='up') field.stepUp()
+  else field.stepDown()
+  field.dispatchEvent(new Event('input',{bubbles:true}))
+  rollNumber(field)
 }
 function capture() {
   const f = $('#draft')
@@ -82,6 +110,9 @@ function capture() {
     flex: +data['flex' + i],
   }))
   Object.assign(d, { budget: data.budget, all: +data.all, ride: +data.ride })
+  const [percent,hint] = budgetHint(d)
+  $('#draft .bid-meter i').style.width = percent+'%'
+  $('#budget-hint').textContent = hint
   $('#drop').textContent = d.ride ? 'Sample destination · ' + mockAddress + ' · Ground floor' : ''
   persist()
 }
@@ -192,20 +223,36 @@ const budgetDifference = (r, o) => o.goods + (r.all ? o.fee : 0) - r.limit
 function compareOffers(r) {
   const current = r.offers.filter(o => live(r, o))
   if (current.length < 2) return ''
-  return '<details><summary>Compare offers (' + current.length + ')</summary>' +
+  const totals = current.map(o=>o.goods+o.fee)
+  const lowest = Math.min(...totals), hasHigher = totals.some(t=>t>lowest)
+  const largest = Math.max(r.limit,...current.map(o=>r.limit+budgetDifference(r,o)))
+  return '<details class="bid-compare"><summary>'+ic('compare',19)+' Compare offers (' + current.length + ')</summary><small class="bid-legend">Marker · '+modeName(r)+' '+price(r.limit)+'</small><div class="bid-grid">' +
     current.map(o => {
       const diff = budgetDifference(r, o)
       const delta = diff ? price(Math.abs(diff)) + (diff > 0 ? ' above ' : ' below ') + modeName(r).toLowerCase() : 'On budget'
-      return '<div class="stack line">' +
-        '<strong>' + esc(seller(o.m).name) + '</strong>' +
-        pair('Goods', price(o.goods)) + pair(r.ride ? 'LocalRide' : 'Collection', price(o.fee)) +
-        pair('Total', price(o.goods + o.fee)) + '<small>' + delta + ' · Valid until ' + when(o.expires) + '</small>' +
-        A('offer/' + r.id + '/' + o.id, 'Review this offer ' + ic('arrow',16), 'link') + '</div>'
-    }).join('') + '</details>'
+      const best = o.goods+o.fee===lowest && hasHigher
+      return '<div class="bid-quote'+(best?' lowest':'')+'"><strong>'+ic('store',17)+' '+esc(seller(o.m).name)+'</strong>'+
+        '<div class="between"><b>'+price(o.goods+o.fee)+'</b>'+(best?pill('Lowest total'):'')+'</div>'+
+        offerGauge(r,o,largest)+'<small class="'+(diff>0?'above-budget':'')+'">'+delta+'</small>'+
+        '<small>Goods '+price(o.goods)+' · '+(r.ride?'LocalRide ':'Collection ')+price(o.fee)+'</small>'+
+        '<small>Valid until '+when(o.expires)+'</small>'+
+        A('offer/'+r.id+'/'+o.id,'Review this offer '+ic('arrow',16),'link')+'</div>'
+    }).join('') + '</div></details>'
 }
-function offerTerms(r, o) {
+function offerGauge(r,o,scale) {
+  const compared = r.limit+budgetDifference(r,o)
+  const max = scale || Math.max(compared,r.limit)
+  return '<div class="bid-scale" aria-hidden="true">'+meter(100*compared/max)+
+    '<span style="left:'+100*r.limit/max+'%"></span></div>'
+}
+function offerTerms(r, o, reviewing=false) {
   const diff = budgetDifference(r, o)
-  return `<h3>${seller(o.m).name} · Aloe Park</h3>${pill(o.exact ? 'Exact match' : 'Counteroffer')}<div class="offer-glance">${pair('Offer total',price(o.goods+o.fee))}<small class="${diff>0?'above-budget':''}">${diff?price(Math.abs(diff))+(diff>0?' above ':' below ')+modeName(r).toLowerCase():'Within '+modeName(r).toLowerCase()}</small></div>${o.lines.map((l) => pair(esc(l.name) + ' × ' + l.qty + ' · ' + (l.state ? 'Second-hand' : 'New'), price(l.amount))).join('')}${pair('Goods', price(o.goods))}${pair(r.ride ? 'LocalRide · ground floor' : 'Collection', price(o.fee))}${pair('Total', price(o.goods + o.fee))}<small>${diff ? price(Math.abs(diff)) + (diff > 0 ? ' above ' : ' below ') + modeName(r).toLowerCase() : 'Within ' + modeName(r).toLowerCase()}${!r.all && r.ride ? ' · Delivery extra' : ''}</small>`
+  const delta = diff ? price(Math.abs(diff))+(diff>0?' above ':' below ')+modeName(r).toLowerCase() : 'On budget'
+  return `<h3>${ic('store',19)} ${esc(seller(o.m).name)} · Aloe Park</h3>${pill(o.exact ? 'Exact match' : 'Counteroffer')}
+    ${reviewing?'':'<div class="offer-glance">'+pair('Offer total',price(o.goods+o.fee))+offerGauge(r,o)+'<small class="'+(diff>0?'above-budget':'')+'">'+delta+'</small></div>'}
+    ${o.lines.map(l=>pair(esc(l.name)+' × '+l.qty+' · '+(l.state?'Second-hand':'New'),price(l.amount))).join('')}
+    ${pair('Goods',price(o.goods))}${pair(r.ride?'LocalRide · ground floor':'Collection',price(o.fee))}`
+
 }
 function bargain() {
   return (
@@ -224,7 +271,7 @@ function request() {
  ${
    r.status === 'reserved'
      ? box(
-         (pendingPayment ? '<h2>Payment under review</h2>' : '<h2>Reserved for you</h2>') +
+         (pendingPayment ? '<h2>Payment under review</h2>' : '<h2 class="won-bid">'+ic('check',22)+' Reserved for you</h2>') +
            offerTerms(r, r.winner) +
            (pendingPayment
              ? note('Payment result unknown or still being checked. Your reservation stays protected while the original payment is reconciled. Do not pay again or cancel.', true) + B('handoff:' + id, 'Check payment status')
@@ -235,7 +282,7 @@ function request() {
        : r.status === 'open'
          ? `<h2>Shop responses</h2>${compareOffers(r)}<div class="row">${r.secret?'':soft('exact:' + id, 'Simulate exact match')}${B('cancelReq:' + id, 'Cancel request', 'link danger')}</div>
  ${r.offers.some((o) => o.status === 'pending') ? '' : r.secret ? note('Waiting for local shops. New offers appear here automatically.') : note('No current offers. Wait, request fresh offers or revise your list. ' + B('refreshOffers:' + id, 'Simulate offers', 'link'))}
- ${r.offers.filter(o=>!r.secret||o.status!=='superseded').map((o) => box(offerTerms(r, o) + (o.status === 'pending' ? `<small>Valid until ${when(o.expires)}</small>${btn('offer/' + id + '/' + o.id, ic('bargain')+' Review counteroffer')}${soft('chat:' + o.m + ':request/' + id + ':' + o.id, 'Message shop')}` : pill(o.status)))).join('')}`
+ ${r.offers.filter(o=>!r.secret||o.status!=='superseded').map((o) => box(offerTerms(r, o) + (o.status === 'pending' ? `<small>Valid until ${when(o.expires)}</small>${btn('offer/' + id + '/' + o.id, ic('bargain')+' Review counteroffer')}${soft('chat:' + o.m + ':request/' + id + ':' + o.id, ic('messages',18)+' Message shop')}` : pill(o.status)))).join('')}`
          : ''
  }
  ${['open', 'expired', 'cancelled'].includes(r.status) ? soft('revise:' + id, 'Copy to a new draft') : ''}</div>`
@@ -245,9 +292,11 @@ function offer() {
   const r = req(id),
     o = r && byId(r.offers, extra)
   if (!o) return missing()
+  const diff = budgetDifference(r,o)
+  const difference = diff ? price(Math.abs(diff))+(diff>0?' above budget. Accept only if you agree.':' below budget.') : 'On budget.'
   return (
-    title('Review offer', 'request/' + id) + box(pair('Your '+modeName(r).toLowerCase(),price(r.limit))+pair('Offer total',price(o.goods+o.fee))+note(budgetDifference(r, o)>0 ? price(budgetDifference(r, o))+' above budget. Accept only if you agree.' : 'Within your selected budget.',budgetDifference(r, o)>0),'offer-overview') +
-    `<div class="split">${box('<h2>Your request</h2>' + terms(r))}${box(offerTerms(r, o) + (live(r, o) && online() ? `<small>Valid until ${when(o.expires)}. Acceptance reserves the full bundle for 60 minutes at this total.</small>${B('accept:' + id + ':' + o.id, 'Accept for ' + price(o.goods + o.fee))}${soft('decline:' + id + ':' + o.id, 'Decline offer')}${soft('chat:' + o.m + ':request/' + id + ':' + o.id, 'Ask shop')}` : note('Offer unavailable · ' + o.status + '. Check your area, quote and request status.', true)) + A('request/' + id, 'Back to request', 'link'))}</div>`
+    title('Review offer', 'request/' + id) + box(pair('Your '+modeName(r).toLowerCase(),price(r.limit))+pair('Offer total',price(o.goods+o.fee))+offerGauge(r,o)+'<small class="'+(diff>0?'above-budget':'')+'">'+difference+(!r.all&&r.ride?' Delivery is extra to your goods budget.':'')+'</small>','offer-overview') +
+    `<div class="split">${box('<h2>Your request</h2>' + terms(r))}${box(offerTerms(r, o, true) + (live(r, o) && online() ? `<small>Valid until ${when(o.expires)}. Acceptance reserves the full bundle for 60 minutes at this total.</small>${B('accept:' + id + ':' + o.id, ic('check',18)+' Accept for ' + price(o.goods + o.fee))}${soft('decline:' + id + ':' + o.id, 'Decline offer')}${soft('chat:' + o.m + ':request/' + id + ':' + o.id, ic('messages',18)+' Ask shop')}` : note('Offer unavailable · ' + o.status + '. Check your area, quote and request status.', true)) + A('request/' + id, 'Back to request', 'link'))}</div>`
   )
 }
 forms.draft = () => {
@@ -293,12 +342,17 @@ Object.assign(actions, {
     capture()
     draft().lines.push(newLine())
     render()
-    $('#draft [name=name' + (draft().lines.length - 1) + ']').focus()
+      const added=$('#draft [name=name' + (draft().lines.length - 1) + ']')
+      added.closest('.box').classList.add('reveal')
+      added.focus()
   },
   removeItem: (i) => {
     capture()
-    draft().lines.splice(+i, 1)
+    const lines = draft().lines
+    if(lines.length<=1)return
+    lines.splice(+i, 1)
     render()
+    $('#draft [name=name'+Math.min(+i,lines.length-1)+']').focus()
   },
   post: (k) => {
     if (!S.user || !online() || S.area || !S.draft || S.draft.key !== k) return

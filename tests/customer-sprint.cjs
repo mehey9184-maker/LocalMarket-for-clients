@@ -29,7 +29,7 @@ try{for(const width of [320,390,768,1440]){
  // Two-shop ordinary cart / sticky totals and no customer fee.
  await go('product/0');await submit('add');await p.locator('dialog a[href="#cart"]').click();await go('product/1');await submit('add');await p.locator('dialog a[href="#cart"]').click();await has('4,148.00');await shot('cart');
  if(width<=730){assert(await p.locator('.mobile-commerce-bar').isVisible());assert.deepEqual(await p.locator('.mobile-commerce-bar a').count(),1)}
- await link('fulfilment');await act('signin');await has('Collection or delivery');await p.selectOption('[name=plan0]','1');await p.selectOption('[name=destination]','1');await act('map:area:delivery');await p.locator('dialog .mock-map').waitFor();await act('close');await act('begin');await has('4,498.00');await shot('checkout');
+ await link('fulfilment');await act('signin');await has('Collection or delivery');await p.locator('[name=plan0][value="1"]').check();await p.selectOption('[name=destination]','1');await act('map:area:delivery');await p.locator('dialog .mock-map').waitFor();await act('close');await act('begin');await has('4,498.00');await shot('checkout');
  assert.equal(await p.locator('[data-do^="pay:"]:visible').count(),1);
  if(width<=730){const r=await p.locator('.checkout-pay-action').boundingBox();assert(r.y+r.height<=844&&r.y>600)}
  await starts('pay');await has('Track orders');assert.deepEqual(await p.evaluate(()=>[S.orders.length,S.receipts[0].total]),[2,449800]);await shot('receipt');

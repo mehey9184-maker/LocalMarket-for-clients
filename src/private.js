@@ -179,14 +179,33 @@ const steps = (o) =>
         'Collected',
       ]
 const completed = (o) => !!o.closed || o.step === steps(o).length - 1
+function orderState(o) {
+  const latest=o.events.at(-1)
+  const paused=o.cancellation==='Pending'||o.issue||o.delay
+  const icon=o.closed?'stopOrder':paused?'clock':completed(o)?'check':
+    !o.step?'clock':o.step<3?'orders':o.ride?'truck':'store'
+  const next=completed(o)?'':o.cancellation==='Pending'?'Merchant review':o.issue?'Awaiting merchant review':
+    o.delay?'Waiting for delivery to resume':steps(o)[o.step+1]
+  const percent=100*(o.step+1)/steps(o).length
+  return `<div class="order-state ${o.closed?'ended':paused?'paused':''}">
+    <div class="status-line"><i>${ic(icon,20)}</i><strong>${esc(latest.title)}</strong></div>
+    ${o.closed?'':`<div class="order-track" aria-hidden="true"><div data-track="${esc(o.id)}" style="width:${percent}%"></div></div>`}
+    ${page==='order'?`<small>Updated ${when(latest.date)}</small>${next?'<b>Next step · '+esc(next)+'</b>':''}`:''}
+  </div>`
+}
 function orders() {
-  const past = q.get('tab') === 'past',
-    list = S.orders.filter((o) => completed(o) === past)
-  return (
-    title('Orders') +
-    `<div class="narrow stack">${S.hold || interruptedReceipt() ? btn('checkout', ic('cart')+' Resume pending checkout') : ''}<div class="toolbar">${A('orders', 'Active', 'btn ' + (past ? 'soft' : ''))}${A('orders?tab=past', 'Past', 'btn ' + (!past ? 'soft' : ''))}</div>
- ${list.map((o) => A('order/' + o.id, `<div class="between"><h3>${seller(o.m).name}</h3>${pill(o.id)}</div><small>${when(o.date)} · ${o.ride ? 'LocalRide' : 'Collection'} · Payment ${o.payment.toLowerCase()}</small><p>${esc(o.lines.map((l) => l.name).join(', '))}</p>${pair(ic('orders')+' '+esc(o.events.at(-1).title), price(totalFor(o)))}<span class="link">Order details ${ic('arrow', 16)}</span>`, 'box stack')).join('') || empty(past ? 'No past orders' : 'No active orders', '', btn('home', 'Browse products'))}</div>`
-  )
+  const past=q.get('tab')==='past'
+  const list=S.orders.filter(o=>completed(o)===past)
+  const tab=(label,isPast)=>A(isPast?'orders?tab=past':'orders',ic(isPast?'clock':'orders',18)+label,'btn',past===isPast?'aria-current="page"':'')
+  return title('Orders')+`<div class="narrow stack">
+    ${S.hold||interruptedReceipt()?btn('checkout',ic('cart')+' Resume pending checkout'):''}
+    <div class="order-tabs">${tab('Active',false)}${tab('Past',true)}</div>
+    ${list.map(o=>A('order/'+o.id,`
+      <div class="between"><h3>${esc(seller(o.m).name)}</h3><small>${esc(o.id)}</small></div>
+      <div class="between"><span>${esc(o.lines.map(l=>l.name).join(', '))}</span><strong>${price(totalFor(o))}</strong></div>
+      ${orderState(o)}
+      <div class="between"><small>${o.ride?'LocalRide':'Collection'} · ${when(o.date)}</small><span class="link">Order details ${ic('arrow',16)}</span></div>`,'box stack order-tile')).join('')||empty(past?'No past orders':'No active orders','',btn('home','Browse products'))}
+  </div>`
 }
 function stepOrder(o, expected) {
   if (
@@ -220,25 +239,42 @@ actions.delay = (i) => {
   render()
 }
 function trackingSummary(o) {
-  const latest = o.events.at(-1)
-  const next = o.closed ? '' : o.cancellation === 'Pending' ? 'Merchant review' : o.issue ? 'Awaiting merchant review' : o.delay ? 'Waiting for delivery to resume' :
-    completed(o) ? '' : steps(o)[o.step + 1]
-  return '<div class="order-progress"><strong>' + ic('orders')+' '+esc(latest.title) + '</strong><small>Updated ' + when(latest.date) +
-    (next ? ' · Next step · ' + esc(next) : '') + '</small></div>'
+  const message=o.closed?'Stock released. No refund has been confirmed. Use order help for payment review.':
+    o.cancellation==='Pending'?'Fulfilment paused during cancellation review. Stock remains reserved.':
+    o.issue?'Review pending. Payment received, fulfilment unresolved. Contact support.':
+    o.ride?(o.step>=4?'Tracking LR-'+o.id:'Tracking not assigned')+' · '+(completed(o)?'Demo handover recorded':'Arrival time unconfirmed'):
+    completed(o)?'Demo handover recorded':o.step===3?'Collect at the Aloe Park shop counter with order '+o.id+' · '+actualShopAddress(o.m)+' (fictional)':'Wait for the shop to mark the order ready.'
+  const map=o.closed||o.issue||o.cancellation==='Pending'?'':B('map:'+o.m+':'+(o.ride?'delivery':'shop'),ic('pin',17)+(o.ride?'View route preview':'View collection map'),'link')
+  return box(`<div class="between"><h2>${esc(seller(o.m).name)}</h2><small>${ic(o.ride?'truck':'store',17)} ${o.ride?'LocalRide tracking':'Collection'}</small></div>
+    <div role="status">${orderState(o)}</div>
+    <p>${esc(message)}</p>${map}
+    <details class="order-events"><summary>${ic('clock',17)} Status history</summary><ol class="timeline">${o.events.slice().reverse().map(e=>`<li>${esc(e.title)}<small>${when(e.date)}</small></li>`).join('')}</ol></details>`,'track-panel')
 }
-
+function canRequestCancellation(o) {
+  return orderReasons(o).includes('Request cancellation')&&
+    !S.tickets.some(t=>t.key==='order'&&t.ctx===o.id&&t.reason==='Request cancellation')&&
+    (!o.helpDraft||o.helpDraft.reason==='Request cancellation')
+}
+function orderActions(o) {
+  const help='support?order='+o.id
+  return `<div class="order-tools">
+    ${soft('chat:'+o.m+':order/'+o.id,ic('messages',18)+' Message shop')}
+    ${btn(help,ic('help',18)+' Get order help')}
+    ${canRequestCancellation(o)?A(help+'&cancel=1',ic('stopOrder',18)+' Request cancellation','link danger'):''}
+  </div>`
+}
 function order() {
-  const o = byId(S.orders, id)
-  if (!o) return missing()
-  return (
-    title('Order ' + o.id, 'orders') +
-    `<div class="split"><div class="stack">${box(`<h2>${seller(o.m).name}</h2>${pair('Simulated payment', o.payment)}${bill(o)}${o.approved ? pair('Simulated refunds approved',price(o.approved)) +
-      pair('Projected goods after refund',price(o.goods-o.approved)) +
-      note('Original payment and delivery fee unchanged. No money moved.') : ''}${A('confirmation/' + o.ref, 'Checkout receipt #' + o.ref, 'link')}${o.bargainId?A('request/'+o.bargainId,'View accepted Bargain #'+o.bargainId.slice(0,8),'link'):''}${soft('chat:' + o.m + ':order/' + id, ic('messages')+' Message shop')}${btn('support?order=' + id, ic('help')+' Get order help')}`)}
- ${cases('order', id)}</div><div class="stack">${box(`<h2>${o.ride ? 'LocalRide tracking' : 'Collection'}</h2>${trackingSummary(o)}${o.closed ? note('Stock released. No refund has been confirmed. Use order help for payment review.') : o.cancellation === 'Pending' ? note('Fulfilment paused during cancellation review. Stock remains reserved.') : o.issue ? note('Review pending. Payment received, fulfilment unresolved. Contact support.', true) : o.ride ? `<p>${o.step >= 4 ? 'Tracking LR-' + o.id : 'Tracking not assigned'} · ${completed(o) ? 'Demo handover recorded' : 'Arrival time unconfirmed'}</p>` : `<p>${completed(o) ? 'Demo handover recorded' : o.step === 3 ? 'Collect at the Aloe Park shop counter with order ' + o.id + ' · '+esc(actualShopAddress(o.m))+' (fictional)' : 'Wait for the shop to mark the order ready.'}</p>`}
- ${B('map:'+o.m+':'+(o.ride?'delivery':'shop'),o.ride?'View route preview':'View collection map','btn soft wide')}<ol class="timeline">${o.events.map((e) => `<li>${e.title}<small>${when(e.date)}</small></li>`).join('')}</ol>
- ${!o.token && !o.issue && !completed(o) ? `<div class="stack highlight"><b>Preview fulfilment</b>${!o.delay ? soft('advance:' + id + ':' + o.step, 'Simulate · ' + steps(o)[o.step + 1]) : ''}${o.ride ? soft('delay:' + id, o.delay ? 'Simulate recovery' : 'Simulate delay') : ''}</div>` : ''}`)}</div></div>`
-  )
+  const o=byId(S.orders,id)
+  if(!o)return missing()
+  return title('Order '+o.id,completed(o)?'orders?tab=past':'orders')+
+    `<div class="split"><div class="stack">${trackingSummary(o)}${orderActions(o)}
+    ${cases('order',id)}
+    ${!o.token&&!o.issue&&!completed(o)?`<div class="stack highlight"><b>Preview fulfilment</b>${!o.delay?soft('advance:'+id+':'+o.step,'Simulate · '+steps(o)[o.step+1]):''}${o.ride?soft('delay:'+id,o.delay?'Simulate recovery':'Simulate delay'):''}</div>`:''}
+    </div><div class="stack">${box(`<h2 class="shop-name">${ic('orders',20)} Order summary</h2>
+    ${pair('Simulated payment',o.payment)}${bill(o)}${o.approved?pair('Simulated refunds approved',price(o.approved))+
+      pair('Projected goods after refund',price(o.goods-o.approved))+note('Original payment and delivery fee unchanged. No money moved.'):''}
+    ${A('confirmation/'+o.ref,ic('card',18)+' Checkout receipt #'+o.ref,'link')}
+    ${o.bargainId?A('request/'+o.bargainId,'View accepted Bargain #'+o.bargainId.slice(0,8),'link'):''}`,'order-bill')}</div></div>`
 }
 const issues = [
   'Missing or wrong item',
@@ -338,22 +374,24 @@ function support() {
         ? ['Report shop']
         : orderReasons(obj)
   const saved = k === 'order' && obj.helpDraft
+  const cancel=k==='order'&&q.has('cancel')&&canRequestCancellation(obj)
   const stale = saved && !reasons.includes(saved.reason)
   return (
-    title('Get help', k === 'order' ? 'order/' + ctx : 'home') +
+    title(cancel?'Request cancellation':'Get help', k === 'order' ? 'order/' + ctx : 'home') +
     `<div class="narrow stack">${pair(k === 'order' ? 'Order ' + ctx : 'Shop', seller(k === 'shop' ? +ctx : obj.m).name)}${k === 'order' ? pair('Order total', price(totalFor(obj))) : ''}${cases(k, ctx)}${box(
       field(
         'case',
         'case',
-        select(
+        (cancel?'<input type="hidden" name="reason" value="Request cancellation">':select(
           'reason',
           'Issue',
           [...(stale ? [['', 'Choose an available issue']] : []), ...reasons.map(r => [r, r])],
           stale ? '' : saved?.reason,
-        ) +
+        )) +
+          (cancel?'<small>Cancellation needs review. This request does not confirm a refund.</small>':'')+
           `<label>What happened? Use sample details only.<textarea required name="details" maxlength="500" rows="4">${esc(saved?.details || '')}</textarea></label><label class="row"><input type="checkbox" name="file" ${saved?.file ? 'checked' : ''}> Attach a sample photo as evidence</label><small>This saves a local demo case. No file is uploaded or sent.</small>` +
           (stale ? note('The order has moved on. Choose another issue before submitting.', true) : '') +
-          sub(ic('help')+' Submit demo request'),
+          sub(cancel?ic('stopOrder')+' Submit cancellation request':ic('help')+' Submit demo request'),
       ),
     )}${k === 'order' ? A('order/' + ctx, 'View order and tracking', 'link') +
       A('policies', 'Shopping and buyer help', 'link') : ''}</div>`
@@ -392,23 +430,30 @@ forms.case = (d) => {
   toast('Submitted for demo review')
 }
 function account() {
-  const links = [
-    ['orders', 'My orders', 'orders'],
-    ['saved', 'Saved items', 'saved'],
-    ...(S.user ? [['recent', 'Recently viewed', 'search']] : []),
-    ['bargain', 'My Bargains', 'bargain'],
-    ['messages', 'Inbox', 'messages'],
-    ['notifications', S.user && S.alerts.some(a => !a.read) ?
-      'Notifications (' + S.alerts.filter(a => !a.read).length + ' unread)' : 'Notifications', 'notifications'],
-    ['addresses', 'Saved addresses', 'pin'],
-    ['settings', 'Privacy & settings', 'settings'],
-    ['support', 'Help & support', 'help'],
+  const unread=S.user?S.alerts.filter(a=>!a.read).length:0
+  const shortcuts=[
+    ['orders','My orders','orders'],
+    ['saved','Saved items','saved'],
+    ['bargain','My Bargains','bargain']
   ]
-  return (
-    title('Account') +
-    `<div class="narrow stack">${box(S.user ? `<h2>Naledi Molefe</h2><p>Demo customer · simulated email verified</p><details><summary>Sample addresses</summary><p>${mockAddress}</p><p>9 Rooibos Walk, Aloe Park, GP</p></details>${soft('signout', 'Sign out')}` : `<h2>Shopping as a guest</h2><p>Sign in with a sample profile to post requests, chat and place demo orders.</p>${btn('auth', 'Sign in to demo')}`)}
- ${box(links.map(([r, t, i]) => A(r, ic(i) + t + ic('arrow', 17), 'link')).join(''))}${soft('lab', 'Preview controls')}</div>`
-  )
+  const rows=[
+    ['notifications','Notifications','notifications',unread],
+    ['messages','Inbox','messages',S.user&&S.threads.filter(t=>t.unread).length],
+    ...(S.user?[['recent','Recently viewed','clock']]:[]),
+    ['addresses','Saved addresses','pin'],
+    ['settings','Privacy & settings','settings'],
+    ['support','Help & support','help']
+  ]
+  return title('Account')+`<div class="narrow stack profile">
+    <div class="identity"><i>${S.user?'NM':ic('account',26)}</i>
+      <div><h2>${S.user?'Naledi Molefe':'Shopping as a guest'}</h2>
+      <small>${S.user?'Demo customer · simulated email verified':'Sign in to chat, bargain and place demo orders.'}</small></div>
+      ${S.user?'':btn('auth','Sign in to demo')}</div>
+    <div class="quick-links">${shortcuts.map(([r,t,i])=>A(r,ic(i,24)+t)).join('')}</div>
+    <div class="profile-menu">${rows.map(([r,t,i,n])=>A(r,ic(i,20)+'<span>'+t+'</span>'+
+      (n?'<b>'+n+' unread</b>':'')+ic('next',16))).join('')}</div>
+    <div class="profile-foot">${B('lab',ic('settings',17)+' Preview controls','link')}
+    ${S.user?B('signout',ic('logout',18)+' Sign out','link'):''}</div></div>`
 }
 actions.signout = () => {
   S.user = false
@@ -418,17 +463,25 @@ actions.signout = () => {
 const alertGroups = ['Order', 'Message', 'Bargain', 'Support']
 const alertGroup = () => alertGroups.includes(q.get('group')) ? q.get('group') : ''
 function notifications() {
-  const group = alertGroup()
-  const list = S.alerts.filter(a => !group || a.group === group)
-  return (
-    title('Notifications', 'account') +
-    `<div class="narrow stack"><div class="between">${A('settings', 'Preferences', 'link')}${B('readAll', group ? 'Mark ' + group.toLowerCase() + ' updates read' : 'Mark all read', 'link')}</div>
- ${select('alertFilter', 'Show', [['', 'All updates'], ...alertGroups.map(k => {
-    const unread = S.alerts.filter(a => a.group === k && !a.read).length
-    return [k, unread ? k + ' (' + unread + ' unread)' : k]
-  })], group)}
- ${list.map((a) => B('alert:' + a.id, pair(esc(a.title), a.read ? 'Read' : 'Unread') + '<small>' + a.group + ' · ' + when(a.date) + '</small>', 'box stack wide')).join('') || empty('No updates yet', 'Activity from your demo orders, messages and Bargains will appear here.')}</div>`
-  )
+  const group=alertGroup()
+  const list=S.alerts.filter(a=>!group||a.group===group)
+  const count=list.filter(a=>!a.read).length
+  const icons={Order:'orders',Message:'messages',Bargain:'bargain',Support:'help'}
+  const options=alertGroups.map(k=>{
+    const n=S.alerts.filter(a=>a.group===k&&!a.read).length
+    return [k,n?k+' ('+n+' unread)':k]
+  })
+  return title('Notifications','account')+`<div class="narrow stack alerts">
+    <div class="alert-tools">${select('alertFilter','Show',[['','All updates'],...options],group)}
+    ${A('settings',ic('settings',18)+' Preferences','link')}</div>
+    <div class="between alert-actions"><strong role="status">${count?count+' unread':group?'No unread '+group.toLowerCase()+' updates':'All caught up'}</strong>
+    ${count?B('readAll',ic('check',18)+(group?'Mark '+group.toLowerCase()+' updates read':'Mark all read'),'link'):''}</div>
+    <div class="alert-feed">${list.map(a=>B('alert:'+a.id,
+      '<i>'+ic(icons[a.group]||'notifications',20)+'</i><span><small>'+esc(a.group)+' · '+when(a.date)+'</small>'+
+      '<strong>'+esc(a.title)+'</strong></span>'+(a.read?ic('next',17):'<b>Unread</b>'),
+      'alert-row'+(a.read?'':' is-new'))).join('')||
+      empty('No updates yet',group?'No updates in this group.':'Your orders, messages, Bargains and support updates will appear here.')}</div>
+  </div>`
 }
 actions.alert = (i) => {
   let a = byId(S.alerts, i)
@@ -440,8 +493,16 @@ actions.alert = (i) => {
 actions.readAll = () => {
   if (!S.user || page !== 'notifications') return
   const group = alertGroup()
-  for (const a of S.alerts) if (!group || a.group === group) a.read = true
+  const changed=S.alerts.filter(a=>!a.read&&(!group||a.group===group))
+  for(const a of changed)a.read=true
   render()
+  if(!reduceMotion.matches){
+    const keys=new Set(changed.map(a=>'alert:'+a.id))
+    for(const row of root.querySelectorAll('.alert-row'))
+      if(keys.has(row.dataset.do))row.classList.add('just-read')
+    rollNumber($('.alert-actions strong'))
+  }
+  $('[name=alertFilter]')?.focus({preventScroll:true})
 }
 function settings() {
   return (

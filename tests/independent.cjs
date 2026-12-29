@@ -52,9 +52,9 @@ const fs = require('node:fs');
  await check('Payment reconciliation once',async()=>{assert.deepEqual(await p.evaluate(()=>[S.orders.length,S.receipts.length,S.receipts[0].total,S.requests[0].status]),[1,1,500000,'converted']);});
  await go('product/0');await submit('add');await p.locator('dialog a[href="#cart"]').click();
  await go('product/1');await submit('add');await p.locator('dialog a[href="#cart"]').click();
- await go('fulfilment');await p.selectOption('[name=plan0]','1');await p.selectOption('[name=destination]','1');
+ await go('fulfilment');await p.locator('[name=plan0][value="1"]').check();await p.selectOption('[name=destination]','1');
  await check('Fulfilment options and no buyer card fee',async()=>{
-  assert.deepEqual(await p.locator('[name=plan0] option').allTextContents(),['Collect at shop · Free','LocalRide delivery']);
+  assert.deepEqual(await p.locator('.methods').first().locator('label span').allTextContents(),['Collect at shopFree','LocalRide delivery+ R 350.00']);
   await act('begin');await has('Simulate payment');
   const txt=await p.locator('main').innerText();
   assert(!/pay at shop|merchant delivery|processing fee|card surcharge/i.test(txt));

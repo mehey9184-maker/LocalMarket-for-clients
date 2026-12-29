@@ -34,11 +34,15 @@ document.addEventListener('change',e=>{
   const p=prod(e.target.value)
   if(!visible(p))return
   const qty=$('#add [name=qty]')?.value
-  history.replaceState(null,'','#product/'+p.id)
+  const destination='product/'+p.id
+  scrolls[destination]=scrollY
+  history.replaceState(null,'','#'+destination)
   render()
   const input=$('#add [name=qty]')
   if(input && qty){input.value=qty;input.dispatchEvent(new Event('input',{bubbles:true}))}
-  $('[name=sharedSku]')?.focus({preventScroll:true})
+  const selector=$('[name=sharedSku]')
+  selector?.focus({preventScroll:true})
+  selector?.scrollIntoView({block:'nearest'})
 })
 if(!S.sharedCatalogue)S.products=[]
 function refreshCustomer(){

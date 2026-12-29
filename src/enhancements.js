@@ -37,15 +37,32 @@ function galleryMarkup(p,zoom=false) {
   const prevNext=keys.length>1?'<div class="gallery-controls">'+B('galleryStep:'+p.id+':-1',ic('previous',22),'icon gallery-prev','aria-label="Previous picture"')+'<span class="gallery-count" aria-live="polite">'+(index+1)+' / '+keys.length+'</span>'+B('galleryStep:'+p.id+':1',ic('next',22),'icon gallery-next','aria-label="Next picture"')+'</div>':''
   const thumbnails=keys.length>1?'<div class="gallery-thumbs">'+keys.map((k,i)=>B('galleryPick:'+p.id+':'+i,'<img src="'+media[k]+'" alt="">','gallery-thumb','aria-label="Picture '+(i+1)+'" aria-pressed="'+(i===index)+'"')).join('')+'</div>':''
   const picture='<img class="gallery-photo" src="'+media[keys[index]]+'" alt="'+galleryLabel(p,index)+'">'
-  return '<div class="product-gallery '+(zoom?'zoom-gallery':'')+'" data-gallery="'+p.id+'" role="region" aria-label="Product picture gallery"><div class="gallery-frame">'+(zoom?'<div class="gallery-stage" tabindex="0" aria-label="Swipe or use arrow keys to view more pictures">'+picture+'</div>':B('zoom:'+p.id,picture,'gallery-stage wide','aria-label="Enlarge product photo"'))+prevNext+'</div>'+thumbnails+'<small class="gallery-disclaimer">Illustrative demo images · actual item and defects must be verified with the seller.</small></div>'
+  return '<div class="product-gallery '+(zoom?'zoom-gallery':'')+'" data-gallery="'+p.id+'" role="region" aria-label="Product picture gallery"><div class="gallery-frame">'+(zoom?'<div class="gallery-stage" tabindex="0" aria-label="Swipe or use arrow keys to view more pictures">'+picture+'</div>':B('zoom:'+p.id,picture+'<span class="expand-photo">'+ic('expand',18)+'</span>','gallery-stage wide','aria-label="Enlarge product photo"'))+prevNext+'</div>'+thumbnails+'<small class="gallery-disclaimer">Demo photos · Confirm condition with the shop.</small></div>'
 }
-function paintGallery(pid,index) {
+function paintGallery(pid,index,step) {
   const p=prod(pid);if(!p)return
   const keys=galleryKeys(p);if(!keys.length)return
   const next=(+index+keys.length)%keys.length
+  const oldIndex=galleryIndex.get(+pid)||0
   galleryIndex.set(+pid,next)
   for(const g of document.querySelectorAll('[data-gallery="'+pid+'"]')){
-    const im=g.querySelector('.gallery-photo');if(im){im.src=media[keys[next]];im.alt=p.name+' · illustrative view '+(next+1)}
+    const im=g.querySelector('.gallery-photo')
+    if(im){
+      g.querySelector('.leaving-photo')?.remove()
+      im.getAnimations().forEach(a=>a.cancel())
+      if(oldIndex!==next&&!reduceMotion.matches){
+        const sign=Math.sign(step||next-oldIndex)
+        const old=im.cloneNode()
+        old.classList.add('leaving-photo')
+        old.alt=''
+        im.after(old)
+        const timing={duration:310,easing:'cubic-bezier(.2,.78,.22,1)'}
+        old.animate([{transform:'none'},{transform:'translateX('+(-100*sign)+'%)'}],timing).onfinish=()=>old.remove()
+        im.animate([{transform:'translateX('+(100*sign)+'%)'},{transform:'none'}],timing)
+      }
+      im.src=media[keys[next]]
+      im.alt=p.name+' · illustrative view '+(next+1)
+    }
     const n=g.querySelector('.gallery-count');if(n)n.textContent=(next+1)+' / '+keys.length
     g.querySelectorAll('.gallery-thumb').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===next)))
   }
@@ -64,7 +81,7 @@ document.addEventListener('error', ({target}) => {
     view.outerHTML = galleryMarkup(p, view.classList.contains('zoom-gallery'))
   }
 }, true)
-function stepGallery(pid,step) {paintGallery(pid,(galleryIndex.get(+pid)||0)+ +step)}
+function stepGallery(pid,step) {paintGallery(pid,(galleryIndex.get(+pid)||0)+ +step,+step)}
 let gesture,ignoreGalleryClickUntil=0
 document.addEventListener('pointerdown',e=>{const g=e.target.closest('.gallery-stage');if(g)gesture={id:g.closest('[data-gallery]').dataset.gallery,x:e.clientX,y:e.clientY,pointer:e.pointerId}})
 document.addEventListener('pointerup',e=>{if(!gesture||gesture.pointer!==e.pointerId)return;const delta=e.clientX-gesture.x,dy=e.clientY-gesture.y;if(Math.abs(delta)>36&&Math.abs(delta)>Math.abs(dy)*1.2){stepGallery(gesture.id,delta<0?1:-1);ignoreGalleryClickUntil=performance.now()+450;e.preventDefault()}gesture=null})
@@ -81,10 +98,6 @@ function shareProduct(pid) {
   // In the mock, show the copyable local link; no external share or messaging is sent.
   const u=(location.protocol==='file:'?'https://review.localmarket-client-preview.pages.dev/':location.href.split('#')[0])+'#product/'+pid
   modal('Share this product','<div class="stack"><p>Copy this preview link. It contains only the product ID; no personal details.</p>'+txt('shareLink','Product link',u,'readonly')+B('copyShare','Copy link','btn wide')+'<small>Preview link is fictional; do not advertise availability as real.</small></div>')
-}
-function firstUseNote() {
- if(S.areaConfirmed)return ''
- return B('area',ic('pin',20)+'<span>Confirm or change area</span>'+ic('next',18),'area-check')
 }
 function trustSummary(p) {
  const used=p.used, shop=seller(p.m)

@@ -96,7 +96,7 @@
     let links=A(t.context,'View '+(topic==='request'?'Bargain':topic))
     if(p&&card)links+=A('new?item='+target,'Start a Bargain')
     if(offer){
-      links+=A('offer/'+target+'/'+t.offerId,card?.status==='pending'?'Review offer':'View terms')
+      links+=A('offer/'+target+'/'+t.offerId,card?.status==='pending'?'Review offer':'View terms','lc-review')
       if(card?.status==='pending'&&offer.status==='pending')links+=B('decline:'+target+':'+t.offerId,'Decline','')
     }
     if(topic==='order')links+=A('support?order='+target,'Get help')
@@ -106,7 +106,7 @@
       '<details><summary>Options</summary><div>'+B('block:'+t.id,blocked?'Unblock':'Block','')+
       A('support?thread='+t.id,'Report conversation')+'</div></details></div>'
     const log=room.log(t.shared||t.id,t.messages,m=>room.bubble(m,m.mine,
-      m.status==='Failed'?B('resend:'+t.id+':'+m.id,'Retry',''):'',true),m=>!m.mine&&!m.read,t.typing)
+      m.status==='Failed'?B('resend:'+t.id+':'+m.id,'Retry',''):'',true),m=>!m.mine&&!m.read,!offline&&!blocked&&t.typing)
     const quick=['Is this available?','When can I collect?']
     const composer='<div class="lc-tools">'+B('shareListing',room.icon('bag')+' Share product','')+quick.map(s=>'<button type="button" data-suggest="'+s+'">'+s+'</button>').join('')+'</div>'+
       '<form id="send" class="lc-compose" data-form="send"><input name="msg" aria-label="Message" maxlength="300" autocomplete="off" required placeholder="Write a message…" value="'+esc(t.draft)+'">'+

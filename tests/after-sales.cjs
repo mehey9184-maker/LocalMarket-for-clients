@@ -6,7 +6,7 @@ async function run() {
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM})
   try {
     for (const width of [320, 390, 768, 1440]) {
-      const page = await browser.newPage({viewport: {width, height: 844}, reducedMotion: 'reduce'})
+      const page = await browser.newPage({viewport: {width, height: 844}, reducedMotion: width===390?'no-preference':'reduce'})
       page.setDefaultTimeout(5000)
       const errors = []
       page.on('pageerror', e => errors.push(e.message))
@@ -32,7 +32,7 @@ async function run() {
         }
         await page.locator('a[href="#fulfilment"]:visible').first().click()
         if (!await page.evaluate(() => S.user)) await click('signin')
-        await page.selectOption('[name=plan0]','1')
+        await page.locator('[name=plan0][value="1"]').check()
         await page.selectOption('[name=destination]','1')
         await click('begin')
         await page.waitForFunction(() => page === 'checkout')
@@ -47,12 +47,33 @@ async function run() {
       const details = page.locator('#case [name=details]')
       const submit = () => page.locator('#case button').click()
       const help = i => go('support?order='+i)
+      await page.evaluate(()=>{
+        window.progressChanges=[]
+        const animate=Element.prototype.animate
+        Element.prototype.animate=function(frames,options){
+          if(this.dataset.track)progressChanges.push(frames.map(f=>f.width))
+          return animate.call(this,frames,options)
+        }
+      })
+      await go('orders')
+      assert.equal(await page.locator('[data-track]').count(),2)
+      await go('order/'+ride)
+      const cancel=page.locator('.order-tools a[href*="cancel=1"]')
+      await cancel.click()
+      assert.equal(await reason.inputValue(),'Request cancellation')
+      assert.equal(await page.evaluate(()=>S.tickets.length),0)
       await go('order/'+ride)
       await click('delay:')
+      await page.locator('.order-state.paused').waitFor()
+      await page.locator('.order-events summary').click()
+      assert.match(await page.locator('.order-events li').first().innerText(),/Delivery delayed/)
       await page.getByText(/Waiting for delivery to resume/).waitFor()
       assert.equal(await page.locator('[data-do^="advance:"]').count(),0)
       await click('delay:')
       for (let n=0;n<4;n++) await click('advance:')
+      const changes=await page.evaluate(()=>progressChanges)
+      if(width===390)assert.deepEqual(changes.at(-1),['50%','62.5%'])
+      else assert.deepEqual(changes,[])
       await page.getByText(/Next step · Collected by LocalRide/).waitFor()
       await page.getByText('Get order help').click()
       await reason.selectOption('Request cancellation')
@@ -65,6 +86,7 @@ async function run() {
       }))
       await go('order/'+ride)
       await click('advance:')
+      assert.equal(await cancel.count(),0)
       await help(ride)
       assert.equal(await reason.inputValue(),'')
       assert.equal(await details.inputValue(),'Sample cancellation')
@@ -103,6 +125,13 @@ async function run() {
       assert.equal(await details.inputValue(),'')
       await page.evaluate(ticket => forms.followup({ticket,details:'Wrong order'}), ticket)
       assert.equal(await page.evaluate(() => S.tickets[0].updates.length),1)
+      await reason.selectOption('Request cancellation')
+      await reason.selectOption('Other')
+      await details.fill('Keep my draft')
+      await go('order/'+pickup)
+      assert.equal(await cancel.count(),0)
+      await help(pickup)
+      assert.equal(await details.inputValue(),'Keep my draft')
       await reason.selectOption('Request cancellation')
       await details.fill('Before collection')
       await go('order/'+pickup)

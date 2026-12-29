@@ -345,7 +345,7 @@ main.wrap {
   overflow: hidden;
   display: flex;
   align-items: center;
-  min-height: clamp(238px, 21vw, 282px);
+  min-height: clamp(206px, 17vw, 238px);
 }
 .hero img {
   position: absolute;
@@ -358,17 +358,17 @@ main.wrap {
 }
 .hero > div {
   position: relative;
-  padding: 32px 4.3%;
+  padding: 22px 3.6%;
   width: 58%;
 }
 .hero h1 {
-  font-size: clamp(36px, 4vw, 56px);
+  font-size: clamp(36px, 3.5vw, 50px);
   color: #103d30;
   letter-spacing: -0.06em;
 }
 .hero p {
   color: #314536;
-  margin: 8px 0 24px;
+  margin: 8px 0 16px;
   font-size: 18px;
 }
 .hero .btn {
@@ -380,12 +380,12 @@ main.wrap {
   display: grid;
   grid-template-columns: repeat(7, auto);
   gap: 12px;
-  margin: 22px 0 16px;
+  margin: 16px 0 12px;
 }
 .cats a {
   border: 1px solid var(--line);
   border-radius: 14px;
-  min-height: 62px;
+  min-height: 56px;
   font-weight: 700;
   font-size: 15px;
   justify-content: center;
@@ -726,12 +726,12 @@ footer {
     gap: 22px 12px;
   }
   .hero {
-    min-height: 188px;
-    border-radius: 16px;
+    min-height: 168px;
+    border-radius: 20px;
   }
   .hero > div {
     width: 61%;
-    padding: 19px 0 20px 18px;
+    padding: 14px 0 14px 16px;
   }
   .hero img {
     width: 65%;
@@ -746,7 +746,7 @@ footer {
     font-size: 14px;
     line-height: 1.32;
     max-width: 88%;
-    margin: 8px 0 14px;
+    margin: 6px 0 10px;
   }
   .hero h1 {
     font-size: 30px;
@@ -1297,16 +1297,10 @@ body.lm-blocking { overflow:hidden; }
 .nav[aria-current] svg{stroke-width:2.4}
 .actions .nav[aria-current]{background:#e5f4ed;border-radius:12px}
 .actions .nav{min-width:50px}
-.area-check{display:flex;align-items:center;gap:9px;color:var(--green);font-weight:700;
-  background:#eef7f2;width:100%;min-height:44px;border-radius:12px;padding:8px 14px;margin-top:12px}
-.area-check span{text-align:left;flex:1}
-.area-check:hover{background:#dcefe5}
 .variant-label{font-weight:600;color:#305349}
 .card .save,.detail .save{background:white;box-shadow:0 1px 6px #102d2324;
   width:44px;height:44px;border:1px solid #dce7e0;right:7px;top:7px}
 .card .save[aria-pressed=true],.detail .save[aria-pressed=true]{background:#e4f5ec;color:#00634e}
-.product-heading{min-width:0;overflow-wrap:anywhere}
-.product-heading h1{font-size:20px;letter-spacing:-.5px;line-height:1.2;margin:2px 0}
 @media(max-width:730px){
   .top{padding-top:7px;gap:7px}
   .actions .nav{min-width:clamp(44px,13vw,54px);font-size:11.5px;line-height:1.2;gap:3px}
@@ -1318,11 +1312,9 @@ body.lm-blocking { overflow:hidden; }
   .second nav .nav[aria-current]:after{top:-5px;left:18%;right:18%}
   .second nav .nav[aria-current] svg{background:#daefe6;border-radius:12px;box-shadow:0 0 0 4px #daefe6}
   .second nav .count{right:2px}
-  .area-check{font-size:14px;margin-top:10px}
   .cats svg{width:52px;height:52px;padding:11px}
   .card .save{right:4px;top:4px}
   .detail .gallery-photo{max-height:min(340px,44vh)}
-  .title:has(.product-heading){margin-bottom:12px}
   .mobile-commerce-bar,.checkout-pay-action{bottom:calc(59px + env(safe-area-inset-bottom))}
 }
 @media(max-width:365px){
@@ -1330,18 +1322,467 @@ body.lm-blocking { overflow:hidden; }
   .actions .nav{font-size:11px}
 }
 
-.title:has(.product-heading) label{margin-left:auto;max-width:100%;font-size:13px}
-.title:has(.product-heading) select{min-height:44px;font-size:15px}
-@media(max-width:730px){
-  .title:has(.product-heading){display:grid;grid-template-columns:auto 1fr;gap:10px}
-  .title:has(.product-heading) label{grid-column:1/-1;width:100%;display:flex;align-items:center;gap:10px}
-  .title:has(.product-heading) select{min-width:0;flex:1;font-size:16px}
-}
-
-.order-progress{display:grid;gap:4px;border-left:4px solid #247352;background:#edf7f1;padding:12px;border-radius:8px}
-.order-progress svg,.checkout-total-head svg,.btn svg{vertical-align:middle;flex:none}
+.checkout-total-head svg,.btn svg{vertical-align:middle;flex:none}
 #case textarea,form[data-form=followup] textarea{font-size:16px;min-height:96px}
 main details:has(form[data-form=followup])>summary{padding-block:12px;font-weight:700;cursor:pointer}
+
+/* Home: keep the area prompt beside the selected location. */
+.top .home-place {white-space:nowrap;gap:6px;text-align:left;line-height:1.2}
+.home-place small {display:block;font-weight:400;color:#416057;font-size:12px;margin-top:2px}
+.hero + .cats a {border-radius:18px}
+.hero + .cats svg {stroke-width:1.85}
+.hero ~ .section {margin:14px 0 8px}
+.hero ~ .cards .shot {border-radius:18px}
+.hero ~ .cards .money {font-variant-numeric:tabular-nums;color:#064638}
+.hero ~ .cards .info {padding-top:7px}
+.hero ~ .cards .info h3 {line-height:1.25}
+.hero ~ .cards .save[aria-pressed=true] {background:#d9f5e6}
+@media(min-width:731px){
+  .hero + .cats a {background:#f3f8f5;border:1px solid transparent;color:#173e34}
+  .hero + .cats a:last-child {background:#e1f2e9;color:var(--green)}
+  .hero + .cats a:hover {border-color:#66a48e;background:#e5f4ed}
+  .hero + .cats svg {width:26px;height:26px}
+  .hero ~ .cards .shot {aspect-ratio:1.39}
+}
+@media(max-width:730px){
+  .hero + .cats {margin:13px 0 10px}
+  .hero + .cats a {gap:6px}
+  .hero + .cats svg {width:50px;height:50px;border-radius:18px;background:#e6f3eb}
+  .hero + .cats a:nth-child(2) svg {background:#fff0ce;color:#814900}
+  .hero + .cats a:nth-child(3) svg {background:#e8f1fc;color:#20517e}
+  .hero + .cats a:last-child svg {background:#00634e;color:white}
+  .hero ~ .section {margin:10px 0 6px}
+  .hero ~ .cards .shot {aspect-ratio:1.12}
+  .hero p {max-width:88%}
+}
+@media(max-width:730px) and (max-height:710px){
+  .hero {min-height:134px}
+  .hero h1 {font-size:clamp(18px,5.6vw,25px);max-width:none}
+  .hero h1 span {display:inline}
+  .hero > div {padding-block:10px}
+  .hero + .cats {margin:9px 0}
+  .hero ~ .section {margin:5px 0}
+  .hero ~ .cards .shot {aspect-ratio:1.23}
+}
+@media(prefers-reduced-motion:no-preference){
+  .hero .btn,.hero + .cats a,.hero ~ .cards .save {transition:transform .14s ease-out,background-color .14s ease-out}
+  .hero .btn:active,.hero + .cats a:active,.hero ~ .cards .save:active {transform:scale(.96)}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero ~ .cards .shot img {transition:none;transform:none}
+}
+
+/* Discovery */
+.departments {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.department {display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:18px;padding:16px;font-weight:700}
+.department small {display:block;margin-top:3px;font-weight:400}
+.department svg:first-child {box-sizing:content-box;padding:12px;border-radius:16px;background:#e6f3eb;color:var(--green)}
+.department:nth-child(2) svg:first-child {background:#fff0ce;color:#814900}
+.department:nth-child(3) svg:first-child {background:#e8f1fc;color:#20517e}
+.department:nth-child(4) svg:first-child {background:#f2edfc;color:#614497}
+.department:nth-child(5) svg:first-child {background:#ffede2;color:#95421d}
+.department svg:last-child {margin-left:auto;color:var(--green)}
+.department svg,.result-bar svg {flex:none}
+.department:hover {border-color:#69a58e}
+.discovery>.stack {align-self:start;min-width:0;gap:12px}
+.result-bar,.applied {display:flex;align-items:center;gap:6px}
+.result-tab,.refine {display:inline-flex;justify-content:center;align-items:center;gap:6px;font-size:14px;border-radius:14px;min-height:44px;padding:6px 14px;font-weight:700;color:var(--green)}
+.result-tab[aria-current] {color:white;background:var(--green)}
+.result-tab:not([aria-current]) {background:#f0f6f3}
+.result-bar .filters,.category-filter {border-radius:14px;gap:5px;margin-left:auto}
+.applied {flex-wrap:wrap}
+.refine {background:#e5f4ed;font-size:13px;padding:6px 8px;min-height:42px;gap:4px}
+.discovery aside {padding:16px;gap:12px}
+@media(min-width:731px) and (max-width:930px){
+  .rail.discovery {display:block}
+  .discovery aside {display:none}
+  .discovery .filters {display:inline-flex}
+  .discovery .cards {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+#filters,#dialogFilters {gap:10px}
+#filters label,#dialogFilters label {gap:3px}
+#filters .btn,#dialogFilters .btn {width:100%}
+#filters .link,#dialogFilters .link {align-self:center}
+.refine:hover,.result-tab:not([aria-current]):hover {background:#d7eee3}
+.subcats .btn {padding:8px 13px}
+.discovery .shot,.departments~.cards .shot,.subcats~.cards .shot {border-radius:18px}
+@media(max-width:900px){
+  .departments {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+}
+@media(max-width:540px){
+  .department {display:grid;grid-template-columns:1fr auto;gap:7px;padding:12px;font-size:15px}
+  .department svg:first-child {padding:9px}
+  .department span {grid-row:2;grid-column:1/-1}
+  .department small {font-size:13px}
+  .result-bar .filters,.result-tab,.category-filter {padding:6px 9px;gap:4px;font-size:14px}
+  .result-tab {flex:1 1 auto}
+}
+@media(max-width:370px){
+  .result-tab svg {display:none}
+  .result-tab,.result-bar .filters {font-size:13px;padding-inline:6px}
+  .department {padding:10px;font-size:14px}
+  .subcats .btn {padding-inline:9px;font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .department,.refine,.result-tab,.subcats .btn {transition:background-color .14s ease-out,transform .14s ease-out}
+  .department:active,.refine:active,.result-tab:active,.subcats .btn:active {transform:scale(.97)}
+}
+
+/* Product details */
+.item-title .link:last-child{margin-left:auto}
+.detail.item-detail{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:26px 4%;align-items:start}
+.item-detail>*{min-width:0;margin:0}
+.item-media{position:relative}
+.item-media .gallery-frame{border-radius:22px;background:#f5f6f3}
+.item-media .gallery-photo{max-height:480px;object-fit:contain}
+.expand-photo{position:absolute;top:10px;left:10px;background:white;border-radius:50%;padding:10px;display:flex;color:var(--green)}
+.item-media .gallery-thumb{border-radius:15px}
+.item-media .gallery-thumb img{border-radius:11px}
+.item-media .gallery-thumbs{justify-content:center}
+.item-media .gallery-disclaimer{text-align:center;font-size:13px}
+.item-detail .item-buy{gap:13px}
+.item-buy h1{font-size:clamp(24px,2.5vw,36px);line-height:1.12;flex:1}
+.item-buy .seller-link{align-self:flex-start;min-height:36px;text-align:left}
+.item-price{border-top:1px solid var(--line);padding-top:14px}
+.item-price .money{font-size:clamp(23px,2.2vw,31px);color:#064638}
+.item-price small{display:inline;font-size:14px;font-weight:400;letter-spacing:0}
+.available,.unavailable{border-radius:18px;background:#e4f5ec;color:#07583e;font-weight:700;font-size:14px;padding:6px 10px}
+.unavailable{background:#fff0e7;color:#923d12}
+.item-buy select{max-width:100%;width:100%;min-width:0;border-radius:14px}
+.item-buy label{min-width:0}
+.item-buy #add{gap:12px}
+.stepper{display:flex;align-items:center;border:1px solid var(--line);border-radius:15px;overflow:hidden}
+.stepper input{border:none;min-height:44px;width:46px;text-align:center;padding:0;border-radius:0}
+.stepper input[type=button]{font-size:22px;background:#edf7f2;font-weight:bold;color:var(--green)}
+.stepper input:disabled{color:#788c84}
+.stepper input:focus-visible{outline-offset:-3px}
+#itemQty{appearance:textfield;width:62px;font-weight:bold}
+#itemQty::-webkit-inner-spin-button{appearance:none}
+.item-buy output{color:#174a3a;font-weight:700;font-variant-numeric:tabular-nums}
+.item-actions{display:flex;gap:9px;flex-wrap:wrap}
+.item-actions .btn{flex:1 1 auto;padding-inline:9px;font-size:14px}
+.item-actions a.btn{background:#fff4d3;color:#553800;border-color:#efd690}
+.item-buy .btn{border-radius:16px}
+.item-info{padding-top:18px;border-top:1px solid var(--line)}
+.item-detail>.box{grid-column:auto}
+dialog:has(.zoom-gallery){width:min(92vw,800px)}
+.zoom-gallery .gallery-photo{max-height:60dvh}
+@media(max-width:730px){
+ .detail.item-detail{grid-template-columns:minmax(0,1fr);gap:16px}
+ .item-title.row{margin-bottom:9px}
+ .item-media .product-gallery{grid-template-columns:auto 1fr;align-items:center}
+ .item-media .gallery-frame{grid-column:1/-1}
+ .item-media .gallery-photo{max-height:min(32dvh,310px);width:auto;max-width:100%;margin:auto}
+ .item-media .gallery-thumb{width:46px;height:46px;min-width:46px;min-height:46px}
+ .item-media .gallery-disclaimer{font-size:12px;text-align:left}
+ .item-media .gallery-disclaimer:only-child{grid-column:1/-1}
+ .item-buy .between:first-child{gap:6px}
+ .item-buy h1{font-size:clamp(20px,5.8vw,24px)}
+ .item-buy .item-price{border:0;padding:0}
+ .item-buy .item-price small{font-size:12px}
+ .item-detail .item-buy{gap:8px}
+ .item-buy .buybar button{padding-inline:10px;gap:6px}
+ .item-buy .buybar b{font-size:16px}
+ .item-buy .buybar small{max-height:3em;overflow:auto}
+}
+@media(prefers-reduced-motion:no-preference){
+ .item-detail :is(.btn,.gallery-thumb,.stepper input[type=button],.gallery-controls button){transition:transform .14s ease-out,background-color .14s ease-out}
+ .item-detail :is(.btn,.gallery-thumb,.stepper input[type=button],.gallery-controls button):active{transform:scale(.96)}
+}
+
+/* Checkout uses one visible choice per method and one progress line. */
+.journey{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;row-gap:8px;margin-bottom:16px;font-size:13px;color:#536961}
+.journey span{display:inline-flex;align-items:center;gap:3px}
+.journey [aria-current]{font-weight:700;color:var(--green)}
+.journey>div{width:100%;height:5px;background:#e3ede8;border-radius:6px;overflow:hidden}
+.journey-fill{height:100%;background:#00765c;border-radius:6px}
+.methods{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.methods label{position:relative;display:block;cursor:pointer}
+.methods input{position:absolute;width:100%;height:100%;inset:0;opacity:0;cursor:pointer;margin:0;z-index:1}
+.methods span{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;height:100%;padding:12px 8px;border-radius:14px;border:1px solid #bcd2ca;color:#17483d;line-height:1.25}
+.methods svg{flex:none}
+.methods input:checked+span{background:#00634e;border-color:#00634e;color:white}
+.methods input:focus-visible+span{outline:3px solid #c87216;outline-offset:2px}
+#view:is([data-screen=cart],[data-screen=fulfilment],[data-screen=checkout]) .split{gap:14px;font-variant-numeric:tabular-nums}
+#view:is([data-screen=cart],[data-screen=fulfilment],[data-screen=checkout]) .split .stack{gap:10px}
+#view[data-screen=checkout] .checkout-total-head{background:#064f40;color:white;gap:5px;padding:16px}
+.checkout-total-head small{color:#e0f6ee}
+.checkout-total-head strong{font-size:21px}
+#view[data-screen=fulfilment] .split>.stack:first-child>.box:has([value="1"]:checked){border-color:#80bbaa}
+#view[data-screen=fulfilment] .box:has([name=destination]){background:#f1f8f5;border-color:#cbded6}
+#view[data-screen=fulfilment] [data-do=begin]{border-radius:14px}
+.gallery-stage{position:relative;overflow:hidden}
+.gallery-stage .leaving-photo{position:absolute;inset:0;margin:auto;pointer-events:none}
+.expand-photo{z-index:1}
+.gallery-controls{z-index:2}
+.item-media .save{z-index:3}
+@media(max-width:730px){
+ .methods span{flex-direction:column;font-size:13px;gap:5px;padding:9px 5px}
+ .journey{font-size:12px;margin-bottom:12px}
+ #view:is([data-screen=cart],[data-screen=fulfilment],[data-screen=checkout]) .title{margin-bottom:10px}
+ #view:is([data-screen=cart],[data-screen=fulfilment],[data-screen=checkout]) h1{font-size:22px}
+ #view:is([data-screen=cart],[data-screen=fulfilment],[data-screen=checkout]) .split{font-size:14px;line-height:1.4}
+ #view:is([data-screen=cart],[data-screen=fulfilment],[data-screen=checkout]) .split .box{padding:14px}
+ #view:is([data-screen=cart],[data-screen=fulfilment],[data-screen=checkout]) .split h2{font-size:18px}
+ .split .summary{font-size:17px}
+ #view[data-screen=fulfilment] label{gap:3px}
+ #view[data-screen=fulfilment] .box:has([name=destination]){gap:8px}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes page-in{from{left:var(--shift);opacity:.32}to{left:0;opacity:1}}
+ @keyframes unfold{from{opacity:.25;transform:translateY(16px)}to{opacity:1;transform:none}}
+ @keyframes flood{from{background-position:100% 0}to{background-position:0 0}}
+ @keyframes pop{0%{transform:scale(.84)}65%{transform:scale(1.07)}100%{transform:none}}
+ .enter-forward,.enter-back{position:relative;--shift:min(15vw,86px);animation:page-in .32s cubic-bezier(.17,.8,.22,1)}
+ .enter-back{--shift:max(-15vw,-86px)}
+ #root:has(.enter-forward,.enter-back){overflow-x:clip}
+ .methods .chosen input:checked+span{background:linear-gradient(100deg,#00634e 48%,#427c6d 53%) 0 0/220% 100%;animation:flood .32s ease-out}
+ .chosen svg,.save-change svg,.enter-forward .count{animation:pop .28s ease-out}
+ .reveal,dialog[open]{animation:unfold .29s ease-out}
+ .nav[aria-current] svg{fill:#c5ecdd}
+ .btn:active,.icon:active{transform:scale(.96)}
+}
+
+.draft-intro{display:flex;align-items:center;gap:12px;padding:13px 16px;background:#fff3cf;border-radius:16px;color:#523907}
+.draft-intro svg{flex:none}
+.draft-intro small{display:block;color:#655025;line-height:1.4}
+.bargain-editor,.bargain-editor #draft,.bargain-editor .box{gap:12px}
+.bargain-editor #drop:empty{display:none}
+.bargain-editor #draft>.btn{align-self:stretch;border-radius:14px}
+.bargain-editor #draft>.box:last-of-type{background:#f1f8f5}
+@media(max-width:730px){
+ .bargain-editor .pairgrid{grid-template-columns:minmax(94px,1fr) minmax(0,1.8fr);gap:10px}
+ .bargain-editor .pairgrid label:last-child{grid-column:1/-1}
+ .bargain-editor label{font-size:13px;min-width:0;gap:4px}
+ .bargain-editor .pairgrid select{padding-inline:6px;font-size:14px}
+ .bargain-editor .box{padding:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .bargain-editor #drop:not(:empty){animation:unfold .24s ease-out}
+}
+
+/* Bargain editor and negotiation */
+.bargain-editor .draft-intro{background:transparent;padding:0;font-size:14px;color:#335648;gap:8px}
+.bargain-editor h3,.bid-quote>strong,.won-bid{display:flex;gap:8px;align-items:center}
+.bargain-editor h3 svg,.bid-quote svg{color:var(--green);flex:none}
+#draft .budget-card{background:#ebf7f1;border-color:#c7e3d5;gap:7px}
+.budget-card input{font-size:24px;font-weight:700;color:#064f40;font-variant-numeric:tabular-nums}
+.bid-meter{background:#d5e7df;border-radius:10px;height:8px;overflow:hidden}
+.bid-meter i{display:block;background:#00755c;height:100%;border-radius:inherit}
+.bid-scale{position:relative;margin:5px 2px}
+.bid-scale>span{position:absolute;top:-3px;height:14px;width:3px;border-radius:3px;background:#14342c;transform:translateX(-50%)}
+.bid-scale:has(+.above-budget) i{background:#b85411}
+.bid-legend{display:block;margin:10px 0 0;color:#36554b}
+.bid-legend:before{content:"";display:inline-block;border-left:3px solid #14342c;height:13px;vertical-align:middle;margin-right:6px}
+.bid-quote .above-budget{color:#993809;font-weight:700}
+.bid-step{display:flex;align-items:center;border:1px solid var(--line);border-radius:13px;margin-top:6px;overflow:hidden}
+.bid-step button,.bid-step input{min-width:0;flex:1;width:100%;height:44px;min-height:44px;border:none;border-radius:0;justify-content:center;text-align:center;padding:0;font-weight:bold}
+.bid-step input{appearance:textfield}
+
+.bid-step input::-webkit-inner-spin-button{appearance:none}
+.bid-step button{background:#edf6f2;color:#00634e;font-size:21px}
+.bid-step :focus-visible{outline:2px solid #995400;outline-offset:-3px}
+#draft .pairgrid{grid-template-columns:1fr 1.25fr 1.4fr;align-items:end}
+#draft .pairgrid label{min-width:0}
+#draft .box{border-radius:18px}
+#draft [data-do=addItem]{border-style:dashed;border-color:#598c7b}
+#draft>.btn{border-radius:15px}
+.bid-compare summary{color:var(--green);list-style:none;display:flex;align-items:center;gap:8px;padding:13px;background:#eaf6ef;border-radius:14px}
+.bid-compare summary:after{content:'+';margin-left:auto;font-size:20px}
+.bid-compare[open] summary:after{content:'−'}
+.bid-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.bid-quote,.offer-overview{border:1px solid var(--line);border-radius:18px;padding:15px;display:grid;gap:7px;align-content:start}
+.bid-quote.lowest{background:#f2faf6;border-color:#68ab95}
+.bid-quote .between b,.offer-overview .between:nth-child(2) strong{font-size:22px;color:#034a39;font-variant-numeric:tabular-nums}
+.bid-quote .pill{background:#ffedba;color:#664600;font-size:12px}
+.bid-quote .link{justify-self:start;gap:7px}
+.bid-quote small{font-size:13px}
+.offer-overview{background:#f0f8f4}
+.won-bid{color:#075942}
+#view:is([data-screen=request],[data-screen=offer]) .box{gap:10px}
+#view:is([data-screen=request],[data-screen=offer]) .box>.btn{width:100%;border-radius:14px}
+#view[data-screen=offer] .split{grid-template-columns:1fr 1.2fr}
+#view[data-screen=offer] .split .box{align-self:start}
+@media(max-width:730px){
+ #draft .pairgrid{grid-template-columns:minmax(112px,1fr) minmax(0,1.5fr)}
+ #draft .pairgrid label:last-child{grid-column:1/-1}
+ .bid-grid,#view[data-screen=offer] .split{grid-template-columns:minmax(0,1fr)}
+ .bid-quote{gap:4px;padding:12px}
+ .bid-quote .link{min-height:44px}
+ #view:is([data-screen=request],[data-screen=offer]) .box{font-size:14px;padding:13px}
+ #view[data-screen=offer] .split{gap:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .budget-card i{transition:width .36s cubic-bezier(.18,.72,.26,1)}
+ @keyframes bid-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+ .bid-meter i{transform-origin:left;animation:bid-fill .46s ease-out}
+ .bid-compare[open] .bid-quote,.offer-overview,.won-bid{animation:unfold .3s ease-out}
+ .bid-compare[open] .bid-quote:nth-child(2){animation-delay:55ms;animation-fill-mode:backwards}
+ .bid-step button:active{transform:scale(.92)}
+}
+
+/* Shopping and payment */
+.shop-name,.choice-note,.reserve-time,.handover,.cart-qty,.review-bar,.journey span{display:flex;align-items:center;gap:9px}
+.shop-name svg,.choice-note svg,.handover svg,.reserve-time svg,.journey svg{flex:none;color:var(--green)}
+.journey{margin-bottom:18px;row-gap:10px}
+.journey span{gap:6px;font-size:14px}
+.journey span[aria-current]{color:white;background:var(--green);padding:7px 12px;border-radius:24px}
+.journey [aria-current] svg{color:white}
+.journey-fill{border-radius:8px}
+.shopping .cart-row{border-top:1px solid var(--line);padding-top:14px;gap:12px}
+.shopping .item{align-items:center}
+.shopping .thumb{width:100px;height:100px;border-radius:16px}
+.shopping .grow{display:grid;gap:5px;min-width:0}
+.shopping .cart-name{font-weight:700;font-size:17px;color:var(--ink);line-height:1.25}
+.shopping .item b{font-size:18px;color:#074b3a}
+.shopping .cart-qty{background:#edf6f2;border-radius:16px;gap:0}
+.cart-qty b{min-width:32px;text-align:center}
+.cart-qty button.icon{border:0;background:none;color:var(--green)}
+.cart-qty button:disabled{opacity:.4}
+.shopping .cart-guide{background:#f2f8f5;border:none}
+.cart-guide small{margin-top:2px}
+.cart-guide .summary{padding-bottom:10px;border-bottom:1px solid var(--line)}
+.methods span{position:relative;flex-direction:column;gap:4px}
+.methods span small{font-size:14px;color:#355d52}
+.methods input:checked+span small{color:white}
+.methods input:checked+span:after{content:'✓';position:absolute;top:7px;right:9px;font-size:15px}
+.pickup-point{padding:10px 12px 0;border-radius:13px;background:#f1f7f4}
+.pickup-point .link{text-align:left;line-height:1.35}
+.pickup-point svg{flex:none}
+.costs .summary{font-size:20px}
+.cost-fill{height:8px;border-radius:8px;background:#f1ad36;overflow:hidden}
+.cost-fill i{display:block;background:#00755e;height:100%}
+.costs .between:not(.summary)>span:before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#00755e;margin-right:7px}
+.costs.with-ride .between:last-child>span:before{background:#f1ad36}
+.reserve-time,.handover{padding:12px;border-radius:13px;background:#edf6f2;color:#204639;font-size:14px}
+.reserve-time{background:#fff5d8;flex-wrap:wrap;gap:5px}
+.reserve-time .time{margin-left:auto;font-variant-numeric:tabular-nums}
+.review-bar b,.review-bar small{display:block}
+.review-bar .btn,.checkout-pay-action .btn,.mobile-commerce-bar .btn{border-radius:16px}
+@media(max-width:730px){
+ .journey span{font-size:13px;gap:4px}
+ .shopping .thumb{width:82px;height:82px}
+ .shopping .cart-name{font-size:16px;min-height:0}
+ .shopping .grow .between{gap:4px}
+ .shopping .grow small{font-size:13px}
+ .shopping .cart-guide{padding-block:12px}
+ .shopping .cart-guide .summary{display:none}
+ .review-bar{position:fixed;bottom:calc(59px + env(safe-area-inset-bottom));left:0;right:0;z-index:12;justify-content:space-between;background:white;border-top:1px solid var(--line);padding:10px 14px;box-shadow:0 -4px 14px #14382b0a}
+ .review-bar .mob{flex-direction:column;align-items:flex-start;gap:1px}
+ .review-bar b{font-size:17px;white-space:nowrap}
+ .review-bar .btn{width:auto;max-width:58%;font-size:14px;gap:5px;padding:10px 12px;line-height:1.2}
+ .review-bar small{font-size:12px}
+ body:has(.review-bar){padding-bottom:160px}
+ html:has(.review-bar){scroll-padding-bottom:162px}
+ body:has(.review-bar) #toast:not(:empty){bottom:160px}
+ #view[data-screen=fulfilment] .methods span{font-size:13px;gap:4px}
+ #view[data-screen=fulfilment] .methods small{font-size:13px}
+ #view[data-screen=checkout] .checkout-total-head{padding:13px}
+ #view[data-screen=checkout] .checkout-total-head strong{font-size:20px}
+ .reserve-time{font-size:13px;padding:10px 8px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .cost-fill i{animation:bid-fill .4s ease-out;transform-origin:left}
+ .journey [aria-current]{animation:pop .28s ease-out}
+ .chosen input:checked+span:after{animation:pop .32s ease-out}
+}
+
+/* Orders and tracking */
+.order-tabs,.order-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.order-tabs{padding:4px;border-radius:18px;background:#eef5f2}
+.order-tabs .btn,.order-tools .btn{border-radius:14px;gap:6px;padding:10px 5px}
+.order-tabs .btn:not([aria-current]){background:transparent;border-color:transparent;color:#34554e}
+.order-tile,.track-panel,.order-bill{gap:10px;overflow-wrap:anywhere}
+.order-tile .between,.track-panel .between{gap:8px;flex-wrap:wrap}
+.order-tile .link,.track-panel .link,.order-tools .link,.order-bill .link,.track-panel summary{display:inline-flex;align-items:center;gap:6px}
+.order-tile .link{font-size:14px}
+.order-tile small,.track-panel small{font-size:13px}
+.order-tile .between>span:first-child{flex:1}
+.order-tile:hover{border-color:#389479}
+.order-state{--accent:#00654f;display:grid;gap:8px;padding:12px;background:#edf7f2;border-radius:15px;color:var(--accent)}
+.order-state.paused{--accent:#885007;background:#fff4db}
+.order-state.ended{--accent:#983929;background:#fff1ef}
+.status-line{display:flex;gap:9px;align-items:center;line-height:1.25}
+.status-line i{display:grid;place-items:center;background:var(--accent);color:white;flex:none;border-radius:50%;width:32px;height:32px}
+.order-track{height:7px;background:#1638281a;border-radius:10px;overflow:hidden}
+.order-track div{height:100%;border-radius:inherit;background:var(--accent)}
+.track-panel .status-line{font-size:19px}
+.track-panel .between small{display:flex;align-items:center;gap:5px}
+.track-panel .order-state b,.track-panel p{font-size:14px}
+.track-panel .link,.track-panel summary{min-height:44px;cursor:pointer;color:#00654f}
+.track-panel summary{display:flex;font-weight:650;border-top:1px solid var(--line)}
+.order-events summary:after{content:'+';margin-left:auto;font-size:21px}
+.order-events[open] summary:after{content:'−'}
+.order-tools .link{grid-column:1/-1;justify-content:center;min-height:44px}
+.order-tools .btn{font-size:14px;line-height:1.2}
+@media(max-width:380px){.order-tools .btn{flex-direction:column;font-size:13px}}
+
+/* Account, saved products and alerts */
+.profile,.alerts{gap:12px}
+.identity,.profile-menu a,.profile-foot,.alert-row,.alert-tools,.alert-tools a,.alert-actions button,.saved-tabs,.saved-undo,.saved-undo button,.profile-foot button{display:flex;align-items:center;gap:10px}
+.identity{background:#054f41;color:white;border-radius:20px;padding:16px;flex-wrap:wrap}
+.identity div{flex:1;min-width:145px}
+.identity h2,.identity small{color:inherit}
+.identity small{display:block;margin-top:3px;font-size:13px;color:#dcf4eb}
+.identity .btn{width:100%;background:white;color:#005944}
+.identity i,.alert-row i{display:grid;place-items:center;flex:none;border-radius:50%;width:46px;height:46px;font-style:normal;font-weight:750;color:#004e40;background:#ffe0a2}
+.quick-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.quick-links a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:12px 2px;border-radius:16px;font-weight:700;color:#005c4b;background:#edf7f3;font-size:14px;text-align:center}
+.profile-menu,.alert-feed{border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.profile-menu a{min-height:54px;padding:6px 14px;font-weight:600}
+.profile-menu svg,.alert-row svg{flex:none;color:#00654f}
+.profile-menu a+a,.alert-row+.alert-row{border-top:1px solid var(--line)}
+.profile-menu span,.alert-row span,.alert-tools label{flex:1;min-width:0}
+.profile-menu b,.alert-row b{font-size:12px;background:#ffdfa1;color:#533500;padding:5px 8px;border-radius:20px}
+.profile-foot,.alert-actions,.saved-undo{justify-content:space-between}
+.profile-foot button,.alert-tools a,.alert-actions button,.saved-undo button{gap:6px;min-height:44px}
+.alert-tools{align-items:flex-end;gap:16px}
+.alert-actions{min-height:44px}
+.alert-actions button{text-align:right}
+.alert-row{width:100%;border:0;background:white;text-align:left;border-radius:0;padding:15px 12px;color:var(--ink);line-height:1.35}
+.alert-row i{background:#f0f4f2;width:38px;height:38px}
+.alert-row small,.alert-row strong{display:block;overflow-wrap:anywhere}
+.alert-row small{font-size:13px;margin-bottom:3px}
+.alert-row strong{font-weight:500}
+.alert-row.is-new{background:#eff9f5}
+.alert-row.is-new i{background:#d4f0e5}
+.alert-row.is-new strong{font-weight:750}
+.saved-undo{padding:4px 12px;border-radius:14px;background:#edf7f3}
+.saved-tabs{margin:12px 0}
+.saved-tabs a:not([aria-current]){background:white;color:#00654f;border-color:#adcdc1}
+.saved-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,425px),1fr));gap:12px}
+.saved-item{position:relative;border:1px solid var(--line);border-radius:18px;min-width:0}
+.saved-item a{display:flex;align-items:center;gap:12px;padding:12px 54px 12px 12px;min-height:100%;border-radius:inherit}
+.saved-item img{width:96px;aspect-ratio:1;object-fit:cover;border-radius:13px}
+.saved-item a>div{display:grid;gap:5px;min-width:0;overflow-wrap:anywhere}
+.saved-item h3{font-size:16px;line-height:1.25}
+.saved-item strong{font-size:18px}
+.saved-item small{font-size:13px;line-height:1.35}
+.saved-item .save{background:#e4f5ec}
+.saved-item .price-change,.saved-item .stock-change{color:#005644;background:#e4f5ec;border-radius:10px;font-weight:700;padding:6px;display:flex;align-items:center;gap:3px}
+.saved-item .higher,.saved-item .stock-change{background:#fff0cf;color:#774500}
+.price-change svg{flex:none}
+.profile-menu a:focus-visible,.alert-row:focus-visible{outline-offset:-4px}
+@media(hover:hover){.profile-menu a:hover,.quick-links a:hover,.alert-row:hover,.saved-item:hover{background:#e1f4ec}}
+@media(max-width:410px){
+ .saved-item img{width:25%;flex:none}
+ .saved-item a{gap:8px;padding:10px 50px 10px 10px}
+ .saved-item .save{right:4px}
+ .quick-links a,.profile-foot button,.alert-actions button,.alert-tools a{font-size:13px}
+ .profile-menu a{padding:6px 10px;gap:7px;font-size:15px}
+ .alert-row{gap:7px;padding:12px 8px}
+ .alert-actions{flex-wrap:wrap;gap:4px}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes personal-in{from{opacity:.25;transform:translateY(9px)}to{opacity:1;transform:none}}
+ @keyframes alert-seen{from{background:#c0eedc}to{background:white}}
+ .personal-entry :is(.quick-links,.profile-menu,.alert-row,.saved-item){animation:personal-in .26s ease-out backwards}
+ .personal-entry :is(.alert-row,.saved-item):nth-child(2),.personal-entry .profile-menu{animation-delay:45ms}
+ .personal-entry :is(.alert-row,.saved-item):nth-child(3){animation-delay:80ms}
+ .alert-row.just-read{animation:alert-seen .45s ease-out}
+ .quick-links a,.alert-row,.saved-item,.profile-menu a{transition:background .18s,transform .16s}
+ .quick-links a:active,.saved-item:active,.alert-row:active,.profile-menu a:active{transform:scale(.978)}
+}
 </style></head><body class="lm-blocking"><section id="lm-loader" data-mode="startup" aria-label="LocalMarket loading screen">
 <div class="lm-loader-inner">
 <svg class="lm-loader-mark" width="144" height="144" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M21.5 24V16a10.5 10.5 0 0 1 21 0V24" fill="none" stroke="#00634E" stroke-width="5.4" stroke-linecap="round"/><path d="M15 20H49Q53 20 54 24L57 50Q58 57 51 58H13Q6 57 7 50L10 24Q11 20 15 20Z" fill="#00634E"/><g class="lm-loader-eyes" fill="#FFCE59"><path d="M0 -4.9 C1.05 -4.9 1.02 -3.12 2.35 -1.98 C3.43 -1.04 4.9 -1.04 4.9 0 C4.9 1.04 3.43 1.04 2.35 1.98 C1.02 3.12 1.05 4.9 0 4.9 C-1.05 4.9 -1.02 3.12 -2.35 1.98 C-3.43 1.04 -4.9 1.04 -4.9 0 C-4.9 -1.04 -3.43 -1.04 -2.35 -1.98 C-1.02 -3.12 -1.05 -4.9 0 -4.9Z" transform="translate(23.6 30.1)"/><path d="M0 -4.9 C1.05 -4.9 1.02 -3.12 2.35 -1.98 C3.43 -1.04 4.9 -1.04 4.9 0 C4.9 1.04 3.43 1.04 2.35 1.98 C1.02 3.12 1.05 4.9 0 4.9 C-1.05 4.9 -1.02 3.12 -2.35 1.98 C-3.43 1.04 -4.9 1.04 -4.9 0 C-4.9 -1.04 -3.43 -1.04 -2.35 -1.98 C-1.02 -3.12 -1.05 -4.9 0 -4.9Z" transform="translate(40.4 30.1)"/></g><path d="M20.5 39.7Q32 52.7 43.5 39.7" fill="none" stroke="#FFCE59" stroke-width="5.3" stroke-linecap="round"/></svg>
@@ -1650,10 +2091,19 @@ const esc = (s) =>
     (k) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[k],
   )
 const paths = {
+  logout: 'M10 3H4v18h6M10 12h11m-5-5 5 5-5 5',
+  up: 'm6 15 6-6 6 6',
+  stopOrder: 'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20M5 5l14 14',
   home: 'M3 10l9-7 9 7v10H15v-7H9v7H3z',
   categories: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   bargain: 'M3 3h9l10 10-9 9L3 12zM9 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0',
+  compare: 'M3 7h18l-4-4m4 14H3l4 4',
+  bin: 'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
+  clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
+  truck: 'M2 17V5h12v12H8M14 9h4l4 5v3h-2M2 17h2m10 0h2M8 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0m12 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
   card: 'M2 5h20v14H2zM2 10h20M6 15h4',
+  share: 'M12 15V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2',
+  expand: 'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6',
   cart: 'M2 3h3l3 13h11l3-10H6M10 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0M20 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0',
   account: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0',
   messages: 'M21 11a9 8 0 0 1-12 8l-6 2 1.6-5A9 8 0 1 1 21 11M8 10h8m-8 4h5',
@@ -1751,7 +2201,9 @@ function shell() {
       'nav ' + c,
       (activeTab === r ? 'aria-current="page" ' : '') + (r==='categories' ? '' : `aria-label="${t}${num ? ' ' + num : ''}"`),
     )
-  const location = B('area', ic('pin', 19) + areas[S.area] + ic('down', 15), 'place')
+  const promptArea = page==='home' && S.area===0 && !S.areaConfirmed
+  const areaLabel = esc(areas[S.area]) + (promptArea ? '<small>Confirm or change area</small>' : '')
+  const location = B('area', ic('pin', 19) + '<span>'+areaLabel+'</span>' + ic('down', 15), promptArea ? 'place home-place' : 'place')
   const search = `<form class="search" role="search" data-form="search"><input aria-label="Search products or shops" type="search" name="term" list="searchHints" maxlength="80" value="${esc(q.get('term'))}" placeholder="Search products or shops"><datalist id="searchHints">${searchHints(q.get("term"))}</datalist><button aria-label="Search">${ic('search', 21)}</button></form>`
   const toolsButton = B('lab', ic('settings', 18) + 'Preview', 'place lab')
   return `<header><div class="wrap top">${A('home', logo, 'brand')}${location}${search}<div class="actions">${nav('saved', 'Saved')}${nav('messages', 'Inbox', '', S.user ? S.threads.filter((t) => t.unread).length : 0)}${nav('cart', 'Cart', 'dt', count)}${nav('account', 'Account', 'dt')}${nav('notifications', 'Alerts', 'mob', S.user ? S.alerts.filter((a) => !a.read).length : 0)}</div></div>
@@ -1778,13 +2230,13 @@ function cards(list) {
       )
 }
 function hero() {
-  return `<section class="hero"><img alt="" src="${media['hero.webp']}"><div><h1>Your list. <span>Your price.</span></h1><p>Tell local shops what you need and set your budget.</p>${S.area===0 ? btn('new', 'Start a Bargain ' + ic('arrow', 19)) : B('area','Choose eligible area','btn')+ '<small> Browse nationwide; Bargain posting is unavailable here.</small>'}</div></section>`
+  return `<section class="hero"><img alt="" src="${media['hero.webp']}"><div><h1>Your list. <span>Your price.</span></h1><p>Ask local shops to match your budget.</p>${S.area===0 ? btn('new', 'Start a Bargain ' + ic('arrow', 19)) : B('area','Choose eligible area','btn')+ '<small> Browse nationwide; Bargain posting is unavailable here.</small>'}</div></section>`
 }
 function home() {
   const list = S.products.filter(visible)
   return (
-    hero() + (S.area===0&&!S.areaConfirmed?firstUseNote():'') +
-    `<div class="cats">${cats.map((c, i) => A('category/' + i, ic('c' + i, 25) + c)).join('')}${A('categories', ic('categories') + 'All categories')}</div>` +
+    hero() +
+    `<div class="cats" role="group" aria-label="Shop by category">${cats.map((c, i) => A('category/' + i, ic('c' + i, 25) + c)).join('')}${A('categories', ic('categories') + 'All categories')}</div>` +
     head(S.area ? 'Explore South Africa' : 'Finds near you', 'search' + (S.area ? '' : '?area=0')) +
     cards(list.filter((p) => S.area || local(p.m)).slice(0, 8)) +
     head('Independent shops', 'search?type=shops') +
@@ -1834,15 +2286,32 @@ function galleryMarkup(p,zoom=false) {
   const prevNext=keys.length>1?'<div class="gallery-controls">'+B('galleryStep:'+p.id+':-1',ic('previous',22),'icon gallery-prev','aria-label="Previous picture"')+'<span class="gallery-count" aria-live="polite">'+(index+1)+' / '+keys.length+'</span>'+B('galleryStep:'+p.id+':1',ic('next',22),'icon gallery-next','aria-label="Next picture"')+'</div>':''
   const thumbnails=keys.length>1?'<div class="gallery-thumbs">'+keys.map((k,i)=>B('galleryPick:'+p.id+':'+i,'<img src="'+media[k]+'" alt="">','gallery-thumb','aria-label="Picture '+(i+1)+'" aria-pressed="'+(i===index)+'"')).join('')+'</div>':''
   const picture='<img class="gallery-photo" src="'+media[keys[index]]+'" alt="'+galleryLabel(p,index)+'">'
-  return '<div class="product-gallery '+(zoom?'zoom-gallery':'')+'" data-gallery="'+p.id+'" role="region" aria-label="Product picture gallery"><div class="gallery-frame">'+(zoom?'<div class="gallery-stage" tabindex="0" aria-label="Swipe or use arrow keys to view more pictures">'+picture+'</div>':B('zoom:'+p.id,picture,'gallery-stage wide','aria-label="Enlarge product photo"'))+prevNext+'</div>'+thumbnails+'<small class="gallery-disclaimer">Illustrative demo images · actual item and defects must be verified with the seller.</small></div>'
+  return '<div class="product-gallery '+(zoom?'zoom-gallery':'')+'" data-gallery="'+p.id+'" role="region" aria-label="Product picture gallery"><div class="gallery-frame">'+(zoom?'<div class="gallery-stage" tabindex="0" aria-label="Swipe or use arrow keys to view more pictures">'+picture+'</div>':B('zoom:'+p.id,picture+'<span class="expand-photo">'+ic('expand',18)+'</span>','gallery-stage wide','aria-label="Enlarge product photo"'))+prevNext+'</div>'+thumbnails+'<small class="gallery-disclaimer">Demo photos · Confirm condition with the shop.</small></div>'
 }
-function paintGallery(pid,index) {
+function paintGallery(pid,index,step) {
   const p=prod(pid);if(!p)return
   const keys=galleryKeys(p);if(!keys.length)return
   const next=(+index+keys.length)%keys.length
+  const oldIndex=galleryIndex.get(+pid)||0
   galleryIndex.set(+pid,next)
   for(const g of document.querySelectorAll('[data-gallery="'+pid+'"]')){
-    const im=g.querySelector('.gallery-photo');if(im){im.src=media[keys[next]];im.alt=p.name+' · illustrative view '+(next+1)}
+    const im=g.querySelector('.gallery-photo')
+    if(im){
+      g.querySelector('.leaving-photo')?.remove()
+      im.getAnimations().forEach(a=>a.cancel())
+      if(oldIndex!==next&&!reduceMotion.matches){
+        const sign=Math.sign(step||next-oldIndex)
+        const old=im.cloneNode()
+        old.classList.add('leaving-photo')
+        old.alt=''
+        im.after(old)
+        const timing={duration:310,easing:'cubic-bezier(.2,.78,.22,1)'}
+        old.animate([{transform:'none'},{transform:'translateX('+(-100*sign)+'%)'}],timing).onfinish=()=>old.remove()
+        im.animate([{transform:'translateX('+(100*sign)+'%)'},{transform:'none'}],timing)
+      }
+      im.src=media[keys[next]]
+      im.alt=p.name+' · illustrative view '+(next+1)
+    }
     const n=g.querySelector('.gallery-count');if(n)n.textContent=(next+1)+' / '+keys.length
     g.querySelectorAll('.gallery-thumb').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===next)))
   }
@@ -1861,7 +2330,7 @@ document.addEventListener('error', ({target}) => {
     view.outerHTML = galleryMarkup(p, view.classList.contains('zoom-gallery'))
   }
 }, true)
-function stepGallery(pid,step) {paintGallery(pid,(galleryIndex.get(+pid)||0)+ +step)}
+function stepGallery(pid,step) {paintGallery(pid,(galleryIndex.get(+pid)||0)+ +step,+step)}
 let gesture,ignoreGalleryClickUntil=0
 document.addEventListener('pointerdown',e=>{const g=e.target.closest('.gallery-stage');if(g)gesture={id:g.closest('[data-gallery]').dataset.gallery,x:e.clientX,y:e.clientY,pointer:e.pointerId}})
 document.addEventListener('pointerup',e=>{if(!gesture||gesture.pointer!==e.pointerId)return;const delta=e.clientX-gesture.x,dy=e.clientY-gesture.y;if(Math.abs(delta)>36&&Math.abs(delta)>Math.abs(dy)*1.2){stepGallery(gesture.id,delta<0?1:-1);ignoreGalleryClickUntil=performance.now()+450;e.preventDefault()}gesture=null})
@@ -1878,10 +2347,6 @@ function shareProduct(pid) {
   // In the mock, show the copyable local link; no external share or messaging is sent.
   const u=(location.protocol==='file:'?'https://review.localmarket-client-preview.pages.dev/':location.href.split('#')[0])+'#product/'+pid
   modal('Share this product','<div class="stack"><p>Copy this preview link. It contains only the product ID; no personal details.</p>'+txt('shareLink','Product link',u,'readonly')+B('copyShare','Copy link','btn wide')+'<small>Preview link is fictional; do not advertise availability as real.</small></div>')
-}
-function firstUseNote() {
- if(S.areaConfirmed)return ''
- return B('area',ic('pin',20)+'<span>Confirm or change area</span>'+ic('next',18),'area-check')
 }
 function trustSummary(p) {
  const used=p.used, shop=seller(p.m)
@@ -1905,6 +2370,7 @@ const views = { home },
   actions = {},
   forms = {}
 let scrolls = {}
+let removedSave=null
 const privatePages =
   'request offer messages thread checkout fulfilment confirmation orders order notifications settings addresses recent'.split(
     ' ',
@@ -1939,7 +2405,21 @@ function syncLoader(catalogueLoading) {
     if (wasDemo) $('#main')?.focus({ preventScroll: true })
   }
 }
+let returning = false
+let lastEntry = window.navigation?.currentEntry?.index
+window.addEventListener('popstate',()=>{
+  const entry = window.navigation?.currentEntry?.index
+  returning = entry < lastEntry
+  lastEntry = entry
+})
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
+function rollNumber(el) {
+  if (!el || reduceMotion.matches) return
+  el.getAnimations().forEach(a=>a.cancel())
+  el.animate([{transform:'translateY(7px)',opacity:.45},{transform:'translateY(-2px)',opacity:1,offset:.7},{transform:'none'}],220)
+}
 function render(fresh = false) {
+  const origin = route
   const path = location.hash.slice(1) || 'home'
   if (path !== route) {
     previous = route
@@ -1950,8 +2430,12 @@ function render(fresh = false) {
   }
   ;[page, id, extra] = route.split('?')[0].split('/')
   q = new URLSearchParams(route.split('?')[1])
+  if(page!=='saved')removedSave=null
   tick()
   const active = document.activeElement?.dataset?.do
+  const fills = new Map()
+  if (!reduceMotion.matches && (page==='orders'||page==='order') && route===origin)
+    root.querySelectorAll('[data-track]').forEach(el=>fills.set(el.dataset.track,el.style.width))
   root.innerHTML = shell()
   let view = Object.hasOwn(views, page)
     ? views[page]
@@ -1969,7 +2453,30 @@ function render(fresh = false) {
       B('retry', s === 'error' ? 'Retry' : 'Restore catalogue'),
     )
   }
-  $('#view').innerHTML = view()
+  const surface = $('#view')
+  surface.innerHTML = view()
+  const from = origin?.split(/[/?]/)[0]
+  surface.dataset.screen = page
+  if(!reduceMotion.matches && origin!==route && (page==='saved'||page==='notifications'||page==='account'))
+    surface.classList.add('personal-entry')
+  if (!reduceMotion.matches && (page==='orders'||page==='order')) {
+    surface.querySelectorAll('[data-track]').forEach(el=>{
+      const width=fills.get(el.dataset.track)||'0%'
+      if(width!==el.style.width) el.animate([{width},{width:el.style.width}],{duration:480,easing:'ease-out'})
+    })
+  }
+  if (from && from !== page && !reduceMotion.matches) {
+    const steps = ['cart','fulfilment','checkout','confirmation']
+    const direction = steps.includes(from) && steps.includes(page) ? steps.indexOf(page)<steps.indexOf(from) : page==='home'||returning
+    surface.classList.add(direction?'enter-back':'enter-forward')
+    surface.onanimationend = e => {
+      if (e.target === surface) surface.classList.remove('enter-forward','enter-back')
+    }
+    const progress = surface.querySelector('.journey-fill')
+    if(progress)progress.animate([{width:Math.min(3,steps.indexOf(from)+1)*100/3+'%'}, {width:progress.style.width}],{duration:420,easing:'ease-out'})
+    surface.querySelectorAll('.summary strong,.checkout-total-head strong,.item-price strong').forEach(rollNumber)
+  }
+  returning = false
   if (!$('#view h1') && $('#view h2')) {
     let heading = $('#view h2')
     heading.setAttribute('role', 'heading')
@@ -2093,10 +2600,28 @@ Object.assign(actions, {
   save: (n) => {
     const p = prod(n)
     if (!visible(p)) return
-    if (S.saved[n]) delete S.saved[n]
-    else S.saved[n] = p.price
+    if (S.saved[n]) {
+      if(page==='saved')removedSave={id:n,price:S.saved[n]}
+      delete S.saved[n]
+    }
+    else {
+      if(removedSave?.id===n)removedSave=null
+      S.saved[n] = p.price
+    }
     render()
+    if(page==='saved'&&!S.saved[n])return $('[data-do=undoSave]')?.focus()
+    document.querySelector('[data-do="save:'+n+'"]')?.classList.add('save-change')
     toast(S.saved[n] ? 'Saved to favourites' : 'Removed from saved')
+  },
+  undoSave: () => {
+    if(page!=='saved'||!removedSave)return
+    const {id,price}=removedSave
+    removedSave=null
+    if(visible(prod(id))&&!S.saved[id])S.saved[id]=price
+    render()
+    const restored=root.querySelector('.saved-item [data-do="save:'+id+'"]')
+    restored?.classList.add('save-change')
+    restored?.focus()
   },
   raise: () => {
     prod(S.cart.at(-1).id).price += 1000
@@ -2231,21 +2756,25 @@ document.addEventListener('input', ({target}) => {
   }
 })
 
+const conditions = ['New', 'Second-hand']
+const availability = ['In stock', 'Collection here', 'LocalRide here']
+const sortNames = ['Relevance', 'Lowest price', 'Highest price']
+
 function filters() {
   return field(
     'filters',
     'filters',
-    select('cat', 'Category', opts(cats, 'All categories'), q.get('cat')) +
+    select('cat', 'Category', opts(cats, 'All categories'), page === 'category' ? id : q.get('cat')) +
       select('area', 'Shop area', opts(areas.slice(0, 3), 'Nationwide'), q.get('area')) +
-      select('state', 'Condition', opts(['New', 'Second-hand'], 'Any condition'), q.get('state')) +
+      select('state', 'Condition', opts(conditions, 'Any condition'), q.get('state')) +
       select(
         'availability',
         'Availability',
-        opts(['In stock', 'Collection here', 'LocalRide here'], 'All listings'),
+        opts(availability, 'All listings'),
         q.get('availability'),
       ) +
       txt('max', 'Max price (R)', q.get('max'), 'type="number" min="0" step=".01" max="9999999"') +
-      select('sort', 'Sort by', ['Relevance', 'Lowest price', 'Highest price'], q.get('sort')) +
+      select('sort', 'Sort by', sortNames, q.get('sort')) +
       sub('Apply filters') +
       A('search', 'Clear all', 'link'),
   )
@@ -2301,6 +2830,21 @@ function recoverSearch(params) {
     links.slice(0, 3).join('') + btn('search', 'Clear all') + A('categories', 'Browse categories', 'btn soft'))
 }
 
+function appliedFilters() {
+  const chips = []
+  for (const [key, names] of Object.entries({cat:cats, area:areas, state:conditions, availability, max:null, sort:sortNames})) {
+    const value = q.get(key)
+    if (!value || (key === 'sort' && value === '0')) continue
+    const amount = key === 'max' ? cents(value) : null
+    const label = names ? names[Number(value)] : amount !== null && 'Up to ' + price(amount).replace(/\.00$/, '')
+    if (!label) continue
+    const next = new URLSearchParams(q)
+    next.delete(key)
+    chips.push(A('search?' + next, esc(label) + ic('close', 15), 'refine', 'aria-label="Remove ' + esc(label) + '"'))
+  }
+  return chips.length ? '<div class="applied" role="group" aria-label="Active filters">'+chips.join('')+'</div>' : ''
+}
+
 function search() {
   const term = (q.get('term') || '').toLowerCase(),
     shopsOnly = q.get('type') === 'shops'
@@ -2318,11 +2862,12 @@ function search() {
   const tab = (k, t) => {
     const u = new URLSearchParams(q)
     u.set('type', k)
-    return A('search?' + u, t, 'btn ' + (shopsOnly === (k === 'shops') ? '' : 'soft'))
+    const current = shopsOnly === (k === 'shops')
+    return A('search?' + u, ic(k === 'shops' ? 'store' : 'categories',18) + t, 'result-tab', current ? 'aria-current="page"' : '')
   }
   return (
     title(term ? 'Results for “' + esc(q.get('term')) + '”' : 'Browse the marketplace') +
-    `<div class="rail"><aside class="box stack"><h3>Filters</h3>${filters()}</aside><div class="stack"><div class="toolbar">${tab('products', 'Products (' + products.length + ')')}${tab('shops', 'Shops (' + list.length + ')')}${B('filters', ic('settings', 17) + ' Filters', 'btn soft filters')}</div>${term && products.length && products.some(p => scores.get(p) > 0) ? note('Showing related search matches.') : ''}${!products.length ? recoverSearch(q) : shopsOnly ? shopsGrid(list) : cards(products)}</div></div>`
+    `<div class="rail discovery"><aside class="box stack"><h3 class="row">${ic("settings",20)} Filters</h3>${filters()}</aside><div class="stack"><div class="result-bar">${tab('products', 'Products (' + products.length + ')')}${tab('shops', 'Shops (' + list.length + ')')}${B('filters', ic('settings', 17) + ' Filters', 'btn soft filters')}</div>${appliedFilters()}${term && products.length && products.some(p => scores.get(p) > 0) ? note('Showing related search matches.') : ''}${!products.length ? recoverSearch(q) : shopsOnly ? shopsGrid(list) : cards(products)}</div></div>`
   )
 }
 forms.filters = (d) => go('search?' + filterParams(d))
@@ -2353,16 +2898,35 @@ function purchaseForm(p, v, available) {
   if (limit <= 0) return note('Your cart already contains all available stock for this selection.') + btn('cart', 'View cart')
   const size = p.sku || p.options.length > 1 ? esc(p.options[v]) + ' · ' : ''
   return field('add', 'add',
-    txt('qty', 'Quantity', 1, `type="number" required min="1" max="${limit}" step="1"`) +
+    `<div class="between qty-line"><label for="itemQty">Quantity</label><div class="stepper">
+      <input type="button" data-do="stepQty:down" value="−" aria-label="Decrease quantity" disabled>
+      <input id="itemQty" type="number" name="qty" inputmode="numeric" required min="1" max="${limit}" step="1" value="1">
+      <input type="button" data-do="stepQty:up" value="+" aria-label="Increase quantity" ${limit===1?'disabled':''}>
+    </div></div>` +
     (inCart ? '<small>' + inCart + ' in cart · ' + limit + ' more available</small>' : '') +
     `<output aria-live="polite" aria-label="Item subtotal">${quantitySummary(p, v, 1, limit)}</output>
-     <div class="buybar"><div class="mob stack"><b>${price(unit(p, v))}</b><small>${size}Per item</small></div>${sub('Add to cart')}</div>`)
+     <div class="buybar"><div class="mob stack"><b>${price(unit(p, v))}</b><small>${size}<span>1 item</span></small></div>${sub(ic('cart',19)+' Add to cart')}</div>`)
+}
+
+actions.stepQty = direction => {
+  const field = $('#itemQty')
+  if (!field) return
+  if (direction === 'up') field.stepUp()
+  else field.stepDown()
+  field.dispatchEvent(new Event('input', { bubbles:true }))
 }
 
 document.addEventListener('input', ({target}) => {
   if (target.form?.id !== 'add' || target.name !== 'qty') return
   const v = Number($('[name=variant]')?.value || 0)
-  target.form.querySelector('output').textContent = quantitySummary(prod(id), v, target.valueAsNumber, +target.max)
+  const qty = target.valueAsNumber, form = target.form, limit = +target.max
+  const valid = target.validity.valid
+  for(const el of form.querySelectorAll('output,.buybar b,#itemQty')) rollNumber(el)
+  form.querySelector('output').textContent = quantitySummary(prod(id), v, qty, limit)
+  form.querySelector('.buybar b').textContent = valid ? price(unit(prod(id),v) * qty) : 'Check quantity'
+  form.querySelector('.buybar small span').textContent = valid ? qty + (qty === 1 ? ' item' : ' items') : '1–' + limit
+  form.querySelector('[data-do="stepQty:down"]').disabled = qty <= 1
+  form.querySelector('[data-do="stepQty:up"]').disabled = qty >= limit
 })
 
 function hasStock(p) {
@@ -2408,13 +2972,32 @@ function product() {
   const v = Math.max(0, p.options.indexOf(q.get('variant'))),
     s = stock(p, v),
     m = seller(p.m)
-  return `<div class="row title">${B('back:home', ic('back'), 'icon', 'aria-label="Back"')}<div class="product-heading">${A('category/' + p.c, cats[p.c], 'link')}<h1 class="mob">${esc(p.name)}</h1></div>${p.sku ? sizeChoices(p,v) : ''}</div><div class="detail"><div style="position:relative">${galleryMarkup(p)}${saveBtn(p)}</div>
- <div class="stack"><div>${pill(condition(p))}</div><h1 class="dt">${esc(p.name)}</h1><strong class="money mob">${price(unit(p, v))}</strong>${A('shop/' + p.m, ic('store') + m.name + ' · ' + areas[m.area], 'link')}<p>${esc(p.desc)}</p><b>Packed size and weight</b><p>${esc(p.size)}</p>
- <details><summary>Condition, returns & reviews</summary><p>${p.used ? 'Second-hand scope checked in the demo. See wear above. ' : ''}No additional warranty listed. Ask the shop for details. Request a return from your order for review.</p><p>No verified reviews yet.</p></details>
- <div class="row">${soft('chat:' + p.m + ':product/' + p.id, ic('messages') + ' Ask the shop')}${B('share:'+p.id,'Share product','btn soft')}</div>${trustSummary(p)}</div>
- ${box(`<strong class="money dt">${price(unit(p, v))}</strong><span>${s ? s + ' in stock' : 'Sold out'}</span>${p.sku ? '' : sizeChoices(p, v)}
- <p>${local(p.m) ? 'Collection or LocalRide · Delivery quoted at checkout. ' + (p.large ? 'Bulky item, vehicle check required.' : '') : 'Browse only in your area.'}</p><small>Preparation time to be confirmed</small>
- ${s && local(p.m) ? purchaseForm(p, v, s) : !local(p.m) ? soft('area', 'Choose area') : note(p.options.length > 1 ? 'This size is sold out. Choose another size or browse similar products.' : 'This item is sold out. Browse similar products.', true) + A('category/' + p.c, 'Browse similar products', 'btn soft wide')}${A('new?item=' + p.id + '&v=' + v, 'Start a Bargain', 'btn soft wide')}`)}</div>`
+  const choices = sizeChoices(p,v)
+  const variant = choices || (p.sku ? '<b>'+esc(p.options[v])+'</b>' : '')
+  return `<div class="row title item-title">${B('back:home', ic('back'), 'icon', 'aria-label="Back"')}
+    ${A('category/' + p.c, cats[p.c], 'link')}${B('share:'+p.id,ic('share',18)+' Share product','link')}</div>
+    <div class="detail item-detail">
+      <div class="item-media">${galleryMarkup(p)}${saveBtn(p)}</div>
+      <div class="stack item-buy">
+        <div class="between"><h1>${esc(p.name)}</h1>${pill(condition(p))}</div>
+        ${A('shop/' + p.m, ic('store',18) + esc(m.name) + ' · ' + esc(areas[m.area]), 'link seller-link')}
+        <div class="between item-price"><strong class="money">${price(unit(p,v))} <small>each</small></strong>
+          <span class="${s?'available':'unavailable'}">${s ? s + ' in stock' : 'Sold out'}</span></div>
+        ${variant}
+        ${!p.sku && p.used ? '<p>'+esc(p.desc)+'</p>' : ''}
+        ${s && local(p.m) ? purchaseForm(p, v, s) : !local(p.m) ? soft('area', 'Choose area') : note(p.options.length > 1 ? 'This size is sold out. Choose another size or browse similar products.' : 'This item is sold out. Browse similar products.', true) + A('category/' + p.c, 'Browse similar products', 'btn soft wide')}
+        <div class="item-actions">${A('new?item='+p.id+'&v='+v,ic('bargain',18)+' Start a Bargain','btn soft')}${soft('chat:'+p.m+':product/'+p.id,ic('messages',18)+' Ask the shop')}</div>
+        <small>${local(p.m) ? 'Free collection · LocalRide quoted at checkout. ' + (p.large ? 'Bulky item, vehicle check required. ' : '') + 'Preparation time to be confirmed.' : 'Browse only in your area.'}</small>
+      </div>
+      <div class="stack item-info">
+        <h2>Product details</h2>
+        ${p.sku ? '<small>Product code · '+esc(p.sku)+'</small>' : p.used ? '' : '<p>'+esc(p.desc)+'</p>'}
+        <div><b>Packed size and weight</b><p>${esc(p.size)}</p></div>
+        <details><summary>Condition, returns & reviews</summary><p>${p.used ? 'Second-hand scope checked in the demo. See wear above. ' : ''}No additional warranty listed. Ask the shop for details. Request a return from your order for review.</p><p>No verified reviews yet.</p></details>
+
+      </div>
+      ${trustSummary(p)}
+    </div>`
 }
 document.addEventListener('change', (e) => {
   if (e.target.name !== 'variant') return
@@ -2431,7 +3014,9 @@ document.addEventListener('change', (e) => {
     next.value = qty
     next.dispatchEvent(new Event('input', { bubbles: true }))
   }
-  $('[name=variant]').focus({ preventScroll: true })
+  const selector = $('[name=variant]')
+  selector.focus({ preventScroll:true })
+  selector.scrollIntoView({ block:'nearest' })
 })
 function addLine(i, v, qty) {
   const p = prod(i),
@@ -2480,42 +3065,65 @@ function shop() {
   )
 }
 forms.shopSearch = d=>go('shop/'+id+'?'+new URLSearchParams({shopterm:d.shopterm.trim()}))
+function categories() {
+  const products = publicList()
+  const links = cats.map((name,i) => {
+    const count = products.filter(p => p.c === i).length
+    const detail = count ? count + (count === 1 ? ' product' : ' products') : 'No listings yet'
+    return A('category/' + i, ic('c' + i,26) + '<span>'+esc(name)+'<small>'+detail+'</small></span>' + ic('next',16), 'department')
+  })
+  return title('Categories') + '<div class="departments">'+links.join('')+'</div>' +
+    head('Explore the catalogue', 'search') + cards(products.slice(0,4))
+}
+
+function category() {
+  if (!Array.isArray(subgroups[id])) return missing()
+  const products = publicList().filter(p => p.c === +id)
+  const shortcuts = subgroups[id].filter(term => products.some(p => Number.isFinite(productSearchScore(p, normSearch(term)))))
+  const heading = title(cats[id], 'categories')
+  if (!products.length) return heading + empty('No listings yet', 'Choose another category or see all products.',
+    btn('categories','All categories') + A('search','View all products','btn soft'))
+  const links = shortcuts.map(t => A('search?cat=' + id + '&term=' + t, t, 'btn soft')).join('')
+  return heading + (links ? '<div class="toolbar subcats">'+links+'</div>' : '') +
+    '<div class="between section"><h2>Products ('+products.length+')</h2>' +
+    B('filters',ic('settings',18)+' Filters','btn soft category-filter')+'</div>' + cards(products)
+}
+
 Object.assign(views, {
   product,
   shop,
   search,
-  categories: () =>
-    title('Categories') +
-    `<div class="pairgrid">${cats.map((c, i) => A('category/' + i, ic('c' + i, 32) + `<h2>${c}</h2><small>${publicList().filter((p) => p.c === i).length} products</small>`, 'box stack')).join('')}</div>` +
-    head('Explore the catalogue', 'search') +
-    cards(publicList().slice(0, 4)),
-  category: () =>
-    !Array.isArray(subgroups[id])
-      ? missing()
-      : title(cats[id], 'categories') +
-        `<div class="toolbar">${A('categories', 'All categories', 'link')}${subgroups[id].map((t) => A('search?cat=' + id + '&term=' + t, t, 'btn soft')).join('')}</div>` +
-        head('Products', 'search?cat=' + id, 'Filter') +
-        cards(publicList().filter((p) => p.c === +id)),
+  categories,
+  category,
   recent,
-  saved: () => {
-    const items = publicList().filter((p) => S.saved[p.id])
-    return (
-      title('Saved items') +
-      (Object.keys(S.saved).length > items.length ? note('Some saved products are no longer listed. They will reappear here if available again.') : '') +
-      (items.length
-        ? items
-            .filter(p => !hasStock(p) || p.price !== S.saved[p.id])
-            .map(p => note(esc(p.name) + (!hasStock(p) ? ' is sold out.' :
-              ' · Saved at ' + price(S.saved[p.id]) + ' · Now ' + price(p.price))))
-            .join('') + cards(items) + relatedItems(items, 'More from saved categories')
-        : Object.keys(S.saved).length ? btn('search', 'Browse products') : empty(
-            'Your saved list is empty',
-            'Tap the heart on any product to find it here later.',
-            btn('search', 'Explore products'),
-          ))
-    )
-  },
+  saved: savedProducts,
 })
+
+function savedProducts() {
+  const items=publicList().filter(p=>S.saved[p.id])
+  const missing=Object.keys(S.saved).length>items.length
+  const change=p=>!hasStock(p)||p.price!==S.saved[p.id]
+  const changes=items.filter(change)
+  const only=q.get('show')==='changes'&&changes.length>0
+  const tab=(to,text,on)=>A(to,text,'btn',on?'aria-current="page"':'')
+  return title('Saved items','account')+
+    (removedSave?'<div class="saved-undo" role="status">Removed from saved'+B('undoSave',ic('back',17)+' Undo','link')+'</div>':'')+
+    (missing?note('Some saved products are no longer listed. They will reappear here if available again.'):'')+
+    (items.length?`<div class="saved-tabs">
+      ${changes.length?tab('saved','All ('+items.length+')',!only):'<b>'+items.length+(items.length===1?' saved product':' saved products')+'</b>'}
+      ${changes.length?tab('saved?show=changes','Updates ('+changes.length+')',only):''}</div>
+      <div class="saved-list">${(only?changes:items).map((p,i)=>{
+        const was=S.saved[p.id]
+        const info=!hasStock(p)?'<small class="stock-change">Sold out</small>':
+          p.price!==was?'<small class="price-change '+(p.price>was?'higher':'')+'">'+ic(p.price>was?'up':'down',16)+
+          '<span>Saved at '+price(was)+'</span></small>':''
+        return `<article class="saved-item">${A('product/'+p.id,photo(p,'',i>4)+
+          '<div><h3>'+esc(p.name)+'</h3><small>'+esc(seller(p.m).name)+' · '+(!local(p.m)?'Browse only':condition(p))+'</small>'+
+          (p.sku?'<small>'+esc(p.options[0])+'</small>':'')+
+          '<strong>'+price(p.price)+'</strong>'+info+'</div>')}${saveBtn(p)}</article>`
+      }).join('')}</div>`+(only?'':relatedItems(items,'More from saved categories')):
+      missing?btn('search','Browse products'):empty(ic('saved',30)+' Your saved list is empty','Tap the heart on a product to find it here later.',btn('search','Explore products')))
+}
 
 // Requests, merchant replies and winning holds are separate records.
 const req = (i) => byId(S.requests, i)
@@ -2537,6 +3145,22 @@ function draft() {
   if (!S.draft) S.draft = { key: uid(), lines: [newLine()], budget: '', all: 0, ride: 0 }
   return S.draft
 }
+function budgetHint(d) {
+  const amount = cents(d.budget)
+  const line = d.lines[0], p = prod(d.item)
+  const qty = Number(line.qty)
+  if (d.lines.length===1 && visible(p) && line.name===d.listingName && +line.state===+p.used &&
+      Number.isInteger(qty) && qty>=1 && qty<=10 && p.options[d.variant]!=null) {
+    const listed = qty * unit(p,d.variant)
+    return [Math.min(100,100*(amount||0)/listed), 'Listed goods · '+price(listed)+(d.ride?' before delivery':'')]
+  }
+  const ready = d.lines.filter(l=>l.name.trim() && Number.isInteger(+l.qty) && +l.qty>=1 && +l.qty<=10).length
+  const done = ready + Number(amount>0 && amount>=sum(d.lines,l=>+l.qty))
+  return [100*done/(d.lines.length+1), 'Draft progress · '+done+' of '+(d.lines.length+1)+' complete']
+}
+function meter(percent) {
+  return '<div class="bid-meter" aria-hidden="true"><i style="width:'+percent+'%"></i></div>'
+}
 function newRequest() {
   if(S.pendingBid)return title('Start a Bargain','bargain')+note('Checking your post with the local shops. Your list is saved. Reconnect to continue.')
   const p = prod(q.get('item') ?? -1)
@@ -2553,29 +3177,34 @@ function newRequest() {
           state: +p.used,
         },
       ],
+      variant: Number(q.get('v')) || 0,
       budget: String(unit(p, Number(q.get('v')) || 0) / 100),
     }
+    S.draft.listingName = S.draft.lines[0].name
   }
-  let d = draft()
+  const d = draft()
+  const [fill,hint] = budgetHint(d)
   return (
-    title('Start a Bargain', 'bargain') + (S.area!==0 ? note('Bargain posting is unavailable in your selected area. You may keep a private draft, then choose an eligible area before posting. '+B('area','Choose area','link'),true) : note('How it works: set a budget, wait for a shop response, and pay only after reviewing your reservation.')) +
+    title('Start a Bargain', 'bargain') + (S.area!==0 ? note('Bargain posting is unavailable in your selected area. You may keep a private draft, then choose an eligible area before posting. '+B('area','Choose area','link'),true) : '') +
     (visible(p) && d.item !== p.id
       ? note('Existing draft kept. ' + B('useProduct:' + p.id, 'Replace with ' + esc(p.name), 'link'))
       : '') +
-    `<div class="narrow stack">${pair('One shop supplies the full list', window.localBargains ? 'Local shops' : B('sample', 'Use R 5,000 example', 'link'))}
+    `<div class="narrow stack bargain-editor"><div class="draft-intro">${ic('bargain',22)}<b>One shop supplies your whole list.</b></div>
  ${field(
    'draft',
    'draft',
+   box('<div class="between"><h3>'+ic('card',19)+' Your budget</h3><small id="bid-count">'+d.lines.length+' item'+(d.lines.length===1?'':'s')+'</small></div>'+
+     moneyField('budget','Total budget (R)',d.budget)+meter(fill)+'<small id="budget-hint">'+hint+'</small>','budget-card') +
    d.lines
      .map((l, i) =>
        box(
-         `<div class="between"><h3>Item ${i + 1}</h3>${d.lines.length > 1 ? B('removeItem:' + i, 'Remove', 'link danger') : ''}</div>${txt('name' + i, 'Item and specifications', l.name, 'maxlength="96" placeholder="e.g. 260 L fridge" required')}<div class="pairgrid">${txt('qty' + i, 'Quantity (1–10)', l.qty, 'type="number" required min="1" max="10"')}${select('state' + i, 'Condition', ['New', 'Second-hand', 'New or second-hand'], l.state)}${select('flex' + i, 'Requirements', ['Exact specifications', 'Alternatives by offer'], l.flex)}</div>`,
+         `<div class="between"><h3>${ic('orders',18)} Item ${i + 1}</h3>${d.lines.length > 1 ? B('removeItem:' + i, ic('close',16)+' Remove', 'link danger') : ''}</div>${txt('name' + i, 'Item and specifications', l.name, 'maxlength="96" placeholder="e.g. 260 L fridge" required')}<div class="pairgrid"><div><label for="bid-qty${i}">Quantity</label><div class="bid-step">${B('bidQty:'+i+':down','−','','aria-label="Decrease item '+(i+1)+' quantity"')}<input id="bid-qty${i}" name="qty${i}" type="number" required min="1" max="10" inputmode="numeric" value="${esc(l.qty)}">${B('bidQty:'+i+':up','+','','aria-label="Increase item '+(i+1)+' quantity"')}</div></div>${select('state' + i, 'Condition', ['New', 'Second-hand', 'New or second-hand'], l.state)}${select('flex' + i, 'Requirements', ['Exact specifications', 'Alternatives by offer'], l.flex)}</div>`,
        ),
      )
      .join('') +
      soft('addItem', ic('plus', 18) + ' Add another item') +
      box(
-       moneyField('budget', 'Total budget (R)', d.budget) +
+       '<h3>'+ic('truck',20)+' Collection or delivery</h3>' +
          select(
            'all',
            'What does it cover?',
@@ -2585,9 +3214,16 @@ function newRequest() {
          select('ride', 'Fulfilment', ['Collect from shop', 'LocalRide delivery'], d.ride) +
          `<p id="drop">${+d.ride ? 'Sample destination · ' + mockAddress + ' · Ground floor' : ''}</p>${pair(areas[S.area], B('area', 'Change area', 'link'))}<small>Open for 24 hours. A qualifying exact match reserves your items for 60 minutes. No automatic payment. Use fictional details only.</small>`,
      ) +
-     sub(ic('bargain')+' Review request'),
- )}</div>`
+     sub('Review request '+ic('arrow',18)),
+ )}${window.localBargains ? '' : B('sample', 'Use R 5,000 example', 'link')}</div>`
   )
+}
+actions.bidQty = (i,direction) => {
+  const field = $('#bid-qty'+i)
+  if(direction==='up') field.stepUp()
+  else field.stepDown()
+  field.dispatchEvent(new Event('input',{bubbles:true}))
+  rollNumber(field)
 }
 function capture() {
   const f = $('#draft')
@@ -2601,6 +3237,9 @@ function capture() {
     flex: +data['flex' + i],
   }))
   Object.assign(d, { budget: data.budget, all: +data.all, ride: +data.ride })
+  const [percent,hint] = budgetHint(d)
+  $('#draft .bid-meter i').style.width = percent+'%'
+  $('#budget-hint').textContent = hint
   $('#drop').textContent = d.ride ? 'Sample destination · ' + mockAddress + ' · Ground floor' : ''
   persist()
 }
@@ -2711,20 +3350,36 @@ const budgetDifference = (r, o) => o.goods + (r.all ? o.fee : 0) - r.limit
 function compareOffers(r) {
   const current = r.offers.filter(o => live(r, o))
   if (current.length < 2) return ''
-  return '<details><summary>Compare offers (' + current.length + ')</summary>' +
+  const totals = current.map(o=>o.goods+o.fee)
+  const lowest = Math.min(...totals), hasHigher = totals.some(t=>t>lowest)
+  const largest = Math.max(r.limit,...current.map(o=>r.limit+budgetDifference(r,o)))
+  return '<details class="bid-compare"><summary>'+ic('compare',19)+' Compare offers (' + current.length + ')</summary><small class="bid-legend">Marker · '+modeName(r)+' '+price(r.limit)+'</small><div class="bid-grid">' +
     current.map(o => {
       const diff = budgetDifference(r, o)
       const delta = diff ? price(Math.abs(diff)) + (diff > 0 ? ' above ' : ' below ') + modeName(r).toLowerCase() : 'On budget'
-      return '<div class="stack line">' +
-        '<strong>' + esc(seller(o.m).name) + '</strong>' +
-        pair('Goods', price(o.goods)) + pair(r.ride ? 'LocalRide' : 'Collection', price(o.fee)) +
-        pair('Total', price(o.goods + o.fee)) + '<small>' + delta + ' · Valid until ' + when(o.expires) + '</small>' +
-        A('offer/' + r.id + '/' + o.id, 'Review this offer ' + ic('arrow',16), 'link') + '</div>'
-    }).join('') + '</details>'
+      const best = o.goods+o.fee===lowest && hasHigher
+      return '<div class="bid-quote'+(best?' lowest':'')+'"><strong>'+ic('store',17)+' '+esc(seller(o.m).name)+'</strong>'+
+        '<div class="between"><b>'+price(o.goods+o.fee)+'</b>'+(best?pill('Lowest total'):'')+'</div>'+
+        offerGauge(r,o,largest)+'<small class="'+(diff>0?'above-budget':'')+'">'+delta+'</small>'+
+        '<small>Goods '+price(o.goods)+' · '+(r.ride?'LocalRide ':'Collection ')+price(o.fee)+'</small>'+
+        '<small>Valid until '+when(o.expires)+'</small>'+
+        A('offer/'+r.id+'/'+o.id,'Review this offer '+ic('arrow',16),'link')+'</div>'
+    }).join('') + '</div></details>'
 }
-function offerTerms(r, o) {
+function offerGauge(r,o,scale) {
+  const compared = r.limit+budgetDifference(r,o)
+  const max = scale || Math.max(compared,r.limit)
+  return '<div class="bid-scale" aria-hidden="true">'+meter(100*compared/max)+
+    '<span style="left:'+100*r.limit/max+'%"></span></div>'
+}
+function offerTerms(r, o, reviewing=false) {
   const diff = budgetDifference(r, o)
-  return `<h3>${seller(o.m).name} · Aloe Park</h3>${pill(o.exact ? 'Exact match' : 'Counteroffer')}<div class="offer-glance">${pair('Offer total',price(o.goods+o.fee))}<small class="${diff>0?'above-budget':''}">${diff?price(Math.abs(diff))+(diff>0?' above ':' below ')+modeName(r).toLowerCase():'Within '+modeName(r).toLowerCase()}</small></div>${o.lines.map((l) => pair(esc(l.name) + ' × ' + l.qty + ' · ' + (l.state ? 'Second-hand' : 'New'), price(l.amount))).join('')}${pair('Goods', price(o.goods))}${pair(r.ride ? 'LocalRide · ground floor' : 'Collection', price(o.fee))}${pair('Total', price(o.goods + o.fee))}<small>${diff ? price(Math.abs(diff)) + (diff > 0 ? ' above ' : ' below ') + modeName(r).toLowerCase() : 'Within ' + modeName(r).toLowerCase()}${!r.all && r.ride ? ' · Delivery extra' : ''}</small>`
+  const delta = diff ? price(Math.abs(diff))+(diff>0?' above ':' below ')+modeName(r).toLowerCase() : 'On budget'
+  return `<h3>${ic('store',19)} ${esc(seller(o.m).name)} · Aloe Park</h3>${pill(o.exact ? 'Exact match' : 'Counteroffer')}
+    ${reviewing?'':'<div class="offer-glance">'+pair('Offer total',price(o.goods+o.fee))+offerGauge(r,o)+'<small class="'+(diff>0?'above-budget':'')+'">'+delta+'</small></div>'}
+    ${o.lines.map(l=>pair(esc(l.name)+' × '+l.qty+' · '+(l.state?'Second-hand':'New'),price(l.amount))).join('')}
+    ${pair('Goods',price(o.goods))}${pair(r.ride?'LocalRide · ground floor':'Collection',price(o.fee))}`
+
 }
 function bargain() {
   return (
@@ -2743,7 +3398,7 @@ function request() {
  ${
    r.status === 'reserved'
      ? box(
-         (pendingPayment ? '<h2>Payment under review</h2>' : '<h2>Reserved for you</h2>') +
+         (pendingPayment ? '<h2>Payment under review</h2>' : '<h2 class="won-bid">'+ic('check',22)+' Reserved for you</h2>') +
            offerTerms(r, r.winner) +
            (pendingPayment
              ? note('Payment result unknown or still being checked. Your reservation stays protected while the original payment is reconciled. Do not pay again or cancel.', true) + B('handoff:' + id, 'Check payment status')
@@ -2754,7 +3409,7 @@ function request() {
        : r.status === 'open'
          ? `<h2>Shop responses</h2>${compareOffers(r)}<div class="row">${r.secret?'':soft('exact:' + id, 'Simulate exact match')}${B('cancelReq:' + id, 'Cancel request', 'link danger')}</div>
  ${r.offers.some((o) => o.status === 'pending') ? '' : r.secret ? note('Waiting for local shops. New offers appear here automatically.') : note('No current offers. Wait, request fresh offers or revise your list. ' + B('refreshOffers:' + id, 'Simulate offers', 'link'))}
- ${r.offers.filter(o=>!r.secret||o.status!=='superseded').map((o) => box(offerTerms(r, o) + (o.status === 'pending' ? `<small>Valid until ${when(o.expires)}</small>${btn('offer/' + id + '/' + o.id, ic('bargain')+' Review counteroffer')}${soft('chat:' + o.m + ':request/' + id + ':' + o.id, 'Message shop')}` : pill(o.status)))).join('')}`
+ ${r.offers.filter(o=>!r.secret||o.status!=='superseded').map((o) => box(offerTerms(r, o) + (o.status === 'pending' ? `<small>Valid until ${when(o.expires)}</small>${btn('offer/' + id + '/' + o.id, ic('bargain')+' Review counteroffer')}${soft('chat:' + o.m + ':request/' + id + ':' + o.id, ic('messages',18)+' Message shop')}` : pill(o.status)))).join('')}`
          : ''
  }
  ${['open', 'expired', 'cancelled'].includes(r.status) ? soft('revise:' + id, 'Copy to a new draft') : ''}</div>`
@@ -2764,9 +3419,11 @@ function offer() {
   const r = req(id),
     o = r && byId(r.offers, extra)
   if (!o) return missing()
+  const diff = budgetDifference(r,o)
+  const difference = diff ? price(Math.abs(diff))+(diff>0?' above budget. Accept only if you agree.':' below budget.') : 'On budget.'
   return (
-    title('Review offer', 'request/' + id) + box(pair('Your '+modeName(r).toLowerCase(),price(r.limit))+pair('Offer total',price(o.goods+o.fee))+note(budgetDifference(r, o)>0 ? price(budgetDifference(r, o))+' above budget. Accept only if you agree.' : 'Within your selected budget.',budgetDifference(r, o)>0),'offer-overview') +
-    `<div class="split">${box('<h2>Your request</h2>' + terms(r))}${box(offerTerms(r, o) + (live(r, o) && online() ? `<small>Valid until ${when(o.expires)}. Acceptance reserves the full bundle for 60 minutes at this total.</small>${B('accept:' + id + ':' + o.id, 'Accept for ' + price(o.goods + o.fee))}${soft('decline:' + id + ':' + o.id, 'Decline offer')}${soft('chat:' + o.m + ':request/' + id + ':' + o.id, 'Ask shop')}` : note('Offer unavailable · ' + o.status + '. Check your area, quote and request status.', true)) + A('request/' + id, 'Back to request', 'link'))}</div>`
+    title('Review offer', 'request/' + id) + box(pair('Your '+modeName(r).toLowerCase(),price(r.limit))+pair('Offer total',price(o.goods+o.fee))+offerGauge(r,o)+'<small class="'+(diff>0?'above-budget':'')+'">'+difference+(!r.all&&r.ride?' Delivery is extra to your goods budget.':'')+'</small>','offer-overview') +
+    `<div class="split">${box('<h2>Your request</h2>' + terms(r))}${box(offerTerms(r, o, true) + (live(r, o) && online() ? `<small>Valid until ${when(o.expires)}. Acceptance reserves the full bundle for 60 minutes at this total.</small>${B('accept:' + id + ':' + o.id, ic('check',18)+' Accept for ' + price(o.goods + o.fee))}${soft('decline:' + id + ':' + o.id, 'Decline offer')}${soft('chat:' + o.m + ':request/' + id + ':' + o.id, ic('messages',18)+' Ask shop')}` : note('Offer unavailable · ' + o.status + '. Check your area, quote and request status.', true)) + A('request/' + id, 'Back to request', 'link'))}</div>`
   )
 }
 forms.draft = () => {
@@ -2812,12 +3469,17 @@ Object.assign(actions, {
     capture()
     draft().lines.push(newLine())
     render()
-    $('#draft [name=name' + (draft().lines.length - 1) + ']').focus()
+      const added=$('#draft [name=name' + (draft().lines.length - 1) + ']')
+      added.closest('.box').classList.add('reveal')
+      added.focus()
   },
   removeItem: (i) => {
     capture()
-    draft().lines.splice(+i, 1)
+    const lines = draft().lines
+    if(lines.length<=1)return
+    lines.splice(+i, 1)
     render()
+    $('#draft [name=name'+Math.min(+i,lines.length-1)+']').focus()
   },
   post: (k) => {
     if (!S.user || !online() || S.area || !S.draft || S.draft.key !== k) return
@@ -2896,6 +3558,10 @@ setInterval(() => {
 }, 1000)
 
 const unresolved = () => ['unknown', 'pending'].includes(S.hold?.payment)
+function rideFee(m,large) {
+  if(S.scenario==='quote'||!local(m)||(large&&S.stairs)) return null
+  return large ? 35000 : 6900
+}
 const groups = () =>
   [...new Set(S.cart.map((l) => l.m))].map((m) => {
     const lines = S.cart
@@ -2910,13 +3576,7 @@ const groups = () =>
     const large = lines.some((l) => prod(l.id)?.large),
       ride = !!S.plans[m],
       goods = sum(lines, (l) => l.total)
-    const fee = ride
-      ? S.scenario === 'quote' || !local(m) || (large && S.stairs)
-        ? null
-        : large
-          ? 35000
-          : 6900
-      : 0
+    const fee = ride ? rideFee(m,large) : 0
     return { m, lines, large, ride, fee, goods }
   })
 const problem = (l) =>
@@ -2932,31 +3592,45 @@ const problemCart = () => !S.cart.length || S.cart.some((l) => problem(l))
 const interruptedReceipt = () => S.receiptCheck && byId(S.receipts, S.receiptCheck)
 const canHold = () => canWrite() && !problemCart() && !S.hold && !interruptedReceipt()
 const totalFor = (g) => g.goods + g.fee
-const totalBox = (arr) =>
-  box(
-    pair('Merchandise', price(sum(arr, (g) => g.goods))) +
-      pair(
-        arr.some(g => g.ride) ? 'LocalRide' : 'Collection',
-        arr.some((g) => g.fee === null) ? 'Quote required' : price(sum(arr, (g) => g.fee)),
-      ) +
-      `<div class="line summary">${pair('Total', arr.some((g) => g.fee === null) ? 'Pending quote' : price(sum(arr, totalFor)))}</div><small>${arr.length} merchant order${arr.length === 1 ? '' : 's'} · One checkout</small>`,
-  )
+const shopTitle = g => '<h2 class="shop-name">'+ic('store',19)+esc(seller(g.m).name)+'</h2>'
+const quoteTotal = arr => arr.some(g=>g.fee==null) ? 'Pending quote' : price(sum(arr,totalFor))
+function totalBox(arr) {
+  const goods = sum(arr,g=>g.goods)
+  const fee = arr.some(g=>g.fee==null) ? null : sum(arr,g=>g.fee)
+  const share = fee && goods ? 100*goods/(goods+fee) : 100
+  return box(
+    '<div class="between summary">'+(fee===null?'Estimate':'Total')+'<strong>'+quoteTotal(arr)+'</strong></div>'+
+    (fee===null?'':'<div class="cost-fill" aria-hidden="true"><i style="width:'+share+'%"></i></div>')+
+    pair('Goods', price(goods)) +
+    pair(arr.some(g=>g.ride)?'LocalRide':'Collection',fee===null?'Quote required':price(fee)),
+    'costs'+(fee?' with-ride':''))
+}
 function cartLine(l) {
   const p = prod(l.id),
     i = S.cart.findIndex((x) => x.id === l.id && x.v === l.v),
     why = problem(l)
   if (!p || p.options[l.v] == null)
-    return note('This item or size is no longer listed. ' + B('remove:' + i, 'Remove', 'link danger'), true)
-  return `<div class="stack line"><div class="item">${photo(p, 'thumb')}<div class="grow">${A('product/' + l.id, esc(p.name), 'link')}<small>${esc(l.option)} · ${condition(p)}</small><b>${price(l.total)}</b></div></div>
+    return note('This item or size is no longer listed. ' + B('remove:' + i, ic('bin',17)+' Remove', 'link danger'), true)
+  return `<div class="stack cart-row"><div class="item">${photo(p, 'thumb')}<div class="grow">${A('product/' + l.id, esc(p.name), 'cart-name')}<small>${esc(l.option)} · ${condition(p)}</small>
+ <div class="between"><b>${price(l.total)}</b>${l.qty>1?'<small>'+price(l.amount)+' each</small>':''}</div></div></div>
  ${why ? note(why + (why === 'Price changed' ? ' ' + B('approvePrice:' + i, 'Update to ' + price(unit(p, l.v)) + ' each', 'link') : ''), true) : ''}
- <div class="between"><div class="row">${B('qty:' + i + ':-1', '−', 'icon', `aria-label="Decrease ${esc(p.name)}" ${l.qty <= 1 ? 'disabled' : ''}`)}<b>${l.qty}</b>${B('qty:' + i + ':1', '+', 'icon', `aria-label="Increase ${esc(p.name)}" ${l.qty >= stock(p, l.v) ? 'disabled' : ''}`)}</div>${B('remove:' + i, 'Remove', 'link danger')}</div></div>`
+ <div class="between"><div class="row cart-qty">${B('qty:' + i + ':-1', '−', 'icon', `aria-label="Decrease ${esc(p.name)}" ${l.qty <= 1 ? 'disabled' : ''}`)}<b>${l.qty}</b>${B('qty:' + i + ':1', '+', 'icon', `aria-label="Increase ${esc(p.name)}" ${l.qty >= stock(p, l.v) ? 'disabled' : ''}`)}</div>${B('remove:' + i, ic('bin',17)+' Remove', 'link danger')}</div></div>`
+}
+function journey(step) {
+  const labels=['Cart','Method','Review'], icons=['cart','truck','card']
+  return '<div class="journey" aria-label="Checkout progress">'+labels.map((label,i)=>
+    '<span '+(i===step?'aria-current="step"':'')+'>'+ic(i<step?'check':icons[i],17)+' '+label+'</span>'
+  ).join('')+'<div><div class="journey-fill" style="width:'+((step+1)*100/3)+'%"></div></div></div>'
 }
 function cart() {
   const a = groups()
+  const next = S.hold || interruptedReceipt() ? btn('checkout','Resume checkout') : btn('fulfilment','Continue '+ic('arrow',18))
+  const qty = sum(S.cart,l=>l.qty)
+  const goods = price(sum(a,g=>g.goods))
   return (
     title('Your cart') +
-    (a.length ? box(pair('Combined basket',price(sum(a,g=>g.goods)))+'<small>Delivery calculated for each shop. Collection is free.</small>','mobile-summary-head') : '') +
-    (a.length&&!problemCart()?mobileSummary('Goods total · delivery extra',price(sum(a,g=>g.goods)),S.hold || interruptedReceipt()?btn('checkout','Resume checkout'):btn('fulfilment','Choose fulfilment')):'')+
+    (a.length ? journey(0) : '') +
+    (a.length&&!problemCart()?mobileSummary('Goods · '+qty+(qty===1?' item':' items'),goods,next):'')+
     (S.hold || interruptedReceipt() ? note('You have an existing checkout. ' + A('checkout', 'Resume checkout', 'link')) : '') +
     (!a.length
       ? empty(
@@ -2964,7 +3638,13 @@ function cart() {
           'Find something you like from a local shop.',
           btn('home', 'Start shopping'),
         )
-      : `<div class="split"><div class="stack">${a.map((g) => box(`<h2>${seller(g.m).name}</h2>${g.lines.map(cartLine).join('')}${pair('Goods subtotal', price(g.goods))}`)).join('')}</div><div class="stack">${totalBox(a)}<p>Collection is free. Choose collection or request a LocalRide quote for each shop. Your cart does not hold stock.</p>${problemCart() ? note('Review the highlighted items before checkout.', true) : '<div class="dt commerce-desktop-action">'+(S.hold || interruptedReceipt() ? btn('checkout', 'Resume checkout'):btn('fulfilment', 'Choose fulfilment'))+'</div>'}</div></div>`)
+      : `<div class="split shopping"><div class="stack">${a.map(g=>box(shopTitle(g)+g.lines.map(cartLine).join('')+
+          (g.lines.length>1?pair('Shop subtotal',price(g.goods)):''))).join('')}</div>
+          <div class="stack">${box('<div class="summary dt">'+pair('Goods total',goods)+'</div>'+
+            '<div class="choice-note">'+ic('store',19)+' Free collection</div>'+
+            '<div class="choice-note">'+ic('truck',19)+' LocalRide quoted per shop</div>'+
+            '<small>Stock is held when you review checkout.</small>'+
+            (problemCart()?note('Review the highlighted items before checkout.',true):'<div class="dt commerce-desktop-action">'+next+'</div>'),'cart-guide')}</div></div>`)
   )
 }
 function editCart(i, fn) {
@@ -2972,6 +3652,7 @@ function editCart(i, fn) {
   if (!S.cart[i]) return
   fn(S.cart[i])
   render()
+  document.querySelectorAll('.mobile-commerce-bar b,.split .summary strong,.item b,.cart-qty b').forEach(rollNumber)
 }
 actions.qty = (i, n) =>
   editCart(i, (l) => {
@@ -2979,8 +3660,14 @@ actions.qty = (i, n) =>
   })
 actions.remove = (i) => editCart(i, () => S.cart.splice(i, 1))
 actions.approvePrice = (i) => editCart(i, (l) => (l.amount = unit(prod(l.id), l.v)))
-const methods = (g) =>
-  select('plan' + g.m, 'Fulfilment', ['Collect at shop · Free', 'LocalRide delivery'], +g.ride)
+function methods(g) {
+  const fee=rideFee(g.m,g.large)
+  const option = (value,icon,label,detail) =>
+    `<label><input type="radio" name="plan${g.m}" value="${value}" ${+g.ride===value?'checked':''}>
+    <span>${ic(icon,22)}${label}<small>${detail}</small></span></label>`
+  return '<div class="methods" role="radiogroup" aria-label="Fulfilment for '+esc(seller(g.m).name)+'">'+
+    option(0,'store','Collect at shop','Free')+option(1,'truck','LocalRide delivery',fee===null?'Check access':'+ '+price(fee))+'</div>'
+}
 function fulfilment() {
   if (S.destination==null&&[1,2].includes(Number(S.preferredAddress))) S.destination=Number(S.preferredAddress)
   if (S.hold || interruptedReceipt()) return empty('Checkout already in progress', '', btn('checkout', 'Resume checkout'))
@@ -2988,19 +3675,20 @@ function fulfilment() {
   const a = groups(),
     ride = a.some((g) => g.ride)
   const blocked = !online() ? 'Reconnect to review checkout. Your cart is still here.' :
-    ride && !S.destination ? 'Choose a sample delivery address above or switch to collection.' :
+    ride && !S.destination ? 'Choose a sample address or switch to collection.' :
     a.some(g => g.fee == null) ? 'Choose collection for shops without a delivery quote.' : ''
+  const review=B('begin','Review checkout '+ic('arrow',17),'btn wide',blocked?'disabled':'')
   return (
-    title('Collection or delivery', 'cart') +
+    title('Collection or delivery', 'cart') + journey(1) +
     `<div class="split"><div class="stack">
  ${a
    .map((g) =>
-     box(`<h2>${seller(g.m).name}</h2>${pair('Goods', price(g.goods))}${methods(g)}
- ${g.ride ? (g.large ? '<p>Bulky load · van and loading help required. This demo covers ground-floor access only.</p>' : '') + (g.fee === null ? note('No suitable quote. Choose collection or try again later.', true) : pair('LocalRide estimate', price(g.fee))) : '<p>Collect at '+esc(actualShopAddress(g.m))+' (fictional) after a ready notice. '+B('map:'+g.m+':shop','View map','link')+'</p>'}`),
+     box(`${shopTitle(g)}${pair('Goods', price(g.goods))}${methods(g)}
+ ${g.ride ? (g.large ? '<p>Bulky load · Van and loading help required. Ground floor only.</p>' : '') + (g.fee === null ? note('No suitable quote. Choose collection or try again later.', true) : '') : '<div class="pickup-point"><small>Collect after the ready notice</small>'+B('map:'+g.m+':shop',ic('pin',17)+esc(actualShopAddress(g.m))+' (demo)','link')+'</div>'}`),
    )
    .join('')}
- ${ride ? box(`<h3>Sample delivery address</h3>${select('destination', 'Aloe Park, GP', ['Choose a fictional address', mockAddress, '9 Rooibos Walk, Aloe Park, GP'], S.destination ?? S.preferredAddress ?? 0)}${select('stairs', 'Access', ['Ground floor', 'Stairs'], +!!S.stairs)}<small>No real address or location access needed. Timing is unconfirmed.</small>${B('map:area:delivery','View LocalRide route preview','btn soft')}`) : ''}</div>
- <div class="stack">${totalBox(a)}<small>Demo quotes lock for 15 minutes at review. You can release this hold before payment.</small>${blocked ? note(blocked,true) : ''}${B('begin', ic('orders')+' Review checkout', 'btn wide', blocked ? 'disabled' : '')}${A('cart', 'Return to cart', 'link')}</div></div>`
+ ${ride ? box(`<h3 class="shop-name">${ic('pin',18)} Sample delivery address</h3>${select('destination', 'Aloe Park, GP', ['Choose a fictional address', mockAddress, '9 Rooibos Walk, Aloe Park, GP'], S.destination ?? S.preferredAddress ?? 0)}${select('stairs', 'Access', ['Ground floor', 'Stairs'], +!!S.stairs)}<small>Practice address only · Timing unconfirmed.</small>${B('map:area:delivery',ic('pin',17)+' Preview route','link')}`) : ''}</div>
+ <div class="stack">${totalBox(a)}<small>Review holds your quote for 15 minutes. Release it before payment to edit.</small>${blocked ? note(blocked,true) : ''}<aside class="review-bar"><div class="mob"><b>${quoteTotal(a)}</b><small>${blocked && !S.destination && ride?'Select address':'Order total'}</small></div>${review}</aside></div></div>`
   )
 }
 document.addEventListener('change', (e) => {
@@ -3010,7 +3698,13 @@ document.addEventListener('change', (e) => {
   else if (name === 'destination' || name === 'stairs') S[name] = +value
   else return
   render()
-  $('[name=' + name + ']')?.focus({ preventScroll: true })
+  const selected = document.querySelector('[name='+name+']'+(name.startsWith('plan')?':checked':''))
+  selected?.focus({preventScroll:true})
+  if(name.startsWith('plan')) {
+    selected.closest('label').classList.add('chosen')
+    if(+value) $('[name=destination]')?.closest('.box')?.classList.add('reveal')
+  }
+  document.querySelectorAll('.split .summary strong,.review-bar b,.costs>.between:last-child strong').forEach(rollNumber)
 })
 function begin() {
   if (!canHold()) return false
@@ -3067,7 +3761,7 @@ function release() {
   go(r ? 'request/' + r : 'cart')
 }
 actions.release = release
-const bill = (g) =>
+const bill = (g,reviewCount=0) =>
   g.lines
     .map((l) =>
       pair(
@@ -3081,9 +3775,9 @@ const bill = (g) =>
       ),
     )
     .join('') +
-  pair('Goods', price(g.goods)) +
+  (reviewCount && g.lines.length===1?'':pair('Goods', price(g.goods))) +
   pair(g.ride ? 'LocalRide delivery' : 'Collection', price(g.fee)) +
-  `<div class="summary line">${pair('Order total', price(totalFor(g)))}</div>`
+  (reviewCount===1?'':`<div class="summary line">${pair('Order total', price(totalFor(g)))}</div>`)
 function blockedHold(h) {
   if (
     !h ||
@@ -3122,9 +3816,9 @@ function checkout() {
   const pending = unresolved()
   const payLabel=ic('card')+' '+(h.payment==='failed'?'Retry simulated payment · ':'Simulate payment · ')+price(sum(h.groups,totalFor))
   return (
-    title('Review checkout') + box(pair(ic('cart')+' Checkout total',price(sum(h.groups,totalFor)))+'<small>One checkout · '+h.groups.length+' merchant order'+(h.groups.length===1?'':'s')+' · all shown charges included.</small>','checkout-total-head') +
-    `<div class="split"><div class="stack">${h.groups.map((g) => box(`<h2>${seller(g.m).name}</h2>${bill(g)}<p>${g.ride ? h.address + (h.stairs ? ' · Stairs' : ' · Ground floor') : esc(actualShopAddress(g.m))+' (fictional) · Collect after a ready notice'}</p>`)).join('')}</div>
- <div class="stack">${totalBox(h.groups)}${box(`<h3>Simulated in-app payment</h3><small>No real money or payment details.</small>
+    title('Review checkout') + (h.rid?'':journey(2)) + box(pair(ic('cart')+' Checkout total',price(sum(h.groups,totalFor)))+(h.groups.length>1?'<small>'+h.groups.length+' shops · All shown charges included</small>':''),'checkout-total-head') +
+    `<div class="split"><div class="stack">${h.groups.map((g) => box(`${shopTitle(g)}${bill(g,h.groups.length)}<p class="handover">${ic(g.ride?'truck':'store',19)}${g.ride ? h.address + (h.stairs ? ' · Stairs' : ' · Ground floor') : esc(actualShopAddress(g.m))+' (fictional) · Collect after a ready notice'}</p>`)).join('')}</div>
+ <div class="stack">${h.groups.length>1?totalBox(h.groups):''}${box(`<h3 class="shop-name">${ic('card',20)} Simulated payment</h3><small>No real charge or payment details.</small>
  ${
    pending
      ? note(
@@ -3133,14 +3827,14 @@ function checkout() {
            : 'Payment result unknown. Check the original payment before trying again.',
          true,
        ) + (h.payment === 'unknown' ? B('reconcile:' + h.id, ic('card')+' Check payment status') : '')
-     : pair('Reserved until ' + when(h.until), timer(h.until)) +
+     : '<div class="reserve-time">'+ic('clock',18)+' Held until '+when(h.until)+timer(h.until)+'</div>' +
        (h.payment === 'failed'
          ? note('Payment declined. Your items are still here. Try again before the hold expires.', true)
          : '') +
        (blockedHold(h)
          ? note('Stock, price, area, connection or delivery changed. Review before paying.', true)
          : '<div class="checkout-pay-action">'+B('pay:'+h.id,payLabel,'btn wide')+'</div>') +
-       soft('release', h.rid ? 'Back to reservation' : 'Release hold & edit cart')
+       B('release',ic('back',17)+(h.rid ? ' Back to reservation' : ' Release hold & edit cart'),'link')
  }`)}${B('lab', 'Payment test options', 'link')}</div></div>`
   )
 }
@@ -3450,14 +4144,33 @@ const steps = (o) =>
         'Collected',
       ]
 const completed = (o) => !!o.closed || o.step === steps(o).length - 1
+function orderState(o) {
+  const latest=o.events.at(-1)
+  const paused=o.cancellation==='Pending'||o.issue||o.delay
+  const icon=o.closed?'stopOrder':paused?'clock':completed(o)?'check':
+    !o.step?'clock':o.step<3?'orders':o.ride?'truck':'store'
+  const next=completed(o)?'':o.cancellation==='Pending'?'Merchant review':o.issue?'Awaiting merchant review':
+    o.delay?'Waiting for delivery to resume':steps(o)[o.step+1]
+  const percent=100*(o.step+1)/steps(o).length
+  return `<div class="order-state ${o.closed?'ended':paused?'paused':''}">
+    <div class="status-line"><i>${ic(icon,20)}</i><strong>${esc(latest.title)}</strong></div>
+    ${o.closed?'':`<div class="order-track" aria-hidden="true"><div data-track="${esc(o.id)}" style="width:${percent}%"></div></div>`}
+    ${page==='order'?`<small>Updated ${when(latest.date)}</small>${next?'<b>Next step · '+esc(next)+'</b>':''}`:''}
+  </div>`
+}
 function orders() {
-  const past = q.get('tab') === 'past',
-    list = S.orders.filter((o) => completed(o) === past)
-  return (
-    title('Orders') +
-    `<div class="narrow stack">${S.hold || interruptedReceipt() ? btn('checkout', ic('cart')+' Resume pending checkout') : ''}<div class="toolbar">${A('orders', 'Active', 'btn ' + (past ? 'soft' : ''))}${A('orders?tab=past', 'Past', 'btn ' + (!past ? 'soft' : ''))}</div>
- ${list.map((o) => A('order/' + o.id, `<div class="between"><h3>${seller(o.m).name}</h3>${pill(o.id)}</div><small>${when(o.date)} · ${o.ride ? 'LocalRide' : 'Collection'} · Payment ${o.payment.toLowerCase()}</small><p>${esc(o.lines.map((l) => l.name).join(', '))}</p>${pair(ic('orders')+' '+esc(o.events.at(-1).title), price(totalFor(o)))}<span class="link">Order details ${ic('arrow', 16)}</span>`, 'box stack')).join('') || empty(past ? 'No past orders' : 'No active orders', '', btn('home', 'Browse products'))}</div>`
-  )
+  const past=q.get('tab')==='past'
+  const list=S.orders.filter(o=>completed(o)===past)
+  const tab=(label,isPast)=>A(isPast?'orders?tab=past':'orders',ic(isPast?'clock':'orders',18)+label,'btn',past===isPast?'aria-current="page"':'')
+  return title('Orders')+`<div class="narrow stack">
+    ${S.hold||interruptedReceipt()?btn('checkout',ic('cart')+' Resume pending checkout'):''}
+    <div class="order-tabs">${tab('Active',false)}${tab('Past',true)}</div>
+    ${list.map(o=>A('order/'+o.id,`
+      <div class="between"><h3>${esc(seller(o.m).name)}</h3><small>${esc(o.id)}</small></div>
+      <div class="between"><span>${esc(o.lines.map(l=>l.name).join(', '))}</span><strong>${price(totalFor(o))}</strong></div>
+      ${orderState(o)}
+      <div class="between"><small>${o.ride?'LocalRide':'Collection'} · ${when(o.date)}</small><span class="link">Order details ${ic('arrow',16)}</span></div>`,'box stack order-tile')).join('')||empty(past?'No past orders':'No active orders','',btn('home','Browse products'))}
+  </div>`
 }
 function stepOrder(o, expected) {
   if (
@@ -3491,25 +4204,42 @@ actions.delay = (i) => {
   render()
 }
 function trackingSummary(o) {
-  const latest = o.events.at(-1)
-  const next = o.closed ? '' : o.cancellation === 'Pending' ? 'Merchant review' : o.issue ? 'Awaiting merchant review' : o.delay ? 'Waiting for delivery to resume' :
-    completed(o) ? '' : steps(o)[o.step + 1]
-  return '<div class="order-progress"><strong>' + ic('orders')+' '+esc(latest.title) + '</strong><small>Updated ' + when(latest.date) +
-    (next ? ' · Next step · ' + esc(next) : '') + '</small></div>'
+  const message=o.closed?'Stock released. No refund has been confirmed. Use order help for payment review.':
+    o.cancellation==='Pending'?'Fulfilment paused during cancellation review. Stock remains reserved.':
+    o.issue?'Review pending. Payment received, fulfilment unresolved. Contact support.':
+    o.ride?(o.step>=4?'Tracking LR-'+o.id:'Tracking not assigned')+' · '+(completed(o)?'Demo handover recorded':'Arrival time unconfirmed'):
+    completed(o)?'Demo handover recorded':o.step===3?'Collect at the Aloe Park shop counter with order '+o.id+' · '+actualShopAddress(o.m)+' (fictional)':'Wait for the shop to mark the order ready.'
+  const map=o.closed||o.issue||o.cancellation==='Pending'?'':B('map:'+o.m+':'+(o.ride?'delivery':'shop'),ic('pin',17)+(o.ride?'View route preview':'View collection map'),'link')
+  return box(`<div class="between"><h2>${esc(seller(o.m).name)}</h2><small>${ic(o.ride?'truck':'store',17)} ${o.ride?'LocalRide tracking':'Collection'}</small></div>
+    <div role="status">${orderState(o)}</div>
+    <p>${esc(message)}</p>${map}
+    <details class="order-events"><summary>${ic('clock',17)} Status history</summary><ol class="timeline">${o.events.slice().reverse().map(e=>`<li>${esc(e.title)}<small>${when(e.date)}</small></li>`).join('')}</ol></details>`,'track-panel')
 }
-
+function canRequestCancellation(o) {
+  return orderReasons(o).includes('Request cancellation')&&
+    !S.tickets.some(t=>t.key==='order'&&t.ctx===o.id&&t.reason==='Request cancellation')&&
+    (!o.helpDraft||o.helpDraft.reason==='Request cancellation')
+}
+function orderActions(o) {
+  const help='support?order='+o.id
+  return `<div class="order-tools">
+    ${soft('chat:'+o.m+':order/'+o.id,ic('messages',18)+' Message shop')}
+    ${btn(help,ic('help',18)+' Get order help')}
+    ${canRequestCancellation(o)?A(help+'&cancel=1',ic('stopOrder',18)+' Request cancellation','link danger'):''}
+  </div>`
+}
 function order() {
-  const o = byId(S.orders, id)
-  if (!o) return missing()
-  return (
-    title('Order ' + o.id, 'orders') +
-    `<div class="split"><div class="stack">${box(`<h2>${seller(o.m).name}</h2>${pair('Simulated payment', o.payment)}${bill(o)}${o.approved ? pair('Simulated refunds approved',price(o.approved)) +
-      pair('Projected goods after refund',price(o.goods-o.approved)) +
-      note('Original payment and delivery fee unchanged. No money moved.') : ''}${A('confirmation/' + o.ref, 'Checkout receipt #' + o.ref, 'link')}${o.bargainId?A('request/'+o.bargainId,'View accepted Bargain #'+o.bargainId.slice(0,8),'link'):''}${soft('chat:' + o.m + ':order/' + id, ic('messages')+' Message shop')}${btn('support?order=' + id, ic('help')+' Get order help')}`)}
- ${cases('order', id)}</div><div class="stack">${box(`<h2>${o.ride ? 'LocalRide tracking' : 'Collection'}</h2>${trackingSummary(o)}${o.closed ? note('Stock released. No refund has been confirmed. Use order help for payment review.') : o.cancellation === 'Pending' ? note('Fulfilment paused during cancellation review. Stock remains reserved.') : o.issue ? note('Review pending. Payment received, fulfilment unresolved. Contact support.', true) : o.ride ? `<p>${o.step >= 4 ? 'Tracking LR-' + o.id : 'Tracking not assigned'} · ${completed(o) ? 'Demo handover recorded' : 'Arrival time unconfirmed'}</p>` : `<p>${completed(o) ? 'Demo handover recorded' : o.step === 3 ? 'Collect at the Aloe Park shop counter with order ' + o.id + ' · '+esc(actualShopAddress(o.m))+' (fictional)' : 'Wait for the shop to mark the order ready.'}</p>`}
- ${B('map:'+o.m+':'+(o.ride?'delivery':'shop'),o.ride?'View route preview':'View collection map','btn soft wide')}<ol class="timeline">${o.events.map((e) => `<li>${e.title}<small>${when(e.date)}</small></li>`).join('')}</ol>
- ${!o.token && !o.issue && !completed(o) ? `<div class="stack highlight"><b>Preview fulfilment</b>${!o.delay ? soft('advance:' + id + ':' + o.step, 'Simulate · ' + steps(o)[o.step + 1]) : ''}${o.ride ? soft('delay:' + id, o.delay ? 'Simulate recovery' : 'Simulate delay') : ''}</div>` : ''}`)}</div></div>`
-  )
+  const o=byId(S.orders,id)
+  if(!o)return missing()
+  return title('Order '+o.id,completed(o)?'orders?tab=past':'orders')+
+    `<div class="split"><div class="stack">${trackingSummary(o)}${orderActions(o)}
+    ${cases('order',id)}
+    ${!o.token&&!o.issue&&!completed(o)?`<div class="stack highlight"><b>Preview fulfilment</b>${!o.delay?soft('advance:'+id+':'+o.step,'Simulate · '+steps(o)[o.step+1]):''}${o.ride?soft('delay:'+id,o.delay?'Simulate recovery':'Simulate delay'):''}</div>`:''}
+    </div><div class="stack">${box(`<h2 class="shop-name">${ic('orders',20)} Order summary</h2>
+    ${pair('Simulated payment',o.payment)}${bill(o)}${o.approved?pair('Simulated refunds approved',price(o.approved))+
+      pair('Projected goods after refund',price(o.goods-o.approved))+note('Original payment and delivery fee unchanged. No money moved.'):''}
+    ${A('confirmation/'+o.ref,ic('card',18)+' Checkout receipt #'+o.ref,'link')}
+    ${o.bargainId?A('request/'+o.bargainId,'View accepted Bargain #'+o.bargainId.slice(0,8),'link'):''}`,'order-bill')}</div></div>`
 }
 const issues = [
   'Missing or wrong item',
@@ -3609,22 +4339,24 @@ function support() {
         ? ['Report shop']
         : orderReasons(obj)
   const saved = k === 'order' && obj.helpDraft
+  const cancel=k==='order'&&q.has('cancel')&&canRequestCancellation(obj)
   const stale = saved && !reasons.includes(saved.reason)
   return (
-    title('Get help', k === 'order' ? 'order/' + ctx : 'home') +
+    title(cancel?'Request cancellation':'Get help', k === 'order' ? 'order/' + ctx : 'home') +
     `<div class="narrow stack">${pair(k === 'order' ? 'Order ' + ctx : 'Shop', seller(k === 'shop' ? +ctx : obj.m).name)}${k === 'order' ? pair('Order total', price(totalFor(obj))) : ''}${cases(k, ctx)}${box(
       field(
         'case',
         'case',
-        select(
+        (cancel?'<input type="hidden" name="reason" value="Request cancellation">':select(
           'reason',
           'Issue',
           [...(stale ? [['', 'Choose an available issue']] : []), ...reasons.map(r => [r, r])],
           stale ? '' : saved?.reason,
-        ) +
+        )) +
+          (cancel?'<small>Cancellation needs review. This request does not confirm a refund.</small>':'')+
           `<label>What happened? Use sample details only.<textarea required name="details" maxlength="500" rows="4">${esc(saved?.details || '')}</textarea></label><label class="row"><input type="checkbox" name="file" ${saved?.file ? 'checked' : ''}> Attach a sample photo as evidence</label><small>This saves a local demo case. No file is uploaded or sent.</small>` +
           (stale ? note('The order has moved on. Choose another issue before submitting.', true) : '') +
-          sub(ic('help')+' Submit demo request'),
+          sub(cancel?ic('stopOrder')+' Submit cancellation request':ic('help')+' Submit demo request'),
       ),
     )}${k === 'order' ? A('order/' + ctx, 'View order and tracking', 'link') +
       A('policies', 'Shopping and buyer help', 'link') : ''}</div>`
@@ -3663,23 +4395,30 @@ forms.case = (d) => {
   toast('Submitted for demo review')
 }
 function account() {
-  const links = [
-    ['orders', 'My orders', 'orders'],
-    ['saved', 'Saved items', 'saved'],
-    ...(S.user ? [['recent', 'Recently viewed', 'search']] : []),
-    ['bargain', 'My Bargains', 'bargain'],
-    ['messages', 'Inbox', 'messages'],
-    ['notifications', S.user && S.alerts.some(a => !a.read) ?
-      'Notifications (' + S.alerts.filter(a => !a.read).length + ' unread)' : 'Notifications', 'notifications'],
-    ['addresses', 'Saved addresses', 'pin'],
-    ['settings', 'Privacy & settings', 'settings'],
-    ['support', 'Help & support', 'help'],
+  const unread=S.user?S.alerts.filter(a=>!a.read).length:0
+  const shortcuts=[
+    ['orders','My orders','orders'],
+    ['saved','Saved items','saved'],
+    ['bargain','My Bargains','bargain']
   ]
-  return (
-    title('Account') +
-    `<div class="narrow stack">${box(S.user ? `<h2>Naledi Molefe</h2><p>Demo customer · simulated email verified</p><details><summary>Sample addresses</summary><p>${mockAddress}</p><p>9 Rooibos Walk, Aloe Park, GP</p></details>${soft('signout', 'Sign out')}` : `<h2>Shopping as a guest</h2><p>Sign in with a sample profile to post requests, chat and place demo orders.</p>${btn('auth', 'Sign in to demo')}`)}
- ${box(links.map(([r, t, i]) => A(r, ic(i) + t + ic('arrow', 17), 'link')).join(''))}${soft('lab', 'Preview controls')}</div>`
-  )
+  const rows=[
+    ['notifications','Notifications','notifications',unread],
+    ['messages','Inbox','messages',S.user&&S.threads.filter(t=>t.unread).length],
+    ...(S.user?[['recent','Recently viewed','clock']]:[]),
+    ['addresses','Saved addresses','pin'],
+    ['settings','Privacy & settings','settings'],
+    ['support','Help & support','help']
+  ]
+  return title('Account')+`<div class="narrow stack profile">
+    <div class="identity"><i>${S.user?'NM':ic('account',26)}</i>
+      <div><h2>${S.user?'Naledi Molefe':'Shopping as a guest'}</h2>
+      <small>${S.user?'Demo customer · simulated email verified':'Sign in to chat, bargain and place demo orders.'}</small></div>
+      ${S.user?'':btn('auth','Sign in to demo')}</div>
+    <div class="quick-links">${shortcuts.map(([r,t,i])=>A(r,ic(i,24)+t)).join('')}</div>
+    <div class="profile-menu">${rows.map(([r,t,i,n])=>A(r,ic(i,20)+'<span>'+t+'</span>'+
+      (n?'<b>'+n+' unread</b>':'')+ic('next',16))).join('')}</div>
+    <div class="profile-foot">${B('lab',ic('settings',17)+' Preview controls','link')}
+    ${S.user?B('signout',ic('logout',18)+' Sign out','link'):''}</div></div>`
 }
 actions.signout = () => {
   S.user = false
@@ -3689,17 +4428,25 @@ actions.signout = () => {
 const alertGroups = ['Order', 'Message', 'Bargain', 'Support']
 const alertGroup = () => alertGroups.includes(q.get('group')) ? q.get('group') : ''
 function notifications() {
-  const group = alertGroup()
-  const list = S.alerts.filter(a => !group || a.group === group)
-  return (
-    title('Notifications', 'account') +
-    `<div class="narrow stack"><div class="between">${A('settings', 'Preferences', 'link')}${B('readAll', group ? 'Mark ' + group.toLowerCase() + ' updates read' : 'Mark all read', 'link')}</div>
- ${select('alertFilter', 'Show', [['', 'All updates'], ...alertGroups.map(k => {
-    const unread = S.alerts.filter(a => a.group === k && !a.read).length
-    return [k, unread ? k + ' (' + unread + ' unread)' : k]
-  })], group)}
- ${list.map((a) => B('alert:' + a.id, pair(esc(a.title), a.read ? 'Read' : 'Unread') + '<small>' + a.group + ' · ' + when(a.date) + '</small>', 'box stack wide')).join('') || empty('No updates yet', 'Activity from your demo orders, messages and Bargains will appear here.')}</div>`
-  )
+  const group=alertGroup()
+  const list=S.alerts.filter(a=>!group||a.group===group)
+  const count=list.filter(a=>!a.read).length
+  const icons={Order:'orders',Message:'messages',Bargain:'bargain',Support:'help'}
+  const options=alertGroups.map(k=>{
+    const n=S.alerts.filter(a=>a.group===k&&!a.read).length
+    return [k,n?k+' ('+n+' unread)':k]
+  })
+  return title('Notifications','account')+`<div class="narrow stack alerts">
+    <div class="alert-tools">${select('alertFilter','Show',[['','All updates'],...options],group)}
+    ${A('settings',ic('settings',18)+' Preferences','link')}</div>
+    <div class="between alert-actions"><strong role="status">${count?count+' unread':group?'No unread '+group.toLowerCase()+' updates':'All caught up'}</strong>
+    ${count?B('readAll',ic('check',18)+(group?'Mark '+group.toLowerCase()+' updates read':'Mark all read'),'link'):''}</div>
+    <div class="alert-feed">${list.map(a=>B('alert:'+a.id,
+      '<i>'+ic(icons[a.group]||'notifications',20)+'</i><span><small>'+esc(a.group)+' · '+when(a.date)+'</small>'+
+      '<strong>'+esc(a.title)+'</strong></span>'+(a.read?ic('next',17):'<b>Unread</b>'),
+      'alert-row'+(a.read?'':' is-new'))).join('')||
+      empty('No updates yet',group?'No updates in this group.':'Your orders, messages, Bargains and support updates will appear here.')}</div>
+  </div>`
 }
 actions.alert = (i) => {
   let a = byId(S.alerts, i)
@@ -3711,8 +4458,16 @@ actions.alert = (i) => {
 actions.readAll = () => {
   if (!S.user || page !== 'notifications') return
   const group = alertGroup()
-  for (const a of S.alerts) if (!group || a.group === group) a.read = true
+  const changed=S.alerts.filter(a=>!a.read&&(!group||a.group===group))
+  for(const a of changed)a.read=true
   render()
+  if(!reduceMotion.matches){
+    const keys=new Set(changed.map(a=>'alert:'+a.id))
+    for(const row of root.querySelectorAll('.alert-row'))
+      if(keys.has(row.dataset.do))row.classList.add('just-read')
+    rollNumber($('.alert-actions strong'))
+  }
+  $('[name=alertFilter]')?.focus({preventScroll:true})
 }
 function settings() {
   return (
