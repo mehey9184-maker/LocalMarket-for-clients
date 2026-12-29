@@ -28,7 +28,9 @@
     const input=$('#send [name=msg]')
     const options=$('.lc-head details')?.open
     const focused=input&&document.activeElement===input
+    const searching=document.activeElement?.matches('.lc-filter input')
     render()
+    if(searching)queueMicrotask(()=>document.querySelector('.lc-filter input')?.focus())
     if(options&&$('.lc-head details'))$('.lc-head details').open=true
     const fresh=$('#send [name=msg]')
     if(focused&&fresh){
@@ -39,7 +41,7 @@
   }
   function merge(t,row){
     const messages=row.messages.map(m=>({id:m.key,mine:m.from==='buyer',text:m.text,at:m.at,
-      read:m.read,product:m.product,status:m.from==='buyer'?room.status(m):'Shop reply'}))
+      read:m.read,reply:m.reply,file:m.file,product:m.product,status:m.from==='buyer'?room.status(m):'Shop reply'}))
     const unseen=messages.some(m=>!m.mine&&!t.messages.some(x=>x.id===m.id&&!x.mine))
     const pending=t.messages.filter(m=>m.mine&&!messages.some(x=>x.mine&&x.id===m.id))
     t.shared=row.id
@@ -106,7 +108,7 @@
     const log=room.log(t.shared||t.id,t.messages,m=>room.bubble(m,m.mine,
       m.status==='Failed'?B('resend:'+t.id+':'+m.id,'Retry',''):'',true),m=>!m.mine&&!m.read,t.typing)
     const quick=['Is this available?','When can I collect?']
-    const composer='<div class="lc-tools">'+B('shareListing',room.icon('clip')+' Share product','')+quick.map(s=>'<button type="button" data-suggest="'+s+'">'+s+'</button>').join('')+'</div>'+
+    const composer='<div class="lc-tools">'+B('shareListing',room.icon('bag')+' Share product','')+quick.map(s=>'<button type="button" data-suggest="'+s+'">'+s+'</button>').join('')+'</div>'+
       '<form id="send" class="lc-compose" data-form="send"><input name="msg" aria-label="Message" maxlength="300" autocomplete="off" required placeholder="Write a message…" value="'+esc(t.draft)+'">'+
       '<button>'+room.icon('send')+' Send</button></form>'
     return header+room.card({...t,label:t.label||heading(t),card},links,p?photo(p):'')+
@@ -114,12 +116,25 @@
       (blocked?note('Shop blocked.'):composer)
   }
   function draw(t){
-    const list=S.threads.filter(x=>threadOf(x.id)).sort((a,b)=>(b.messages.at(-1)?.at||0)-(a.messages.at(-1)?.at||0))
-      .map(x=>A('thread/'+x.id,room.icon(room.kind(x))+'<span>'+esc(seller(x.m).name)+'<small>'+esc(heading(x))+
+    const rows=S.threads.filter(x=>threadOf(x.id)).sort((a,b)=>(b.messages.at(-1)?.at||0)-(a.messages.at(-1)?.at||0))
+    const list=rows.map(x=>A('thread/'+x.id,room.icon(room.kind(x))+'<span>'+esc(seller(x.m).name)+'<small>'+esc(heading(x))+
         '</small><small>'+esc(x.draft?'Draft · '+x.draft:x.messages.at(-1)?.text||'Ask the shop')+'</small></span>'+
         (x.unread?'<em>New</em>':''),'lc-row','aria-current="'+(x===t)+'"')).join('')
     queueMicrotask(()=>{
       room.bind()
+      room.search(S.chatBuyer,rows)
+      if(t)room.extras({
+        id:t.id,thread:t.shared,messages:t.messages,
+        fetchFile:body=>post({...body,kind:kindFor(t)}),
+        async sendFile(message){
+          if(!canWrite()||!eligible(t.m)||threadOf(t.id)!==t||S.blocked.includes(t.m)||S.scenario==='chat')throw Error()
+          revision++
+          try{
+            const row=await post({...envelope(t),...message})
+            if(threadOf(t.id)===t){merge(t,row);persist();redraw()}
+          }finally{revision++}
+        }
+      })
       document.querySelectorAll('[data-suggest]').forEach(b=>b.onclick=()=>{
         const input=$('#send input')
         if(!input.value)input.value=b.dataset.suggest
@@ -151,10 +166,14 @@
   views.messages=()=>draw()
   views.thread=()=>threadOf(id)?draw(threadOf(id)):missing()
   window.addEventListener('offline',()=>{offline=true;redraw()})
-  window.sharedChat={
-    async send(t,x){
+  function envelope(t){
       const [type,id]=t.context.split('/')
       const proof=type==='request'?req(id)?.secret:type==='order'?byId(S.orders,id)?.token:undefined
+      return {op:'send',kind:kindFor(t),context:reference(t),offer:t.offerId,proof}
+  }
+  window.sharedChat={
+    async send(t,x){
+      if(!x.key)x.reply=room.takeReply(t.id)
       x.id=x.key??=crypto.randomUUID()
       x.status='Sending'
       persist()
@@ -162,7 +181,7 @@
       revision++
       try{
         if(!navigator.onLine||S.scenario==='chat')throw Error()
-        const row=await post({op:'send',kind:kindFor(t),context:reference(t),offer:t.offerId,proof,key:x.key,text:x.text,product:x.product?.id})
+        const row=await post({...envelope(t),reply:x.reply,key:x.key,text:x.text,product:x.product?.id})
         if(threadOf(t.id)!==t)return
         // A later response may have already included this message.
         if(t.messages.includes(x))merge(t,row)

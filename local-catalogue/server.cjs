@@ -4,7 +4,8 @@ const crypto=require('node:crypto')
 module.exports=function customer(readPublic,post,bargains,chat,room){
   const original=fs.readFileSync(path.resolve(__dirname,'../LocalMarket.html'),'utf8')
   // Only the loopback copy allows requests to its own origin.
-  const html=original.replace("connect-src 'none'","connect-src 'self'")
+  const html=original.replace("connect-src 'none'","connect-src 'self'; media-src blob:")
+    .replace('img-src data:', 'img-src data: blob:')
     .replace('</head>',()=>'<style>'+room.css+'</style></head>')
     .replace('</body>',()=>'<script>'+room.js+'\n'+fs.readFileSync(path.join(__dirname,'customer.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'checkout.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'bargains.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'chat.js'),'utf8')+'</script></body>')
   return async(req,send,res)=>{
